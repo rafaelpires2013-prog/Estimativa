@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
 
 import { type GameState, type Card as CardType, type Player } from '@/lib/types';
@@ -14,13 +14,16 @@ import { GameLobby } from '@/components/game/game-lobby';
 import { BiddingModal } from '@/components/game/bidding-modal';
 import { RoundSummary } from '@/components/game/round-summary';
 import { GameOver } from '@/components/game/game-over';
+import { Icons } from '@/components/icons';
 
-export default function GamePage({ params }: { params: { gameId: string } }) {
+export default function GamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [playerName, setPlayerName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const router = useRouter();
+  const params = useParams();
   const { toast } = useToast();
+  const gameId = params.gameId as string;
 
   useEffect(() => {
     const storedPlayerName = localStorage.getItem('playerName');
@@ -33,9 +36,11 @@ export default function GamePage({ params }: { params: { gameId: string } }) {
       router.push('/');
     } else {
       setPlayerName(storedPlayerName);
-      initializeGame(storedPlayerName, params.gameId);
+      if (gameId) {
+        initializeGame(storedPlayerName, gameId);
+      }
     }
-  }, [params.gameId, router, toast]);
+  }, [gameId, router, toast]);
 
   const initializeGame = (hostName: string, gameId: string) => {
     const players: Player[] = [
@@ -232,7 +237,7 @@ export default function GamePage({ params }: { params: { gameId: string } }) {
           {(gameState.status === 'playing' || gameState.status === 'bidding') && <GameBoard gameState={gameState} onPlayCard={handlePlayCard} />}
           {gameState.status === 'bidding' && <BiddingModal gameState={gameState} onPlaceBid={handlePlaceBid} />}
           {gameState.status === 'round-end' && <RoundSummary gameState={gameState} onNextRound={nextRound} />}
-          {gameState.status === 'game-over' && <GameOver gameState={gameState} onPlayAgain={initializeGame} />}
+          {gameState.status === 'game-over' && <GameOver gameState={gameState} onPlayAgain={() => initializeGame(playerName, gameId)} />}
         </div>
       </DndContext>
   );
