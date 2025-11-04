@@ -3,7 +3,6 @@ import { CSS } from '@dnd-kit/utilities';
 import { Card as CardType } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Icons } from '@/components/icons';
-import { RANK_STRENGTH } from '@/lib/game';
 
 interface PlayingCardProps {
   card: CardType;
