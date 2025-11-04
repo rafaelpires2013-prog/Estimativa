@@ -19,8 +19,8 @@ export default function HomePage() {
   const handleCreateGame = () => {
     if (!playerName.trim()) {
       toast({
-        title: 'Player Name Required',
-        description: 'Please enter your name to create a game.',
+        title: 'Nome do Jogador Necessário',
+        description: 'Por favor, insira seu nome para criar um jogo.',
         variant: 'destructive',
       });
       return;
@@ -33,16 +33,16 @@ export default function HomePage() {
   const handleJoinGame = () => {
     if (!playerName.trim()) {
        toast({
-        title: 'Player Name Required',
-        description: 'Please enter your name to join a game.',
+        title: 'Nome do Jogador Necessário',
+        description: 'Por favor, insira seu nome para entrar em um jogo.',
         variant: 'destructive',
       });
       return;
     }
     if (!gameId.trim()) {
       toast({
-        title: 'Game Code Required',
-        description: 'Please enter a game code to join.',
+        title: 'Código do Jogo Necessário',
+        description: 'Por favor, insira o código do jogo para entrar.',
         variant: 'destructive',
       });
       return;
@@ -60,7 +60,7 @@ export default function HomePage() {
           <Icons.heart className="h-10 w-10 text-destructive" />
         </div>
         <h1 className="font-headline text-5xl font-bold tracking-tight text-foreground">
-          Card Estimator
+          Estimativa
         </h1>
         <div className="flex gap-2 items-center">
           <Icons.diamond className="h-10 w-10 text-destructive" />
@@ -69,42 +69,42 @@ export default function HomePage() {
       </div>
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader>
-          <CardTitle className="font-headline text-3xl">Game Lobby</CardTitle>
-          <CardDescription>Create a new game or join an existing one.</CardDescription>
+          <CardTitle className="font-headline text-3xl">Lobby do Jogo</CardTitle>
+          <CardDescription>Crie um novo jogo ou junte-se a um existente.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="player-name">Your Name</Label>
+            <Label htmlFor="player-name">Seu Nome</Label>
             <Input
               id="player-name"
-              placeholder="e.g., Alex"
+              placeholder="Ex: Alex"
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
             />
           </div>
           <Button className="w-full" size="lg" onClick={handleCreateGame}>
-            Create New Game
+            Criar Novo Jogo
           </Button>
           <div className="relative my-4">
             <Separator />
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-sm text-muted-foreground">OR</span>
+            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-sm text-muted-foreground">OU</span>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="game-id">Game Code</Label>
+            <Label htmlFor="game-id">Código do Jogo</Label>
             <Input
               id="game-id"
-              placeholder="Enter game code"
+              placeholder="Digite o código do jogo"
               value={gameId}
               onChange={(e) => setGameId(e.target.value)}
             />
           </div>
            <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame}>
-            Join Game
+            Entrar no Jogo
           </Button>
         </CardContent>
          <CardFooter>
           <p className="text-xs text-muted-foreground text-center w-full">
-            Based on the classic card game Estimativa.
+            Baseado no clássico jogo de cartas Estimativa.
           </p>
         </CardFooter>
       </Card>

@@ -12,22 +12,22 @@ export function Scoreboard({ gameState }: ScoreboardProps) {
   return (
     <Card className="max-w-sm shadow-lg">
       <CardHeader className="p-4">
-        <CardTitle className="font-headline text-xl">Scoreboard</CardTitle>
+        <CardTitle className="font-headline text-xl">Placar</CardTitle>
       </CardHeader>
       <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Player</TableHead>
-              <TableHead className="text-center">Score</TableHead>
-              <TableHead className="text-center flex items-center gap-1 justify-center"><Star className="h-4 w-4 text-amber-500" /> Bid</TableHead>
-              <TableHead className="text-center flex items-center gap-1 justify-center"><Swords className="h-4 w-4 text-blue-500" /> Won</TableHead>
+              <TableHead>Jogador</TableHead>
+              <TableHead className="text-center">Pontos</TableHead>
+              <TableHead className="text-center flex items-center gap-1 justify-center"><Star className="h-4 w-4 text-amber-500" /> Est.</TableHead>
+              <TableHead className="text-center flex items-center gap-1 justify-center"><Swords className="h-4 w-4 text-blue-500" /> Fez</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {gameState.players.map((player) => (
               <TableRow key={player.id} className={cn(player.isMe && "bg-primary/10")}>
-                <TableCell className="font-medium">{player.name} {player.isMe && '(You)'}</TableCell>
+                <TableCell className="font-medium">{player.name} {player.isMe && '(Você)'}</TableCell>
                 <TableCell className="text-center font-bold">{gameState.totalScores[player.id]}</TableCell>
                 <TableCell className="text-center">{player.bid ?? '-'}</TableCell>
                 <TableCell className="text-center">{player.tricksWon}</TableCell>

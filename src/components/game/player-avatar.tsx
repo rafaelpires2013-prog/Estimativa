@@ -20,7 +20,7 @@ export function PlayerAvatar({ player, gameState }: PlayerAvatarProps) {
          <div className="absolute -top-6">
             <Badge variant="secondary" className="flex items-center gap-1.5 bg-primary/20 border-primary/50 text-primary-foreground">
                 <Timer className="h-4 w-4 animate-pulse" />
-                Thinking...
+                Pensando...
             </Badge>
          </div>
       )}
@@ -31,13 +31,13 @@ export function PlayerAvatar({ player, gameState }: PlayerAvatarProps) {
       <div className="text-center">
         <p className="font-bold font-headline text-lg">{player.name}</p>
         <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground">
-            <div className="flex items-center gap-1" title="Bid">
+            <div className="flex items-center gap-1" title="Estimativa">
                 <Star className="h-4 w-4 text-amber-500" />
-                <span>Bid: {player.bid ?? '-'}</span>
+                <span>Est: {player.bid ?? '-'}</span>
             </div>
-            <div className="flex items-center gap-1" title="Tricks Won">
+            <div className="flex items-center gap-1" title="Vazas ganhas">
                 <Swords className="h-4 w-4 text-blue-500"/>
-                <span>Won: {player.tricksWon}</span>
+                <span>Venceu: {player.tricksWon}</span>
             </div>
         </div>
       </div>

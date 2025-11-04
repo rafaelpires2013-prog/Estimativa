@@ -5,7 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
 
 import { type GameState, type Card as CardType, type Player } from '@/lib/types';
-import { createDeck, shuffleDeck, dealCards, getGameRules, isCardPlayable } from '@/lib/game';
+import { createDeck, shuffleDeck, dealCards, getGameRules, isCardPlayable, calculateScore } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
 import { validateMove } from '@/app/actions';
 
@@ -30,8 +30,8 @@ export default function GamePage() {
     const storedPlayerName = localStorage.getItem('playerName');
     if (!storedPlayerName) {
       toast({
-        title: 'Please enter a name',
-        description: 'Redirecting to lobby...',
+        title: 'Por favor, insira um nome',
+        description: 'Redirecionando para o lobby...',
         variant: 'destructive',
       });
       router.push('/');
@@ -44,20 +44,22 @@ export default function GamePage() {
   }, [gameId, router, toast]);
 
   useEffect(() => {
+    let timer: NodeJS.Timeout | null = null;
     if (gameState?.status === 'bidding') {
       setBidTimer(30);
-      const timer = setInterval(() => {
+      timer = setInterval(() => {
         setBidTimer(prev => {
           if (prev <= 1) {
-            clearInterval(timer);
+            if(timer) clearInterval(timer);
             // Time's up, proceed to playing state
             setGameState(g => {
               if (g?.status !== 'bidding') return g;
               const newPlayers = g.players.map(p => p.bid === null ? { ...p, bid: 0 } : p);
+              const allBidsIn = newPlayers.every(p => p.bid !== null);
               return {
                 ...g,
                 players: newPlayers,
-                status: 'playing',
+                status: allBidsIn ? 'playing' : g.status,
                 currentTurnPlayerId: g.roundStartPlayerId,
               };
             });
@@ -66,8 +68,8 @@ export default function GamePage() {
           return prev - 1;
         });
       }, 1000);
-      return () => clearInterval(timer);
     }
+    return () => { if(timer) clearInterval(timer) };
   }, [gameState?.status]);
 
 
@@ -98,7 +100,7 @@ export default function GamePage() {
       if (!prev) return null;
       const round = 1;
       const deck = shuffleDeck(createDeck());
-      const { players: playersWithCards, remainingDeck } = dealCards(prev.players, round, deck);
+      const { players: playersWithCards } = dealCards(prev.players, round, deck);
       return {
         ...prev,
         status: 'bidding',
@@ -125,8 +127,6 @@ export default function GamePage() {
         };
       }
       
-      // Bidding is simultaneous, so we don't change turns here.
-      // The timer or all bids being placed will move the game forward.
       return {
         ...prev,
         players: newPlayers,
@@ -140,44 +140,73 @@ export default function GamePage() {
     const currentPlayer = gameState.players.find(p => p.id === gameState.currentTurnPlayerId);
     if (!currentPlayer || !currentPlayer.isMe) return;
 
-    const validationResult = await validateMove({
-      gameState: JSON.stringify(gameState),
-      playerMove: `Player ${currentPlayer.name} plays ${card.rank} of ${card.suit}`,
-    });
-
-    if (!validationResult.isValid) {
-      toast({
-        title: 'Invalid Move',
-        description: validationResult.reason || "You can't play that card.",
+    if (!isCardPlayable(card, currentPlayer.hand, gameState.currentTrick.leadSuit)) {
+       toast({
+        title: 'Jogada Inválida',
+        description: "Você deve seguir o naipe da vaza se tiver uma carta correspondente.",
         variant: 'destructive',
       });
       return;
     }
 
-    setGameState(prev => {
-        if (!prev) return null;
+    const validationResult = await validateMove({
+      gameState: JSON.stringify(gameState),
+      playerMove: `Jogador ${currentPlayer.name} joga ${card.rank} de ${card.suit}`,
+    });
+
+    if (!validationResult.isValid) {
+      toast({
+        title: 'Jogada Inválida',
+        description: validationResult.reason || "Você não pode jogar esta carta.",
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    playCard(currentPlayer.id, card);
+  };
+  
+  const playCard = (playerId: string, card: CardType) => {
+     setGameState(prev => {
+        if (!prev || prev.status !== 'playing') return null;
+
+        const player = prev.players.find(p => p.id === playerId);
+        if (!player) return prev;
         
         const newPlayers = prev.players.map(p => 
-            p.id === currentPlayer.id ? { ...p, hand: p.hand.filter(c => c.id !== card.id) } : p
+            p.id === playerId ? { ...p, hand: p.hand.filter(c => c.id !== card.id) } : p
         );
 
         const newTrick = {
             ...prev.currentTrick,
-            cards: [...prev.currentTrick.cards, { playerId: currentPlayer.id, card }],
+            cards: [...prev.currentTrick.cards, { playerId: playerId, card }],
             leadSuit: prev.currentTrick.leadSuit || card.suit,
         };
 
         const isTrickComplete = newTrick.cards.length === prev.players.length;
 
         if (isTrickComplete) {
-            // This is a simplified trick-winning logic for the UI demo.
+            // Simplified trick-winning logic
             const winnerId = newTrick.cards[0].playerId;
-            const trickWinner = prev.players.find(p => p.id === winnerId)!;
             const updatedPlayers = newPlayers.map(p => p.id === winnerId ? {...p, tricksWon: p.tricksWon + 1} : p);
-            const isRoundOver = updatedPlayers[0].hand.length === 0;
+            const isRoundOver = updatedPlayers.every(p => p.hand.length === 0);
 
             if (isRoundOver) {
-                 return { ...prev, status: 'round-end', players: updatedPlayers };
+                const newScores = { ...prev.scores };
+                const newTotalScores = { ...prev.totalScores };
+                updatedPlayers.forEach(p => {
+                    const roundScore = calculateScore(p.bid!, p.tricksWon);
+                    newScores[p.id] = [...(newScores[p.id] || []), roundScore];
+                    newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
+                });
+
+                return { 
+                    ...prev, 
+                    status: 'round-end', 
+                    players: updatedPlayers,
+                    scores: newScores,
+                    totalScores: newTotalScores,
+                };
             }
             
             return {
@@ -189,7 +218,7 @@ export default function GamePage() {
             };
         }
 
-        const currentPlayerIndex = prev.players.findIndex(p => p.id === currentPlayer.id);
+        const currentPlayerIndex = prev.players.findIndex(p => p.id === playerId);
         const nextPlayerId = prev.players[(currentPlayerIndex + 1) % prev.players.length].id;
         
         return {
@@ -199,7 +228,8 @@ export default function GamePage() {
             currentTurnPlayerId: nextPlayerId
         };
     });
-  };
+  }
+
 
   const handleDragEnd = (event: DragEndEvent) => {
     if (event.over && event.over.id === 'table-area') {
@@ -235,6 +265,7 @@ export default function GamePage() {
             roundStartPlayerId: newRoundStartPlayerId,
             currentTurnPlayerId: newRoundStartPlayerId,
             pastTricks: [],
+            currentTrick: { leadSuit: null, cards: [], winnerId: null },
         };
     });
   }
@@ -251,7 +282,7 @@ export default function GamePage() {
             <Icons.diamond className="h-8 w-8 animate-spin" style={{animationDelay: '200ms'}}/>
             <Icons.club className="h-8 w-8 animate-spin" style={{animationDelay: '300ms'}}/>
           </div>
-          <p className="text-lg font-semibold font-headline">Loading Game...</p>
+          <p className="text-lg font-semibold font-headline">Carregando Jogo...</p>
         </div>
       </div>
     );

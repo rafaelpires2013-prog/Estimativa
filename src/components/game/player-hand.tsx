@@ -2,16 +2,13 @@
 import { Card, GameState } from '@/lib/types';
 import { PlayingCard } from './playing-card';
 import { isCardPlayable } from '@/lib/game';
-import { DndProvider } from 'react-dnd';
-import { HTML5Backend } from 'react-dnd-html5-backend';
 
 interface PlayerHandProps {
   cards: Card[];
-  onPlayCard: (card: Card) => void;
   gameState: GameState;
 }
 
-export function PlayerHand({ cards, onPlayCard, gameState }: PlayerHandProps) {
+export function PlayerHand({ cards, gameState }: PlayerHandProps) {
   const me = gameState.players.find(p => p.isMe);
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
@@ -43,7 +40,7 @@ export function PlayerHand({ cards, onPlayCard, gameState }: PlayerHandProps) {
             <PlayingCard 
               card={card}
               isPlayable={isCardPlayable(card, me?.hand || [], leadSuit)}
-              isDraggingDisabled={!isMyTurn}
+              isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
             />
           </div>
         );

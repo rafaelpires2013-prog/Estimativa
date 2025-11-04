@@ -26,15 +26,15 @@ export function BiddingModal({ gameState, onPlaceBid, bidTimer }: BiddingModalPr
     <Dialog open={!hasAlreadyBid}>
       <DialogContent className="sm:max-w-[425px]" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
-          <DialogTitle className="font-headline text-2xl">Round {gameState.round}: Place Your Bid</DialogTitle>
+          <DialogTitle className="font-headline text-2xl">Rodada {gameState.round}: Faça sua Estimativa</DialogTitle>
           <DialogDescription>
-            Estimate how many tricks you will win. Time remaining: <span className="font-bold">{bidTimer}s</span>
+            Estime quantas vazas você vai ganhar. Tempo restante: <span className="font-bold">{bidTimer}s</span>
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-4 items-center gap-4">
             <Label htmlFor="bid-amount" className="text-right">
-              Bid Amount
+              Estimativa
             </Label>
             <Input
               id="bid-amount"
@@ -50,7 +50,7 @@ export function BiddingModal({ gameState, onPlaceBid, bidTimer }: BiddingModalPr
         </div>
         <DialogFooter>
           <Button type="submit" onClick={handleBidSubmit} disabled={hasAlreadyBid}>
-            {hasAlreadyBid ? 'Waiting for others...' : 'Place Bid'}
+            {hasAlreadyBid ? 'Aguardando outros...' : 'Confirmar Estimativa'}
           </Button>
         </DialogFooter>
       </DialogContent>

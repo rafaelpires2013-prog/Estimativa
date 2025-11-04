@@ -40,36 +40,38 @@ export const dealCards = (players: Player[], round: number, deck: Card[]) => {
       }
     }
   }
+   playersWithHands.forEach(p => p.hand.sort((a, b) => SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit] || RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank]));
+
   return { players: playersWithHands, remainingDeck: deckCopy };
 };
 
 export const getGameRules = (): string => {
   return `
-- Players: 3-6.
-- Decks: 2 standard decks, no jokers (104 cards).
-- Suit Strength (fixed): Diamonds > Spades > Hearts > Clubs.
-- Rank Strength: A > K > Q > J > 10 > 9 > 8 > 7 > 6 > 5 > 4 > 3 > 2.
-- Duplicate Cards: If identical cards are played in the same trick, the one played first wins.
-- Rounds: 12 rounds. Round 'r' has 'r' cards per player.
-- Trick Play:
-  1. Must follow the lead suit if possible.
-  2. If not, any card can be played.
-  3. Winner of trick: The highest card of the strongest suit present in the trick.
-- Bidding: Before round 1, players bid how many tricks they will win.
-- Scoring:
-  - Correct bid: 10 + bid points.
-  - Bid more, made less: -(bid - made) points.
-  - Bid less, made more: +(made - bid) points.
+- Jogadores: 3-6.
+- Baralhos: 2 baralhos padrão, sem coringas (104 cartas).
+- Força dos Naipes (fixa): Ouros > Espadas > Copas > Paus.
+- Força das Cartas: A > K > Q > J > 10 > 9 > 8 > 7 > 6 > 5 > 4 > 3 > 2.
+- Cartas Duplicadas: Se cartas idênticas forem jogadas na mesma vaza, a que foi jogada primeiro vence.
+- Rodadas: 12 rodadas. A rodada 'r' tem 'r' cartas por jogador.
+- Jogo da Vaza:
+  1. Deve-se seguir o naipe da primeira carta jogada, se possível.
+  2. Caso contrário, qualquer carta pode ser jogada.
+  3. Vencedor da vaza: A carta mais alta do naipe mais forte presente na vaza.
+- Estimativas: Antes da rodada 1, os jogadores estimam quantas vazas irão ganhar.
+- Pontuação:
+  - Acertar a estimativa: 10 + pontos da estimativa.
+  - Estimar mais, fazer menos: -(estimativa - feitas) pontos.
+  - Estimar menos, fazer mais: +(feitas - estimativa) pontos.
   `;
 };
 
 export const isCardPlayable = (card: Card, hand: Card[], leadSuit: Suit | null): boolean => {
-    if (!leadSuit) return true; // Can lead with any card
+    if (!leadSuit) return true; // Pode iniciar com qualquer carta
     const hasLeadSuit = hand.some(c => c.suit === leadSuit);
     if (hasLeadSuit) {
         return card.suit === leadSuit;
     }
-    return true; // Can play any card if not having the lead suit
+    return true; // Pode jogar qualquer carta se não tiver o naipe que iniciou
 }
 
 export function calculateScore(bid: number, made: number): number {

@@ -40,10 +40,10 @@ export function TableArea({ gameState }: TableAreaProps) {
     >
       {gameState.currentTrick.cards.length === 0 && (
          <div className="text-center text-muted-foreground">
-           <p className="font-bold font-headline">Drop Card Here</p>
+           <p className="font-bold font-headline">Arraste a carta aqui</p>
            {leadSuit && (
             <div className="flex items-center justify-center gap-2 mt-1">
-                <p>Lead Suit:</p>
+                <p>Naipe da vaza:</p>
                 <div className={cn("flex items-center justify-center h-6 w-6 rounded-full", leadSuit === 'hearts' || leadSuit === 'diamonds' ? 'bg-destructive/20 text-destructive' : 'bg-primary/20 text-primary')}>
                     {leadSuit === 'spades' && <Icons.spade className="h-4 w-4" />}
                     {leadSuit === 'hearts' && <Icons.heart className="h-4 w-4" />}

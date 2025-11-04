@@ -17,16 +17,16 @@ export function GameLobby({ gameState, onStartGame }: GameLobbyProps) {
     <div className="flex min-h-screen w-full items-center justify-center p-4">
       <Card className="w-full max-w-2xl text-center shadow-xl">
         <CardHeader>
-          <CardTitle className="font-headline text-4xl">Game Room</CardTitle>
-          <CardDescription>Waiting for the host to start the game.</CardDescription>
+          <CardTitle className="font-headline text-4xl">Sala de Jogo</CardTitle>
+          <CardDescription>Aguardando o anfitrião iniciar o jogo.</CardDescription>
           <div className="pt-2">
-            <p className="text-sm font-semibold">Game Code:</p>
+            <p className="text-sm font-semibold">Código do Jogo:</p>
             <p className="font-mono text-2xl tracking-widest bg-muted rounded-md p-2 select-all">{gameState.id}</p>
           </div>
         </CardHeader>
         <CardContent>
           <h3 className="text-lg font-bold mb-4 flex items-center justify-center gap-2">
-            <Users className="h-5 w-5" /> Players ({gameState.players.length}/6)
+            <Users className="h-5 w-5" /> Jogadores ({gameState.players.length}/6)
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
             {gameState.players.map(player => (
@@ -42,7 +42,7 @@ export function GameLobby({ gameState, onStartGame }: GameLobbyProps) {
           </div>
           {me?.isHost && (
             <Button size="lg" className="mt-8" onClick={onStartGame} disabled={gameState.players.length < 3}>
-              {gameState.players.length < 3 ? `Need at least 3 players` : 'Start Game'}
+              {gameState.players.length < 3 ? `Mínimo de 3 jogadores` : 'Iniciar Jogo'}
             </Button>
           )}
         </CardContent>

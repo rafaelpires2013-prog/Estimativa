@@ -16,16 +16,16 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
         <Dialog open={true}>
             <DialogContent className="max-w-lg" onInteractOutside={(e) => e.preventDefault()}>
                 <DialogHeader>
-                    <DialogTitle className="font-headline text-3xl">End of Round {gameState.round}</DialogTitle>
-                    <DialogDescription>Here are the results for this round.</DialogDescription>
+                    <DialogTitle className="font-headline text-3xl">Fim da Rodada {gameState.round}</DialogTitle>
+                    <DialogDescription>Aqui estão os resultados desta rodada.</DialogDescription>
                 </DialogHeader>
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Player</TableHead>
-                            <TableHead className="text-center">Bid</TableHead>
-                            <TableHead className="text-center">Made</TableHead>
-                            <TableHead className="text-center">Round Score</TableHead>
+                            <TableHead>Jogador</TableHead>
+                            <TableHead className="text-center">Estimativa</TableHead>
+                            <TableHead className="text-center">Feitas</TableHead>
+                            <TableHead className="text-center">Pontos</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -45,7 +45,7 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
                 {me?.isHost && (
                     <div className="flex justify-end mt-4">
                         <Button onClick={onNextRound}>
-                           {gameState.round === 12 ? 'Finish Game' : 'Start Next Round'}
+                           {gameState.round === 12 ? 'Finalizar Jogo' : 'Próxima Rodada'}
                         </Button>
                     </div>
                 )}
