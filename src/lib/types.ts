@@ -2,7 +2,7 @@ export type Suit = 'diamonds' | 'spades' | 'hearts' | 'clubs';
 export type Rank = 'A' | 'K' | 'Q' | 'J' | '10' | '9' | '8' | '7' | '6' | '5' | '4' | '3' | '2';
 
 export interface Card {
-  id: number; // Unique ID for each of the 104 cards
+  id: string; // Unique ID for each of the 104 cards, e.g., "spades-A-0"
   suit: Suit;
   rank: Rank;
 }

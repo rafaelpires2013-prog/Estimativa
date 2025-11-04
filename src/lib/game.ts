@@ -8,12 +8,14 @@ export const RANK_STRENGTH: Record<Rank, number> = {
 };
 
 export const createDeck = (): Card[] => {
-  let id = 1;
   const deck: Card[] = [];
+  // Loop for two decks
   for (let i = 0; i < 2; i++) {
     for (const suit of SUITS) {
       for (const rank of RANKS) {
-        deck.push({ id: id++, suit, rank });
+        // Create a unique ID by combining suit, rank, and deck index (i)
+        const id = `${suit}-${rank}-${i}`;
+        deck.push({ id, suit, rank });
       }
     }
   }
@@ -78,4 +80,31 @@ export function calculateScore(bid: number, made: number): number {
     if (bid === made) return 10 + bid;
     if (made < bid) return -(bid - made);
     return made - bid;
+}
+
+export function getTrickWinner(trick: { cards: { playerId: string; card: Card }[] }, leadSuit: Suit): string {
+    let winningCard = trick.cards[0].card;
+    let winnerId = trick.cards[0].playerId;
+
+    for (let i = 1; i < trick.cards.length; i++) {
+        const currentCard = trick.cards[i].card;
+        const currentPlayerId = trick.cards[i].playerId;
+
+        // Se a carta atual for do mesmo naipe da vencedora, compara a força
+        if (currentCard.suit === winningCard.suit) {
+            if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
+                winningCard = currentCard;
+                winnerId = currentPlayerId;
+            }
+        // Se a carta atual não for do naipe líder, mas a vencedora for, a vencedora continua
+        } else if (winningCard.suit === leadSuit) {
+             // A carta atual não é do naipe líder, a carta vencedora é. A vencedora não muda.
+             continue;
+        // Se nenhuma for do naipe líder, compara a força dos naipes
+        } else if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
+            winningCard = currentCard;
+            winnerId = currentPlayerId;
+        }
+    }
+    return winnerId;
 }
