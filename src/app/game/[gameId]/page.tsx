@@ -20,6 +20,7 @@ export default function GamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [playerName, setPlayerName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
+  const [bidTimer, setBidTimer] = useState(30);
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
@@ -41,6 +42,34 @@ export default function GamePage() {
       }
     }
   }, [gameId, router, toast]);
+
+  useEffect(() => {
+    if (gameState?.status === 'bidding') {
+      setBidTimer(30);
+      const timer = setInterval(() => {
+        setBidTimer(prev => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            // Time's up, proceed to playing state
+            setGameState(g => {
+              if (g?.status !== 'bidding') return g;
+              const newPlayers = g.players.map(p => p.bid === null ? { ...p, bid: 0 } : p);
+              return {
+                ...g,
+                players: newPlayers,
+                status: 'playing',
+                currentTurnPlayerId: g.roundStartPlayerId,
+              };
+            });
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [gameState?.status]);
+
 
   const initializeGame = (hostName: string, gameId: string) => {
     const players: Player[] = [
@@ -95,14 +124,12 @@ export default function GamePage() {
             currentTurnPlayerId: prev.roundStartPlayerId,
         };
       }
-
-      const currentPlayerIndex = newPlayers.findIndex(p => p.id === playerId);
-      const nextPlayerIndex = (currentPlayerIndex + 1) % newPlayers.length;
       
+      // Bidding is simultaneous, so we don't change turns here.
+      // The timer or all bids being placed will move the game forward.
       return {
         ...prev,
         players: newPlayers,
-        currentTurnPlayerId: newPlayers[nextPlayerIndex].id,
       };
     });
   };
@@ -234,8 +261,8 @@ export default function GamePage() {
       <DndContext onDragEnd={handleDragEnd}>
         <div className="bg-background min-h-screen">
           {gameState.status === 'lobby' && <GameLobby gameState={gameState} onStartGame={startGame} />}
-          {(gameState.status === 'playing' || gameState.status === 'bidding') && <GameBoard gameState={gameState} onPlayCard={handlePlayCard} />}
-          {gameState.status === 'bidding' && <BiddingModal gameState={gameState} onPlaceBid={handlePlaceBid} />}
+          {(gameState.status === 'playing' || gameState.status === 'bidding') && <GameBoard gameState={gameState} />}
+          {gameState.status === 'bidding' && <BiddingModal gameState={gameState} onPlaceBid={handlePlaceBid} bidTimer={bidTimer} />}
           {gameState.status === 'round-end' && <RoundSummary gameState={gameState} onNextRound={nextRound} />}
           {gameState.status === 'game-over' && <GameOver gameState={gameState} onPlayAgain={() => initializeGame(playerName, gameId)} />}
         </div>

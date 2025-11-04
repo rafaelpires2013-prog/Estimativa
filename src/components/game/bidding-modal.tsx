@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { GameState } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -8,26 +8,27 @@ import { Label } from '@/components/ui/label';
 interface BiddingModalProps {
   gameState: GameState;
   onPlaceBid: (playerId: string, bid: number) => void;
+  bidTimer: number;
 }
 
-export function BiddingModal({ gameState, onPlaceBid }: BiddingModalProps) {
+export function BiddingModal({ gameState, onPlaceBid, bidTimer }: BiddingModalProps) {
   const [bid, setBid] = useState(0);
   const me = gameState.players.find(p => p.isMe);
-  const isMyTurnToBid = gameState.currentTurnPlayerId === me?.id && me?.bid === null;
+  const hasAlreadyBid = me?.bid !== null;
 
   const handleBidSubmit = () => {
-    if (me) {
+    if (me && !hasAlreadyBid) {
       onPlaceBid(me.id, bid);
     }
   };
   
   return (
-    <Dialog open={isMyTurnToBid}>
+    <Dialog open={!hasAlreadyBid}>
       <DialogContent className="sm:max-w-[425px]" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl">Round {gameState.round}: Place Your Bid</DialogTitle>
           <DialogDescription>
-            Look at your cards and estimate how many tricks you will win this round.
+            Estimate how many tricks you will win. Time remaining: <span className="font-bold">{bidTimer}s</span>
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
@@ -43,11 +44,14 @@ export function BiddingModal({ gameState, onPlaceBid }: BiddingModalProps) {
               className="col-span-3"
               min="0"
               max={gameState.round}
+              disabled={hasAlreadyBid}
             />
           </div>
         </div>
         <DialogFooter>
-          <Button type="submit" onClick={handleBidSubmit}>Place Bid</Button>
+          <Button type="submit" onClick={handleBidSubmit} disabled={hasAlreadyBid}>
+            {hasAlreadyBid ? 'Waiting for others...' : 'Place Bid'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
