@@ -1,0 +1,45 @@
+export type Suit = 'diamonds' | 'spades' | 'hearts' | 'clubs';
+export type Rank = 'A' | 'K' | 'Q' | 'J' | '10' | '9' | '8' | '7' | '6' | '5' | '4' | '3' | '2';
+
+export interface Card {
+  id: number; // Unique ID for each of the 104 cards
+  suit: Suit;
+  rank: Rank;
+}
+
+export interface Player {
+  id: string;
+  name: string;
+  hand: Card[];
+  bid: number | null;
+  tricksWon: number;
+  isDisconnected: boolean;
+  isHost: boolean;
+  isMe: boolean;
+}
+
+export type GameStatus = 'lobby' | 'bidding' | 'playing' | 'round-end' | 'game-over';
+
+export interface TrickCard {
+  playerId: string;
+  card: Card;
+}
+
+export interface Trick {
+  leadSuit: Suit | null;
+  cards: TrickCard[];
+  winnerId: string | null;
+}
+
+export interface GameState {
+  id: string;
+  players: Player[];
+  round: number;
+  currentTurnPlayerId: string | null;
+  roundStartPlayerId: string;
+  status: GameStatus;
+  currentTrick: Trick;
+  pastTricks: Trick[];
+  scores: Record<string, number[]>;
+  totalScores: Record<string, number>;
+}

@@ -1,0 +1,67 @@
+import { GameState, TrickCard } from '@/lib/types';
+import { PlayingCard } from './playing-card';
+import { useDroppable } from '@dnd-kit/core';
+import { cn } from '@/lib/utils';
+import { Icons } from '../icons';
+
+interface TableAreaProps {
+  gameState: GameState;
+}
+
+function CardOnTable({ trickCard, index, totalCards }: { trickCard: TrickCard, index: number, totalCards: number }) {
+  const angle = (360 / totalCards) * index;
+  const radius = 80; // pixels
+  const x = Math.sin(angle * (Math.PI / 180)) * radius;
+  const y = -Math.cos(angle * (Math.PI / 180)) * radius;
+
+  return (
+    <div
+      className="absolute transition-all duration-500"
+      style={{
+        transform: `translate(${x}px, ${y}px)`
+      }}
+    >
+      <PlayingCard card={trickCard.card} isDraggingDisabled={true} />
+    </div>
+  );
+}
+
+export function TableArea({ gameState }: TableAreaProps) {
+  const { setNodeRef, isOver } = useDroppable({ id: 'table-area' });
+  const leadSuit = gameState.currentTrick.leadSuit;
+
+  return (
+    <div
+      ref={setNodeNodeRef}
+      className={cn(
+        "relative flex h-80 w-80 items-center justify-center rounded-full border-4 border-dashed bg-card/50 transition-colors duration-300",
+        isOver ? "border-primary bg-primary/10" : "border-border"
+      )}
+    >
+      {gameState.currentTrick.cards.length === 0 && (
+         <div className="text-center text-muted-foreground">
+           <p className="font-bold font-headline">Drop Card Here</p>
+           {leadSuit && (
+            <div className="flex items-center justify-center gap-2 mt-1">
+                <p>Lead Suit:</p>
+                <div className={cn("flex items-center justify-center h-6 w-6 rounded-full", leadSuit === 'hearts' || leadSuit === 'diamonds' ? 'bg-destructive/20 text-destructive' : 'bg-primary/20 text-primary')}>
+                    {leadSuit === 'spades' && <Icons.spade className="h-4 w-4" />}
+                    {leadSuit === 'hearts' && <Icons.heart className="h-4 w-4" />}
+                    {leadSuit === 'diamonds' && <Icons.diamond className="h-4 w-4" />}
+                    {leadSuit === 'clubs' && <Icons.club className="h-4 w-4" />}
+                </div>
+            </div>
+           )}
+         </div>
+      )}
+      {gameState.currentTrick.cards.map((trickCard, index) => (
+        <CardOnTable 
+          key={trickCard.card.id} 
+          trickCard={trickCard}
+          index={index}
+          totalCards={gameState.players.length}
+        />
+      ))}
+    </div>
+  );
+}

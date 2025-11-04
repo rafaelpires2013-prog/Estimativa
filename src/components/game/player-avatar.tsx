@@ -1,0 +1,46 @@
+import { GameState, Player } from '@/lib/types';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { cn } from '@/lib/utils';
+import { Swords, Star, Timer } from 'lucide-react';
+
+interface PlayerAvatarProps {
+  player: Player;
+  gameState: GameState;
+}
+
+export function PlayerAvatar({ player, gameState }: PlayerAvatarProps) {
+  const avatarUrl = PlaceHolderImages.find(img => img.id === player.id.replace('player', 'player'))?.imageUrl || "https://picsum.photos/seed/default/100/100";
+  const isCurrentTurn = gameState.currentTurnPlayerId === player.id;
+  
+  return (
+    <div className={cn("relative flex flex-col items-center gap-2 transition-all duration-300", isCurrentTurn && "scale-110")}>
+       {isCurrentTurn && (
+         <div className="absolute -top-6">
+            <Badge variant="secondary" className="flex items-center gap-1.5 bg-primary/20 border-primary/50 text-primary-foreground">
+                <Timer className="h-4 w-4 animate-pulse" />
+                Thinking...
+            </Badge>
+         </div>
+      )}
+      <Avatar className={cn("h-20 w-20 border-4", isCurrentTurn ? "border-primary" : "border-transparent")}>
+        <AvatarImage src={avatarUrl} alt={player.name} data-ai-hint="person portrait" />
+        <AvatarFallback>{player.name.charAt(0)}</AvatarFallback>
+      </Avatar>
+      <div className="text-center">
+        <p className="font-bold font-headline text-lg">{player.name}</p>
+        <div className="flex items-center justify-center gap-3 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1" title="Bid">
+                <Star className="h-4 w-4 text-amber-500" />
+                <span>Bid: {player.bid ?? '-'}</span>
+            </div>
+            <div className="flex items-center gap-1" title="Tricks Won">
+                <Swords className="h-4 w-4 text-blue-500"/>
+                <span>Won: {player.tricksWon}</span>
+            </div>
+        </div>
+      </div>
+    </div>
+  );
+}
