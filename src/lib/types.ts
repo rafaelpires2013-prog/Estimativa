@@ -18,7 +18,7 @@ export interface Player {
   isMe: boolean;
 }
 
-export type GameStatus = 'lobby' | 'bidding' | 'playing' | 'round-end' | 'game-over';
+export type GameStatus = 'lobby' | 'starting-round' | 'bidding' | 'playing' | 'round-end' | 'game-over';
 
 export interface TrickCard {
   playerId: string;
