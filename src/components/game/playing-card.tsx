@@ -22,7 +22,14 @@ export function PlayingCard({ card, isPlayable = true, isDraggingDisabled = fals
     transform: CSS.Translate.toString(transform),
   } : undefined;
 
-  const SuitIcon = Icons[card.suit];
+  const suitIconMap = {
+    spades: Icons.spade,
+    hearts: Icons.heart,
+    diamonds: Icons.diamond,
+    clubs: Icons.club,
+  };
+
+  const SuitIcon = suitIconMap[card.suit];
   const isRed = card.suit === 'hearts' || card.suit === 'diamonds';
 
   return (
