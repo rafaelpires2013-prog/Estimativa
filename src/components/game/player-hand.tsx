@@ -13,28 +13,25 @@ export function PlayerHand({ cards, gameState }: PlayerHandProps) {
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
 
-  const cardWidth = 96; // 24 in tailwind units
-  const handWidth = cards.length * (cardWidth / 2) + (cardWidth / 2);
+  const cardWidth = 96; // w-24
+  const overlap = 48; // Overlap by half the card width
+  const handWidth = cards.length > 0 ? (cards.length - 1) * overlap + cardWidth : 0;
 
   return (
     <div
-      className="flex justify-center transition-all duration-300"
+      className="flex justify-center transition-all duration-300 relative"
       style={{
-        height: '160px', // h-40 + hover translation
+        height: '144px', // h-36
         width: `${handWidth}px`,
       }}
     >
       {cards.map((card, index) => {
-        const rotation = (index - (cards.length - 1) / 2) * 5;
-        const translateY = Math.abs(index - (cards.length - 1) / 2) * 4;
-        
         return (
           <div
             key={card.id}
             className="absolute transition-transform duration-300"
             style={{
-              transform: `rotate(${rotation}deg) translateY(${translateY}px)`,
-              transformOrigin: 'bottom center',
+              left: `${index * overlap}px`,
             }}
           >
             <PlayingCard 

@@ -30,7 +30,7 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
                     </TableHeader>
                     <TableBody>
                         {gameState.players.map(player => {
-                            const score = calculateScore(player.bid || 0, player.tricksWon);
+                            const score = calculateScore(player.bid || 0, player.tricksWon, gameState.round);
                             return (
                                 <TableRow key={player.id}>
                                     <TableCell>{player.name}</TableCell>
@@ -47,6 +47,11 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
                         <Button onClick={onNextRound}>
                            {gameState.round === 12 ? 'Finalizar Jogo' : 'Próxima Rodada'}
                         </Button>
+                    </div>
+                )}
+                 {!me?.isHost && (
+                    <div className="text-center mt-4 text-sm text-muted-foreground">
+                        Aguardando o anfitrião iniciar a próxima rodada...
                     </div>
                 )}
             </DialogContent>

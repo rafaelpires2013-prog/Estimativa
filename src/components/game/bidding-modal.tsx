@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { GameState } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -8,10 +8,9 @@ import { Label } from '@/components/ui/label';
 interface BiddingModalProps {
   gameState: GameState;
   onPlaceBid: (playerId: string, bid: number) => void;
-  bidTimer: number;
 }
 
-export function BiddingModal({ gameState, onPlaceBid, bidTimer }: BiddingModalProps) {
+export function BiddingModal({ gameState, onPlaceBid }: BiddingModalProps) {
   const [bid, setBid] = useState(0);
   const me = gameState.players.find(p => p.isMe);
   const hasAlreadyBid = me?.bid !== null;
@@ -28,7 +27,7 @@ export function BiddingModal({ gameState, onPlaceBid, bidTimer }: BiddingModalPr
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl">Rodada {gameState.round}: Faça sua Estimativa</DialogTitle>
           <DialogDescription>
-            Estime quantas vazas você vai ganhar. Tempo restante: <span className="font-bold">{bidTimer}s</span>
+            Estime quantas vazas você vai ganhar nesta rodada.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">

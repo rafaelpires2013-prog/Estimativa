@@ -1,4 +1,4 @@
-import { type Card, type Suit, type Rank, type Player, type GameState } from './types';
+import { type Card, type Suit, type Rank, type Player, type GameState, TrickCard } from './types';
 
 export const SUITS: Suit[] = ['clubs', 'hearts', 'spades', 'diamonds'];
 export const RANKS: Rank[] = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
@@ -62,8 +62,7 @@ export const getGameRules = (): string => {
 - Estimativas: Antes da rodada 1, os jogadores estimam quantas vazas irão ganhar.
 - Pontuação:
   - Acertar a estimativa: 10 + pontos da estimativa.
-  - Estimar mais, fazer menos: -(estimativa - feitas) pontos.
-  - Estimar menos, fazer mais: +(feitas - estimativa) pontos.
+  - Errar a estimativa: -pontos da estimativa.
   `;
 };
 
@@ -76,35 +75,48 @@ export const isCardPlayable = (card: Card, hand: Card[], leadSuit: Suit | null):
     return true; // Pode jogar qualquer carta se não tiver o naipe que iniciou
 }
 
-export function calculateScore(bid: number, made: number): number {
-    if (bid === made) return 10 + bid;
-    if (made < bid) return -(bid - made);
-    return made - bid;
+export function calculateScore(bid: number, made: number, round: number): number {
+    const validBid = Math.max(0, Math.min(bid, round));
+    if (validBid === made) {
+      return 10 + validBid;
+    }
+    return -validBid;
 }
 
-export function getTrickWinner(trick: { cards: { playerId: string; card: Card }[] }, leadSuit: Suit): string {
-    let winningCard = trick.cards[0].card;
-    let winnerId = trick.cards[0].playerId;
+export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): string {
+    let winningTrickCard = trick.cards[0];
 
     for (let i = 1; i < trick.cards.length; i++) {
-        const currentCard = trick.cards[i].card;
-        const currentPlayerId = trick.cards[i].playerId;
+        const currentTrickCard = trick.cards[i];
+        const winningCard = winningTrickCard.card;
+        const currentCard = currentTrickCard.card;
 
-        // Se a carta atual for do mesmo naipe da vencedora, compara a força
-        if (currentCard.suit === winningCard.suit) {
-            if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
-                winningCard = currentCard;
-                winnerId = currentPlayerId;
-            }
-        // Se a carta atual não for do naipe líder, mas a vencedora for, a vencedora continua
-        } else if (winningCard.suit === leadSuit) {
-             // A carta atual não é do naipe líder, a carta vencedora é. A vencedora não muda.
-             continue;
-        // Se nenhuma for do naipe líder, compara a força dos naipes
-        } else if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
-            winningCard = currentCard;
-            winnerId = currentPlayerId;
+        // Regra 1: Se a carta atual for do naipe líder e a vencedora não, a atual vence
+        if (currentCard.suit === leadSuit && winningCard.suit !== leadSuit) {
+            winningTrickCard = currentTrickCard;
+            continue;
         }
+
+        // Regra 2: Se ambas forem do naipe líder, a de maior valor vence
+        if (currentCard.suit === leadSuit && winningCard.suit === leadSuit) {
+            if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
+                winningTrickCard = currentTrickCard;
+            }
+            continue;
+        }
+        
+        // Regra 3: Se nenhuma for do naipe líder, a do naipe mais forte vence
+        if (currentCard.suit !== leadSuit && winningCard.suit !== leadSuit) {
+             if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
+                winningTrickCard = currentTrickCard;
+            } else if (currentCard.suit === winningCard.suit) {
+                 if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
+                    winningTrickCard = currentTrickCard;
+                }
+            }
+            continue;
+        }
+        // Se a carta atual não for do naipe líder, mas a vencedora for, a vencedora continua.
     }
-    return winnerId;
+    return winningTrickCard.playerId;
 }

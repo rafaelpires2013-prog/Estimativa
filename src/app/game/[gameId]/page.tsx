@@ -22,7 +22,6 @@ export default function GamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [playerName, setPlayerName] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
-  const [bidTimer, setBidTimer] = useState(15);
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
@@ -48,12 +47,9 @@ export default function GamePage() {
     }
   }, [gameId, router, toast]);
 
-  // Bidding Timer and Bot Bidding Effect
+  // Bot Bidding Effect
   useEffect(() => {
-    let timer: NodeJS.Timeout | null = null;
     if (gameState?.status === 'bidding') {
-      setBidTimer(15); // Reset timer for the round
-
       // Bot bidding logic
       gameState.players.forEach(player => {
         if (!player.isMe && player.bid === null) {
@@ -63,30 +59,7 @@ export default function GamePage() {
           }, BOT_THINK_TIME / 2);
         }
       });
-      
-      // Countdown timer
-      timer = setInterval(() => {
-        setBidTimer(prev => {
-          if (prev <= 1) {
-            if(timer) clearInterval(timer);
-            // Time's up, auto-bid 0 for anyone who hasn't bid
-             setGameState(g => {
-                if (!g || g.status !== 'bidding') return g;
-                const newPlayers = g.players.map(p => p.bid === null ? { ...p, bid: 0 } : p);
-                return {
-                    ...g,
-                    players: newPlayers,
-                    status: 'playing',
-                    currentTurnPlayerId: g.roundStartPlayerId,
-                };
-            });
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
     }
-    return () => { if (timer) clearInterval(timer); };
   }, [gameState?.status, gameState?.round]);
 
   // Bot Playing Logic Effect
@@ -108,7 +81,7 @@ export default function GamePage() {
 
       return () => clearTimeout(timer);
     }
-  }, [gameState?.status, gameState?.currentTurnPlayerId, gameState?.players, gameState?.currentTrick.leadSuit]);
+  }, [gameState?.status, gameState?.currentTurnPlayerId]);
   
   const initializeGame = (hostName: string, gameId: string) => {
     setIsLoading(true);
@@ -226,7 +199,7 @@ export default function GamePage() {
                         const newScores = { ...g.scores };
                         const newTotalScores = { ...g.totalScores };
                         updatedPlayers.forEach(p => {
-                            const roundScore = calculateScore(p.bid!, p.tricksWon);
+                            const roundScore = calculateScore(p.bid!, p.tricksWon, g.round);
                             newScores[p.id] = [...(newScores[p.id] || []), roundScore];
                             newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
                         });
@@ -250,7 +223,7 @@ export default function GamePage() {
                 });
             }, 4000); // Wait 4 seconds before clearing trick
 
-            return { ...prev, players: newPlayers, currentTrick: newTrick };
+            return { ...prev, players: newPlayers, currentTrick: { ...newTrick, winnerId: winnerId } };
         }
 
         const currentPlayerIndex = prev.players.findIndex(p => p.id === playerId);
@@ -335,7 +308,7 @@ export default function GamePage() {
         <div className="bg-background min-h-screen">
           {gameState.status === 'lobby' && <GameLobby gameState={gameState} onStartGame={startGame} />}
           {(gameState.status === 'playing' || gameState.status === 'bidding' || gameState.status === 'starting-round' || gameState.status === 'round-end') && <GameBoard gameState={gameState} />}
-          {gameState.status === 'bidding' && <BiddingModal gameState={gameState} onPlaceBid={handlePlaceBid} bidTimer={bidTimer} />}
+          {gameState.status === 'bidding' && <BiddingModal gameState={gameState} onPlaceBid={handlePlaceBid} />}
           {gameState.status === 'round-end' && <RoundSummary gameState={gameState} onNextRound={nextRound} />}
           {gameState.status === 'game-over' && <GameOver gameState={gameState} onPlayAgain={() => initializeGame(playerName, gameId)} />}
         </div>
