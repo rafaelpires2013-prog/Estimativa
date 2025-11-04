@@ -32,7 +32,7 @@ export function TableArea({ gameState }: TableAreaProps) {
 
   return (
     <div
-      ref={setNodeNodeRef}
+      ref={setNodeRef}
       className={cn(
         "relative flex h-80 w-80 items-center justify-center rounded-full border-4 border-dashed bg-card/50 transition-colors duration-300",
         isOver ? "border-primary bg-primary/10" : "border-border"

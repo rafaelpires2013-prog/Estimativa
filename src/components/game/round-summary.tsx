@@ -53,10 +53,3 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
         </Dialog>
     );
 }
-
-// Simplified score calculation for demo
-function calculateScore(bid: number, made: number): number {
-    if (bid === made) return 10 + bid;
-    if (made < bid) return -(bid - made);
-    return made - bid;
-}

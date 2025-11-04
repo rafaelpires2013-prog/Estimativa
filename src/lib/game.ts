@@ -71,3 +71,9 @@ export const isCardPlayable = (card: Card, hand: Card[], leadSuit: Suit | null):
     }
     return true; // Can play any card if not having the lead suit
 }
+
+export function calculateScore(bid: number, made: number): number {
+    if (bid === made) return 10 + bid;
+    if (made < bid) return -(bid - made);
+    return made - bid;
+}
