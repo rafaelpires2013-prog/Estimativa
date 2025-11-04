@@ -55,8 +55,8 @@ export function TableArea({ gameState }: TableAreaProps) {
          </div>
       )}
       {gameState.currentTrick.cards.map((trickCard, index) => (
-        <CardOnTable 
-          key={trickCard.card.id}
+        <CardOnTable
+          key={`${trickCard.playerId}-${trickCard.card.id}`}
           trickCard={trickCard}
           index={index}
           totalCards={gameState.players.length}
