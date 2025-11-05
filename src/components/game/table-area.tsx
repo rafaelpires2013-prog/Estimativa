@@ -9,6 +9,7 @@ interface TableAreaProps {
 }
 
 function CardOnTable({ trickCard, index, totalCards }: { trickCard: TrickCard, index: number, totalCards: number }) {
+  // Posiciona as cartas em círculo
   const angle = (360 / totalCards) * index;
   const radius = 80; // pixels
   const x = Math.sin(angle * (Math.PI / 180)) * radius;
@@ -39,7 +40,7 @@ export function TableArea({ gameState }: TableAreaProps) {
       )}
     >
       {gameState.currentTrick.cards.length === 0 && (
-         <div className="text-center text-muted-foreground">
+         <div className="text-center text-gray-300">
            <p className="font-bold font-headline">Arraste a carta aqui</p>
            {leadSuit && (
             <div className="flex items-center justify-center gap-2 mt-1">

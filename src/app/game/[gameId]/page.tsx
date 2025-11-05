@@ -5,7 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
 
 import { type GameState, type Card as CardType, type Player } from '@/lib/types';
-import { createDeck, shuffleDeck, dealCards, getGameRules, isCardPlayable, calculateScore, getTrickWinner } from '@/lib/game';
+import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
 import { validateMove } from '@/app/actions';
 
@@ -17,6 +17,7 @@ import { GameOver } from '@/components/game/game-over';
 import { Icons } from '@/components/icons';
 
 const BOT_THINK_TIME = 1500;
+const TRICK_END_PAUSE = 4000;
 
 export default function GamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
@@ -46,38 +47,43 @@ export default function GamePage() {
     }
   }, [gameId, router, toast]);
 
-    useEffect(() => {
-        if (gameState?.status === 'bidding') {
-            const allBidsIn = gameState.players.every(p => p.bid !== null);
-            if (allBidsIn) {
-                setGameState(prev => {
-                    if (!prev) return null;
-                    return {
-                        ...prev,
-                        status: 'playing',
-                        currentTurnPlayerId: prev.roundStartPlayerId,
-                    };
-                });
-                return;
-            }
-
-            // Lógica de lances dos bots
-            const botsNeedingToBid = gameState.players.filter(p => !p.isMe && p.bid === null);
-            if (botsNeedingToBid.length > 0) {
-                botsNeedingToBid.forEach(player => {
-                    setTimeout(() => {
-                        const maxBid = gameState.round > 0 ? gameState.round : 1;
-                        const botBid = Math.floor(Math.random() * (maxBid + 1));
-                        handlePlaceBid(player.id, botBid);
-                    }, BOT_THINK_TIME / 2);
-                });
-            }
+  useEffect(() => {
+    if (gameState?.status !== 'bidding') return;
+  
+    // Avança para o jogo se todos os jogadores já fizeram suas estimativas.
+    const allBidsIn = gameState.players.every(p => p.bid !== null);
+    if (allBidsIn) {
+      setGameState(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          status: 'playing',
+          // O jogador que começa a rodada é definido em 'starting-round'
+          currentTurnPlayerId: prev.roundStartPlayerId,
+        };
+      });
+      return;
+    }
+  
+    // Lógica para os bots fazerem suas estimativas
+    const botsNeedingToBid = gameState.players.filter(p => !p.isMe && p.bid === null);
+    if (botsNeedingToBid.length > 0) {
+      botsNeedingToBid.forEach(player => {
+        // Evita definir o lance novamente se já estiver em andamento
+        if (!gameState.players.find(p => p.id === player.id)?.bid === null) {
+          setTimeout(() => {
+            // A estimativa de um bot é um número aleatório entre 0 e o número da rodada
+            const maxBid = gameState.round > 0 ? gameState.round : 1;
+            const botBid = Math.floor(Math.random() * (maxBid + 1));
+            handlePlaceBid(player.id, botBid);
+          }, BOT_THINK_TIME / 2);
         }
-    }, [gameState?.status, gameState?.players, gameState?.round]);
+      });
+    }
+  }, [gameState?.status, gameState?.players, gameState?.round]);
 
-
-   useEffect(() => {
-    if (gameState?.status !== 'playing') return;
+  useEffect(() => {
+    if (gameState?.status !== 'playing' || !gameState.currentTurnPlayerId) return;
 
     const currentPlayer = gameState.players.find(p => p.id === gameState.currentTurnPlayerId);
     if (!currentPlayer || currentPlayer.isMe) return;
@@ -85,10 +91,12 @@ export default function GamePage() {
     const isTrickComplete = gameState.currentTrick.cards.length === gameState.players.length;
     if (isTrickComplete) return;
 
+    // Lógica do bot para jogar uma carta
     const timer = setTimeout(() => {
       const playableCards = currentPlayer.hand.filter(card =>
         isCardPlayable(card, currentPlayer.hand, gameState.currentTrick.leadSuit)
       );
+      // O bot escolhe uma carta aleatória entre as jogáveis
       const cardToPlay = playableCards[Math.floor(Math.random() * playableCards.length)];
       if (cardToPlay) {
         playCard(currentPlayer.id, cardToPlay);
@@ -100,6 +108,7 @@ export default function GamePage() {
   
   const initializeGame = (hostName: string, gameId: string) => {
     setIsLoading(true);
+    // Configuração inicial do jogo com jogadores (1 humano, 2 bots)
     const players: Player[] = [
       { id: 'player1', name: hostName, hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: true, isMe: true },
       { id: 'player2', name: 'Alice', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false },
@@ -131,38 +140,40 @@ export default function GamePage() {
   const handlePlaceBid = (playerId: string, bid: number) => {
     setGameState(prev => {
         if (!prev || prev.status !== 'bidding') return prev;
-
+        
+        // Garante que a estimativa não seja maior que a rodada
+        const validBid = Math.max(0, Math.min(bid, prev.round));
+        
         const newPlayers = prev.players.map(p =>
-            p.id === playerId ? { ...p, bid } : p
+            p.id === playerId ? { ...p, bid: validBid } : p
         );
 
         return { ...prev, players: newPlayers };
     });
-};
+  };
 
   const handlePlayCard = async (card: CardType) => {
     if (!gameState || gameState.status !== 'playing' || !me) return;
     
+    // Verifica se é a vez do jogador
     if (gameState.currentTurnPlayerId !== me.id) {
         toast({ title: 'Aguarde sua vez', variant: 'destructive' });
         return;
     }
 
-    // A validação da IA pode ser lenta, então verificamos primeiro o básico.
-    const isPlayableBasic = isCardPlayable(card, me.hand, gameState.currentTrick.leadSuit);
-    
-    if (!isPlayableBasic) {
+    // Validação básica da jogada
+    if (!isCardPlayable(card, me.hand, gameState.currentTrick.leadSuit)) {
        toast({
         title: 'Jogada Inválida',
-        description: "Você deve seguir o naipe do turno se tiver uma carta correspondente.",
+        description: "Você deve seguir o naipe se tiver uma carta correspondente.",
         variant: 'destructive',
       });
       return;
     }
-
-    // Opcional: validação da IA para regras mais complexas
+    
+    // Validação opcional da IA
     const validationResult = await validateMove({
-      gameState: JSON.stringify(gameState), // Considere enviar um estado menor e relevante
+      gameState: JSON.stringify({ ...gameState, players: gameState.players.map(p => ({...p, hand: `[${p.hand.length} cards]`}))}), // Envia estado parcial para a IA
       playerMove: `Jogador ${me.name} joga ${card.rank} de ${card.suit}`,
     });
 
@@ -185,11 +196,13 @@ export default function GamePage() {
         const player = prev.players.find(p => p.id === playerId);
         if (!player) return prev;
         
+        // Remove a carta da mão do jogador
         const newHand = player.hand.filter(c => c.id !== card.id);
         const newPlayers = prev.players.map(p => 
             p.id === playerId ? { ...p, hand: newHand } : p
         );
 
+        // Adiciona a carta jogada ao turno atual
         const newTrick = {
             ...prev.currentTrick,
             cards: [...prev.currentTrick.cards, { playerId: playerId, card }],
@@ -201,9 +214,10 @@ export default function GamePage() {
         if (isTrickComplete) {
             const winnerId = getTrickWinner(newTrick, newTrick.leadSuit!);
             
-            // Define winnerId imediatamente para mostrar quem ganhou na UI
+            // Atualiza o estado para mostrar o vencedor do turno
             const stateWithWinner = { ...prev, players: newPlayers, currentTrick: { ...newTrick, winnerId: winnerId } };
 
+            // Pausa para que os jogadores possam ver as cartas
             setTimeout(() => {
                 setGameState(g => {
                     if (!g) return null;
@@ -214,7 +228,9 @@ export default function GamePage() {
                     if (roundIsOver) {
                         const newScores = { ...g.scores };
                         const newTotalScores = { ...g.totalScores };
-                        const playersForSummary = [...playersAfterTrick]; // Cópia para o resumo
+                        // Salva uma cópia dos dados do jogador para o resumo da rodada
+                        const playersForSummary = playersAfterTrick.map(p => ({...p, bid: g.players.find(gp => gp.id === p.id)?.bid || 0}));
+                        
                         playersForSummary.forEach(p => {
                             const roundScore = calculateScore(p.bid!, p.tricksWon, g.round);
                             newScores[p.id] = [...(newScores[p.id] || []), roundScore];
@@ -224,7 +240,7 @@ export default function GamePage() {
                         return { 
                             ...g, 
                             status: 'round-end', 
-                            players: playersAfterTrick.map(p => ({...p, tricksWon: 0, bid: null})), // Redefine para o resumo do próximo turno
+                            players: playersAfterTrick.map(p => ({...p, tricksWon: 0, bid: null})), // Reseta para a próxima rodada
                             scores: newScores,
                             totalScores: newTotalScores,
                             roundSummaryData: playersForSummary, // Salva os dados para o resumo
@@ -240,14 +256,15 @@ export default function GamePage() {
                         currentTurnPlayerId: winnerId, // O vencedor do turno começa o próximo
                     };
                 });
-            }, 4000); // Pausa para ver o turno completo
+            }, TRICK_END_PAUSE);
 
             return stateWithWinner;
         }
 
-        // Turno não completo, passa para o próximo jogador
+        // Se o turno não está completo, passa para o próximo jogador
         const currentPlayerIndex = prev.players.findIndex(p => p.id === playerId);
-        const nextPlayerId = prev.players[(currentPlayerIndex + 1) % prev.players.length].id;
+        const nextPlayerIndex = (currentPlayerIndex + 1) % prev.players.length;
+        const nextPlayerId = prev.players[nextPlayerIndex].id;
         
         return { ...prev, players: newPlayers, currentTrick: newTrick, currentTurnPlayerId: nextPlayerId };
     });
@@ -276,7 +293,8 @@ export default function GamePage() {
     if (gameState?.status !== 'starting-round') return;
 
     const newRound = gameState.round + 1;
-    // Gira o jogador inicial para a nova rodada
+    
+    // Gira o jogador inicial (sentido horário)
     const lastRoundStartPlayerIndex = gameState.players.findIndex(p => p.id === gameState.roundStartPlayerId);
     const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % gameState.players.length;
     const newRoundStartPlayerId = gameState.players[newRoundStartPlayerIndex].id;
@@ -284,6 +302,7 @@ export default function GamePage() {
     const deck = shuffleDeck(createDeck());
     const { players: playersWithCards } = dealCards(gameState.players, newRound, deck);
     
+    // Reseta o estado dos jogadores para a nova rodada
     const resetPlayers = playersWithCards.map(p => ({
         ...p, 
         hand: p.hand, 
@@ -299,10 +318,10 @@ export default function GamePage() {
             round: newRound,
             players: resetPlayers,
             roundStartPlayerId: newRoundStartPlayerId,
-            currentTurnPlayerId: newRoundStartPlayerId,
+            currentTurnPlayerId: newRoundStartPlayerId, // O jogador inicial da rodada começa a estimar
             pastTricks: [],
             currentTrick: { leadSuit: null, cards: [], winnerId: null },
-            roundSummaryData: undefined, // Limpa os dados do resumo da rodada anterior
+            roundSummaryData: undefined, // Limpa os dados do resumo anterior
         };
     });
 
@@ -337,5 +356,3 @@ export default function GamePage() {
       </DndContext>
   );
 }
-
-    

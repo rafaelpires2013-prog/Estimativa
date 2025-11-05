@@ -11,7 +11,8 @@ interface RoundSummaryProps {
 
 export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
     const me = gameState.players.find(p => p.isMe);
-    const playersForSummary = gameState.roundSummaryData || gameState.players;
+    // Usa os dados salvos no final da rodada para garantir consistência
+    const playersForSummary = gameState.roundSummaryData || [];
 
     return (
         <Dialog open={true}>
@@ -31,6 +32,7 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
                     </TableHeader>
                     <TableBody>
                         {playersForSummary.map(player => {
+                            // Recalcula a pontuação para ter certeza que está correta
                             const score = calculateScore(player.bid || 0, player.tricksWon, gameState.round);
                             return (
                                 <TableRow key={player.id}>
@@ -43,14 +45,13 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
                         })}
                     </TableBody>
                 </Table>
-                {me?.isHost && (
+                {me?.isHost ? (
                     <div className="flex justify-end mt-4">
                         <Button onClick={onNextRound}>
                            {gameState.round === 12 ? 'Finalizar Jogo' : 'Próxima Rodada'}
                         </Button>
                     </div>
-                )}
-                 {!me?.isHost && (
+                ) : (
                     <div className="text-center mt-4 text-sm text-muted-foreground">
                         Aguardando o anfitrião iniciar a próxima rodada...
                     </div>
@@ -59,5 +60,3 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
         </Dialog>
     );
 }
-
-    
