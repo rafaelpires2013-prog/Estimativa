@@ -76,36 +76,35 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): s
         throw new Error("Não é possível determinar o vencedor de um turno vazio.");
     }
 
-    const leadSuitCards = trick.cards.filter(tc => tc.card.suit === leadSuit);
+    // 1. Encontra a carta de corte mais forte (se houver)
     const trumpCards = trick.cards.filter(tc => tc.card.suit !== leadSuit);
-
     if (trumpCards.length > 0) {
-        // Se há cartas de corte, o vencedor está entre elas.
-        // A carta de corte mais forte vence.
-        return trumpCards.reduce((winningTrump, currentTrump) => {
-            const winningSuitStrength = SUIT_STRENGTH[winningTrump.card.suit];
+        return trumpCards.reduce((strongestTrump, currentTrump) => {
+            const strongestSuitStrength = SUIT_STRENGTH[strongestTrump.card.suit];
             const currentSuitStrength = SUIT_STRENGTH[currentTrump.card.suit];
-            const winningRankStrength = RANK_STRENGTH[winningTrump.card.rank];
+            const strongestRankStrength = RANK_STRENGTH[strongestTrump.card.rank];
             const currentRankStrength = RANK_STRENGTH[currentTrump.card.rank];
 
-            if (currentSuitStrength > winningSuitStrength) {
+            if (currentSuitStrength > strongestSuitStrength) {
                 return currentTrump;
             }
-            if (currentSuitStrength === winningSuitStrength && currentRankStrength > winningRankStrength) {
+            if (currentSuitStrength === strongestSuitStrength && currentRankStrength > strongestRankStrength) {
                 return currentTrump;
             }
-            return winningTrump;
-        }).playerId;
-    } else {
-        // Se não há cartas de corte, o vencedor é a carta mais alta do naipe principal.
-        return leadSuitCards.reduce((highestCard, currentCard) => {
-            if (RANK_STRENGTH[currentCard.card.rank] > RANK_STRENGTH[highestCard.card.rank]) {
-                return currentCard;
-            }
-            return highestCard;
+            return strongestTrump;
         }).playerId;
     }
+
+    // 2. Se não houver cartas de corte, encontra a carta mais alta do naipe principal
+    const leadSuitCards = trick.cards.filter(tc => tc.card.suit === leadSuit);
+    return leadSuitCards.reduce((highestCard, currentCard) => {
+        if (RANK_STRENGTH[currentCard.card.rank] > RANK_STRENGTH[highestCard.card.rank]) {
+            return currentCard;
+        }
+        return highestCard;
+    }).playerId;
 }
+
 
 
 export const getGameRules = (): string => {
