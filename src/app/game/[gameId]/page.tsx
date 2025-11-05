@@ -104,6 +104,18 @@ export default function GamePage() {
     return () => clearTimeout(timer);
   }, [gameState?.status, gameState?.currentTurnPlayerId, gameState?.players, gameState?.currentTrick]);
 
+
+  useEffect(() => {
+    if (gameState?.status !== 'trick-end') return;
+
+    const timer = setTimeout(() => {
+      processTrickEnd();
+    }, TRICK_END_PAUSE);
+
+    return () => clearTimeout(timer);
+  }, [gameState?.status]);
+
+
   const initializeGame = (hostName: string, gameId: string) => {
     setIsLoading(true);
     // Configuração inicial do jogo com jogadores (1 humano, 2 bots)
@@ -211,15 +223,15 @@ export default function GamePage() {
         const isTrickComplete = newTrick.cards.length === prev.players.length;
 
         if (isTrickComplete) {
-            // A vaza está completa, processa o resultado.
-            // A atualização do estado é feita na função processTrickEnd
-            processTrickEnd(prev, newPlayers, newTrick);
-            
-            // Retorna um estado intermediário para mostrar as cartas
+            // A vaza está completa. Atualiza o estado para mostrar as cartas e aguardar o processamento.
+             const winnerId = getTrickWinner(newTrick, newTrick.leadSuit!);
+             const updatedTrick = { ...newTrick, winnerId };
+
             return {
                 ...prev,
                 players: newPlayers,
-                currentTrick: newTrick,
+                currentTrick: updatedTrick,
+                status: 'trick-end', // Novo status para indicar o fim da vaza
                 currentTurnPlayerId: null, // Bloqueia novas jogadas durante a pausa
             };
         }
@@ -238,65 +250,58 @@ export default function GamePage() {
     });
 };
 
-const processTrickEnd = (
-    currentState: GameState, 
-    playersAfterPlay: Player[], 
-    completedTrick: GameState['currentTrick']
-) => {
-    const winnerId = getTrickWinner(completedTrick, completedTrick.leadSuit!);
+const processTrickEnd = () => {
+  setGameState(prev => {
+      if (!prev || prev.status !== 'trick-end' || !prev.currentTrick.winnerId) return null;
 
-    // Pausa para que os jogadores possam ver as cartas
-    setTimeout(() => {
-        setGameState(prev => {
-            // Usa o estado mais recente (prev), mas aplica a lógica calculada anteriormente
-            if (!prev) return null;
+      const { currentTrick, players, pastTricks } = prev;
+      const winnerId = currentTrick.winnerId!;
 
-            const updatedTrick = { ...completedTrick, winnerId };
+      const playersAfterTrickWin = players.map(p =>
+          p.id === winnerId ? { ...p, tricksWon: p.tricksWon + 1 } : p
+      );
 
-            const playersAfterTrickWin = playersAfterPlay.map(p =>
-                p.id === winnerId ? { ...p, tricksWon: p.tricksWon + 1 } : p
-            );
+      const roundIsOver = playersAfterTrickWin[0].hand.length === 0;
 
-            const roundIsOver = playersAfterTrickWin[0].hand.length === 0;
+      if (roundIsOver) {
+          const newScores = { ...prev.scores };
+          const newTotalScores = { ...prev.totalScores };
+          
+          // Usa os players do início da rodada para o cálculo, com os tricksWon atualizados.
+          const playersForSummary = prev.players.map(originalPlayer => {
+              const playerAfterTrick = playersAfterTrickWin.find(pat => pat.id === originalPlayer.id)!;
+              return { ...playerAfterTrick, bid: originalPlayer.bid };
+          });
 
-            if (roundIsOver) {
-                const newScores = { ...prev.scores };
-                const newTotalScores = { ...prev.totalScores };
-                // Usa os players da rodada atual para calcular o resumo
-                const playersForSummary = prev.players.map(p => {
-                    const playerAfterTrick = playersAfterTrickWin.find(pat => pat.id === p.id)!;
-                    return { ...playerAfterTrick, bid: p.bid };
-                });
+          playersForSummary.forEach(p => {
+              const roundScore = calculateScore(p.bid!, p.tricksWon);
+              newScores[p.id] = [...(newScores[p.id] || []), roundScore];
+              newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
+          });
 
-                playersForSummary.forEach(p => {
-                    const roundScore = calculateScore(p.bid!, p.tricksWon);
-                    newScores[p.id] = [...(newScores[p.id] || []), roundScore];
-                    newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
-                });
-
-                return {
-                    ...prev,
-                    status: 'round-end',
-                    players: playersAfterTrickWin.map(p => ({ ...p, tricksWon: 0, bid: null })),
-                    scores: newScores,
-                    totalScores: newTotalScores,
-                    roundSummaryData: playersForSummary,
-                    currentTrick: { leadSuit: null, cards: [], winnerId: null },
-                    pastTricks: [...prev.pastTricks, updatedTrick],
-                    currentTurnPlayerId: null, // Será definido no início da próxima rodada
-                };
-            } else {
-                // A rodada não acabou, prepara a próxima vaza
-                return {
-                    ...prev,
-                    players: playersAfterTrickWin,
-                    currentTrick: { leadSuit: null, cards: [], winnerId: null },
-                    pastTricks: [...prev.pastTricks, updatedTrick],
-                    currentTurnPlayerId: winnerId, // O vencedor começa a próxima vaza
-                };
-            }
-        });
-    }, TRICK_END_PAUSE);
+          return {
+              ...prev,
+              status: 'round-end',
+              players: playersAfterTrickWin.map(p => ({ ...p, tricksWon: 0, bid: null })),
+              scores: newScores,
+              totalScores: newTotalScores,
+              roundSummaryData: playersForSummary,
+              currentTrick: { leadSuit: null, cards: [], winnerId: null },
+              pastTricks: [...pastTricks, currentTrick],
+              currentTurnPlayerId: null, 
+          };
+      } else {
+          // A rodada não acabou, prepara a próxima vaza
+          return {
+              ...prev,
+              status: 'playing',
+              players: playersAfterTrickWin,
+              currentTrick: { leadSuit: null, cards: [], winnerId: null },
+              pastTricks: [...pastTricks, currentTrick],
+              currentTurnPlayerId: winnerId, // O vencedor começa a próxima vaza
+          };
+      }
+  });
 };
 
 
@@ -386,7 +391,7 @@ const processTrickEnd = (
       <DndContext onDragEnd={handleDragEnd}>
         <div className="bg-green-800 min-h-screen">
           {gameState.status === 'lobby' && <GameLobby gameState={gameState} onStartGame={startGame} />}
-          {(gameState.status === 'playing' || gameState.status === 'bidding' || gameState.status === 'starting-round' || gameState.status === 'round-end') && <GameBoard gameState={gameState} />}
+          {(gameState.status === 'playing' || gameState.status === 'bidding' || gameState.status === 'starting-round' || gameState.status === 'round-end' || gameState.status === 'trick-end') && <GameBoard gameState={gameState} />}
           {gameState.status === 'bidding' && <BiddingModal gameState={gameState} onPlaceBid={handlePlaceBid} />}
           {gameState.status === 'round-end' && <RoundSummary gameState={gameState} onNextRound={nextRound} />}
           {gameState.status === 'game-over' && <GameOver gameState={gameState} onPlayAgain={() => initializeGame(playerName, gameId)} />}
@@ -394,3 +399,5 @@ const processTrickEnd = (
       </DndContext>
   );
 }
+
+    

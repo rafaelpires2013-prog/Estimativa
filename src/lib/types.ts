@@ -18,7 +18,7 @@ export interface Player {
   isMe: boolean;
 }
 
-export type GameStatus = 'lobby' | 'starting-round' | 'bidding' | 'playing' | 'round-end' | 'game-over';
+export type GameStatus = 'lobby' | 'starting-round' | 'bidding' | 'playing' | 'round-end' | 'game-over' | 'trick-end';
 
 export interface TrickCard {
   playerId: string;
@@ -45,3 +45,5 @@ export interface GameState {
   totalScores: Record<string, number>;
   roundSummaryData?: Player[]; // Adicionado para armazenar os dados do final da rodada
 }
+
+    
