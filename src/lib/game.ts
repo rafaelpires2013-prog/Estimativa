@@ -76,37 +76,37 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): s
         throw new Error("Não é possível determinar o vencedor de um turno vazio.");
     }
 
-    const trumpCards = trick.cards.filter(tc => tc.card.suit !== leadSuit);
     const leadSuitCards = trick.cards.filter(tc => tc.card.suit === leadSuit);
+    const trumpCards = trick.cards.filter(tc => tc.card.suit !== leadSuit);
 
     if (trumpCards.length > 0) {
-        // Se há cartas de corte (trunfo), o vencedor está entre elas.
-        return trumpCards.reduce((winningCard, currentCard) => {
-            const winningSuitStrength = SUIT_STRENGTH[winningCard.card.suit];
-            const currentSuitStrength = SUIT_STRENGTH[currentCard.card.suit];
-            const winningRankStrength = RANK_STRENGTH[winningCard.card.rank];
-            const currentRankStrength = RANK_STRENGTH[currentCard.card.rank];
+        // Se há cartas de corte, o vencedor está entre elas.
+        // A carta de corte mais forte vence.
+        return trumpCards.reduce((winningTrump, currentTrump) => {
+            const winningSuitStrength = SUIT_STRENGTH[winningTrump.card.suit];
+            const currentSuitStrength = SUIT_STRENGTH[currentTrump.card.suit];
+            const winningRankStrength = RANK_STRENGTH[winningTrump.card.rank];
+            const currentRankStrength = RANK_STRENGTH[currentTrump.card.rank];
 
-            // Compara primeiro pela força do naipe de corte
             if (currentSuitStrength > winningSuitStrength) {
-                return currentCard;
+                return currentTrump;
             }
-            // Se o naipe de corte for o mesmo, compara pelo valor da carta
             if (currentSuitStrength === winningSuitStrength && currentRankStrength > winningRankStrength) {
-                return currentCard;
+                return currentTrump;
             }
-            return winningCard;
+            return winningTrump;
         }).playerId;
     } else {
         // Se não há cartas de corte, o vencedor é a carta mais alta do naipe principal.
-        return leadSuitCards.reduce((winningCard, currentCard) => {
-            if (RANK_STRENGTH[currentCard.card.rank] > RANK_STRENGTH[winningCard.card.rank]) {
+        return leadSuitCards.reduce((highestCard, currentCard) => {
+            if (RANK_STRENGTH[currentCard.card.rank] > RANK_STRENGTH[highestCard.card.rank]) {
                 return currentCard;
             }
-            return winningCard;
+            return highestCard;
         }).playerId;
     }
 }
+
 
 export const getGameRules = (): string => {
   return `
