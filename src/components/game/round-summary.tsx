@@ -11,6 +11,7 @@ interface RoundSummaryProps {
 
 export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
     const me = gameState.players.find(p => p.isMe);
+    const playersForSummary = gameState.roundSummaryData || gameState.players;
 
     return (
         <Dialog open={true}>
@@ -24,12 +25,12 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
                         <TableRow>
                             <TableHead>Jogador</TableHead>
                             <TableHead className="text-center">Estimativa</TableHead>
-                            <TableHead className="text-center">Feitas</TableHead>
+                            <TableHead className="text-center">Turnos Ganhos</TableHead>
                             <TableHead className="text-center">Pontos</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {gameState.players.map(player => {
+                        {playersForSummary.map(player => {
                             const score = calculateScore(player.bid || 0, player.tricksWon, gameState.round);
                             return (
                                 <TableRow key={player.id}>
@@ -58,3 +59,5 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
         </Dialog>
     );
 }
+
+    

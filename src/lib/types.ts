@@ -2,7 +2,7 @@ export type Suit = 'diamonds' | 'spades' | 'hearts' | 'clubs';
 export type Rank = 'A' | 'K' | 'Q' | 'J' | '10' | '9' | '8' | '7' | '6' | '5' | '4' | '3' | '2';
 
 export interface Card {
-  id: string; // Unique ID for each of the 104 cards, e.g., "spades-A-0"
+  id: string; // ID único para cada uma das 104 cartas, ex: "spades-A-0"
   suit: Suit;
   rank: Rank;
 }
@@ -42,4 +42,7 @@ export interface GameState {
   pastTricks: Trick[];
   scores: Record<string, number[]>;
   totalScores: Record<string, number>;
+  roundSummaryData?: Player[]; // Adicionado para armazenar os dados do final da rodada
 }
+
+    
