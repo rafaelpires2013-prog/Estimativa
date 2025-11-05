@@ -28,7 +28,7 @@ export function GameBoard({ gameState }: GameBoardProps) {
 
     // Simplificado para 3 jogadores
     if (totalPlayers === 3) {
-      const leftPlayerIndex = (myIndex + totalPlayers - 1) % totalPlayers;
+      const leftPlayerIndex = (myIndex + 2) % totalPlayers;
       layout.left = gameState.players[leftPlayerIndex];
 
       const rightPlayerIndex = (myIndex + 1) % totalPlayers;
@@ -77,7 +77,7 @@ export function GameBoard({ gameState }: GameBoardProps) {
         </div>
       </div>
       
-      <footer className="absolute bottom-0 left-0 right-0 flex justify-center pb-20">
+      <footer className="absolute bottom-0 left-0 right-0 flex justify-center pb-8">
         <PlayerHand cards={me.hand} gameState={gameState} />
       </footer>
     </div>
