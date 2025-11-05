@@ -33,7 +33,7 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
                     <TableBody>
                         {playersForSummary.map(player => {
                             // Recalcula a pontuação para ter certeza que está correta
-                            const score = calculateScore(player.bid || 0, player.tricksWon, gameState.round);
+                            const score = calculateScore(player.bid || 0, player.tricksWon);
                             return (
                                 <TableRow key={player.id}>
                                     <TableCell>{player.name}</TableCell>

@@ -75,13 +75,12 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit | n
     if (!trick.cards || trick.cards.length === 0) {
         throw new Error("Não é possível determinar o vencedor de um turno vazio.");
     }
-
-    // A primeira carta jogada é a vencedora inicial.
+    
     let winningTrickCard = trick.cards[0];
 
-    // Percorre as cartas restantes para encontrar a mais forte.
     for (let i = 1; i < trick.cards.length; i++) {
         const currentTrickCard = trick.cards[i];
+        
         const winningCard = winningTrickCard.card;
         const currentCard = currentTrickCard.card;
 
@@ -91,19 +90,13 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit | n
         const winningRankStrength = RANK_STRENGTH[winningCard.rank];
         const currentRankStrength = RANK_STRENGTH[currentCard.rank];
 
-        // Regra 1: A carta mais forte vence.
-        // Compara primeiro o naipe, depois o valor.
         if (currentSuitStrength > winningSuitStrength) {
             winningTrickCard = currentTrickCard;
-        } else if (currentSuitStrength === winningSuitStrength) {
-            if (currentRankStrength > winningRankStrength) {
-                winningTrickCard = currentTrickCard;
-            }
+        } else if (currentSuitStrength === winningSuitStrength && currentRankStrength > winningRankStrength) {
+            winningTrickCard = currentTrickCard;
         }
     }
     
-    // Regra 2 (empate) é resolvida implicitamente: se uma carta de mesma força for
-    // jogada depois, a condição `>` não será satisfeita, mantendo a primeira carta como vencedora.
     return winningTrickCard.playerId;
 }
 

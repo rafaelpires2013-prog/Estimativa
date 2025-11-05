@@ -70,8 +70,17 @@ export default function GamePage() {
     if (allBidsIn) {
       setGameState(prev => {
         if (!prev) return null;
+
+        // Salva as estimativas da rodada atual
+        const newBids = { ...prev.bids };
+        prev.players.forEach(p => {
+          if (!newBids[p.id]) newBids[p.id] = [];
+          newBids[p.id][prev.round - 1] = p.bid!;
+        });
+
         return {
           ...prev,
+          bids: newBids,
           status: 'playing',
           // O jogador que começa a rodada é definido em 'starting-round'
           currentTurnPlayerId: prev.roundStartPlayerId,
@@ -136,6 +145,7 @@ export default function GamePage() {
       currentTrick: { leadSuit: null, cards: [], winnerId: null },
       pastTricks: [],
       scores: players.reduce((acc, p) => ({ ...acc, [p.id]: [] }), {}),
+      bids: players.reduce((acc, p) => ({ ...acc, [p.id]: [] }), {}),
       totalScores: players.reduce((acc, p) => ({ ...acc, [p.id]: 0 }), {}),
     });
     setIsLoading(false);
@@ -267,15 +277,10 @@ const processTrickEnd = () => {
           const newScores = { ...prev.scores };
           const newTotalScores = { ...prev.totalScores };
           
-          // Usa os players do início da rodada para o cálculo, com os tricksWon atualizados.
-          const playersForSummary = prev.players.map(originalPlayer => {
-              const playerAfterTrick = playersAfterTrickWin.find(pat => pat.id === originalPlayer.id)!;
-              return { ...playerAfterTrick, bid: originalPlayer.bid };
-          });
-
-          playersForSummary.forEach(p => {
+          playersAfterTrickWin.forEach(p => {
               const roundScore = calculateScore(p.bid!, p.tricksWon);
-              newScores[p.id] = [...(newScores[p.id] || []), roundScore];
+              if (!newScores[p.id]) newScores[p.id] = [];
+              newScores[p.id][prev.round - 1] = roundScore;
               newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
           });
 
@@ -285,7 +290,7 @@ const processTrickEnd = () => {
               players: playersAfterTrickWin.map(p => ({ ...p, tricksWon: 0, bid: null })),
               scores: newScores,
               totalScores: newTotalScores,
-              roundSummaryData: playersForSummary,
+              roundSummaryData: playersAfterTrickWin,
               currentTrick: { leadSuit: null, cards: [], winnerId: null },
               pastTricks: [...pastTricks, currentTrick],
               currentTurnPlayerId: null, 
@@ -333,9 +338,9 @@ const processTrickEnd = () => {
         const newRound = prev.round + 1;
         const { players, roundStartPlayerId } = prev;
         
-        // Gira o jogador inicial (sentido horário, jogador à esquerda)
+        // Gira o jogador inicial (sentido anti-horário, jogador à direita)
         const lastRoundStartPlayerIndex = players.findIndex(p => p.id === roundStartPlayerId);
-        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % players.length;
+        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex - 1 + players.length) % players.length;
         const newRoundStartPlayerId = players[newRoundStartPlayerIndex].id;
         
         // Se o baralho tiver menos cartas do que o necessário, recria e embaralha
@@ -399,5 +404,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
-    

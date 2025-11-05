@@ -1,40 +1,79 @@
+import React from 'react';
 import { GameState } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Star, Swords } from 'lucide-react';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 
 interface ScoreboardProps {
   gameState: GameState;
 }
 
+const MAX_ROUNDS = 12;
+
 export function Scoreboard({ gameState }: ScoreboardProps) {
+  const rounds = Array.from({ length: MAX_ROUNDS }, (_, i) => i + 1);
+
   return (
-    <Card className="max-w-sm shadow-lg">
+    <Card className="shadow-lg w-full max-w-sm md:max-w-md lg:max-w-lg">
       <CardHeader className="p-4">
-        <CardTitle className="font-headline text-xl">Placar</CardTitle>
+        <CardTitle className="font-headline text-xl">Placar do Jogo</CardTitle>
       </CardHeader>
       <CardContent className="p-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Jogador</TableHead>
-              <TableHead className="text-center">Pontos</TableHead>
-              <TableHead className="text-center flex items-center gap-1 justify-center"><Star className="h-4 w-4 text-amber-500" /> Est.</TableHead>
-              <TableHead className="text-center flex items-center gap-1 justify-center"><Swords className="h-4 w-4 text-blue-500" /> Fez</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {gameState.players.map((player) => (
-              <TableRow key={player.id} className={cn(player.isMe && "bg-primary/10")}>
-                <TableCell className="font-medium">{player.name} {player.isMe && '(Você)'}</TableCell>
-                <TableCell className="text-center font-bold">{gameState.totalScores[player.id]}</TableCell>
-                <TableCell className="text-center">{player.bid ?? '-'}</TableCell>
-                <TableCell className="text-center">{player.tricksWon}</TableCell>
+        <ScrollArea>
+          <Table className="min-w-max">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[120px] sticky left-0 bg-card z-10">Jogador</TableHead>
+                {rounds.map(round => (
+                  <TableHead key={`header-round-${round}`} className={cn("text-center", round === gameState.round && "bg-primary/10")}>
+                    {round}
+                  </TableHead>
+                ))}
+                <TableHead className="text-right sticky right-0 bg-card z-10">Total</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {gameState.players.map(player => (
+                <React.Fragment key={player.id}>
+                  <TableRow className={cn('border-t-2 border-border', player.isMe && "bg-muted/40")}>
+                    <TableCell rowSpan={2} className={cn(
+                        "w-[120px] sticky left-0 z-10 font-bold align-middle",
+                        player.isMe ? "bg-muted/40" : "bg-card"
+                      )}>
+                      {player.name} {player.isMe && '(Você)'}
+                    </TableCell>
+                    <td className="h-8 text-xs text-muted-foreground p-1 pl-4">Estimativa</td>
+                    {rounds.map(round => (
+                      <TableCell key={`${player.id}-bid-round-${round}`} className={cn("text-center text-xs p-1", round === gameState.round && "bg-primary/10")}>
+                        {/* Exibe a estimativa salva ou a atual se a rodada estiver em andamento */}
+                        {gameState.bids[player.id]?.[round - 1] !== undefined ? gameState.bids[player.id][round - 1] : (round === gameState.round && player.bid !== null ? player.bid : '')}
+                      </TableCell>
+                    ))}
+                    <TableCell rowSpan={2} className={cn(
+                        "text-right font-bold text-lg sticky right-0 z-10 align-middle",
+                         player.isMe ? "bg-muted/40" : "bg-card"
+                        )}>
+                        {gameState.totalScores[player.id]}
+                    </TableCell>
+                  </TableRow>
+                  <TableRow className={cn(player.isMe && "bg-muted/40")}>
+                     <td className="h-8 text-xs text-muted-foreground p-1 pl-4">Pontos</td>
+                    {rounds.map(round => {
+                      const score = gameState.scores[player.id]?.[round - 1];
+                      return (
+                        <TableCell key={`${player.id}-score-round-${round}`} className={cn("text-center font-semibold p-1", round === gameState.round && "bg-primary/10")}>
+                          {score !== undefined ? score : ''}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                </React.Fragment>
+              ))}
+            </TableBody>
+          </Table>
+          <ScrollBar orientation="horizontal" />
+        </ScrollArea>
       </CardContent>
     </Card>
   );
