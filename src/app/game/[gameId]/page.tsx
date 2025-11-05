@@ -294,7 +294,7 @@ export default function GamePage() {
     const newRound = gameState.round + 1;
     const { players, roundStartPlayerId } = gameState;
     
-    // Gira o jogador inicial (sentido horário)
+    // Gira o jogador inicial (sentido horário, jogador à esquerda)
     const lastRoundStartPlayerIndex = players.findIndex(p => p.id === roundStartPlayerId);
     const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % players.length;
     const newRoundStartPlayerId = players[newRoundStartPlayerIndex].id;
