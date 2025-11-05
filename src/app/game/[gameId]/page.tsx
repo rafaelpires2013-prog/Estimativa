@@ -295,13 +295,14 @@ export default function GamePage() {
     const { players, roundStartPlayerId } = gameState;
     
     // Gira o jogador inicial (sentido horário/anti-horário dependendo da implementação)
-    // Para sentido horário (próximo na lista): (index + 1) % length
+    // Para sentido anti-horário (anterior na lista): (index - 1 + length) % length
     const lastRoundStartPlayerIndex = players.findIndex(p => p.id === roundStartPlayerId);
-    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % players.length;
+    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + players.length -1) % players.length;
     const newRoundStartPlayerId = players[newRoundStartPlayerIndex].id;
     
-    // Distribui as cartas do baralho existente no estado do jogo
-    const { players: playersWithCards, remainingDeck } = dealCards(players, newRound, gameState.deck);
+    // Cria uma cópia dos jogadores para a distribuição de cartas para evitar mutação.
+    const playersForDealing = JSON.parse(JSON.stringify(players));
+    const { players: playersWithCards, remainingDeck } = dealCards(playersForDealing, newRound, gameState.deck);
     
     setGameState(prev => {
         if (!prev) return null;
