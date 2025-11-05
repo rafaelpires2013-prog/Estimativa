@@ -18,6 +18,9 @@ export function PlayerHand({ cards, gameState }: PlayerHandProps) {
   const leadSuit = gameState.currentTrick.leadSuit;
 
   const handStyle = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return { handWidth: 0, cardOverlap: 0 };
+    }
     const totalCards = cards.length;
     if (totalCards === 0) {
       return { handWidth: 0, cardOverlap: 0 };
