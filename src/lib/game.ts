@@ -32,21 +32,25 @@ export const shuffleDeck = (deck: Card[]): Card[] => {
 };
 
 export const dealCards = (players: Player[], round: number, deck: Card[]) => {
-  const deckCopy = [...deck];
+  let deckCopy = [...deck];
   const playersWithHands = players.map(p => ({...p, hand: [] as Card[]}));
 
   for (let i = 0; i < round; i++) {
     for (const player of playersWithHands) {
-      if(deckCopy.length > 0) {
-        player.hand.push(deckCopy.pop()!);
+      if (deckCopy.length > 0) {
+        const randomIndex = Math.floor(Math.random() * deckCopy.length);
+        const card = deckCopy.splice(randomIndex, 1)[0];
+        player.hand.push(card);
       }
     }
   }
+
   // Organiza a mão de cada jogador por força do naipe e depois pelo valor da carta
-   playersWithHands.forEach(p => p.hand.sort((a, b) => SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit] || RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank]));
+  playersWithHands.forEach(p => p.hand.sort((a, b) => SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit] || RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank]));
 
   return { players: playersWithHands, remainingDeck: deckCopy };
 };
+
 
 export const isCardPlayable = (card: Card, hand: Card[], leadSuit: Suit | null): boolean => {
     if (!leadSuit) return true; // Qualquer carta pode ser jogada se for a primeira do turno.
@@ -61,9 +65,7 @@ export function calculateScore(bid: number, made: number, round: number): number
     if (bid === made) {
       return 10 + bid;
     }
-    // A pontuação por erro é a diferença absoluta, mas negativa.
-    // Esta implementação já retorna um valor negativo.
-    return -bid;
+    return -Math.abs(bid - made);
 }
 
 export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): string {
@@ -130,6 +132,6 @@ export const getGameRules = (): string => {
           - O vencedor do turno começa o próximo turno.
       5.  **Pontuação**:
           - Se um jogador acerta sua estimativa (ganha o número exato de turnos que estimou), ele marca 10 pontos + o número de sua estimativa.
-          - Se um jogador erra sua estimativa, ele perde pontos equivalentes à sua estimativa.
+          - Se um jogador erra sua estimativa, ele perde pontos equivalentes à diferença entre a estimativa e o que foi feito.
   `;
 };
