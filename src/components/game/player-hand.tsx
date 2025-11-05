@@ -14,8 +14,9 @@ export function PlayerHand({ cards, gameState }: PlayerHandProps) {
   const leadSuit = gameState.currentTrick.leadSuit;
 
   const cardWidth = 96; // w-24
-  const overlap = 48; // Overlap by half the card width
-  const handWidth = cards.length > 0 ? (cards.length - 1) * overlap + cardWidth : 0;
+  const totalCards = cards.length;
+  // A largura da mão deve ser capaz de acomodar todas as cartas lado a lado.
+  const handWidth = totalCards * cardWidth;
 
   return (
     <div
@@ -23,16 +24,14 @@ export function PlayerHand({ cards, gameState }: PlayerHandProps) {
       style={{
         height: '144px', // h-36
         width: `${handWidth}px`,
+        gap: '8px' // Espaçamento entre as cartas
       }}
     >
       {cards.map((card, index) => {
         return (
           <div
             key={card.id}
-            className="absolute transition-transform duration-300"
-            style={{
-              left: `${index * overlap}px`,
-            }}
+            className="relative transition-transform duration-300"
           >
             <PlayingCard 
               card={card}

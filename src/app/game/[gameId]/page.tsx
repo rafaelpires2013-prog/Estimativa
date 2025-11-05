@@ -29,7 +29,6 @@ export default function GamePage() {
 
   const me = useMemo(() => gameState?.players.find(p => p.isMe), [gameState?.players]);
 
-  // Efeito de inicialização do jogo
   useEffect(() => {
     const storedPlayerName = localStorage.getItem('playerName');
     if (!storedPlayerName) {
@@ -47,13 +46,24 @@ export default function GamePage() {
     }
   }, [gameId, router, toast]);
 
-    // Efeito de lances do Bot
     useEffect(() => {
     if (gameState?.status === 'bidding') {
+      const allBidsIn = gameState.players.every(p => p.bid !== null);
+      if (allBidsIn) {
+        setGameState(prev => {
+          if (!prev) return null;
+          return {
+              ...prev,
+              status: 'playing',
+              currentTurnPlayerId: prev.roundStartPlayerId,
+          };
+        });
+        return;
+      }
+
       gameState.players.forEach(player => {
         if (!player.isMe && player.bid === null) {
           setTimeout(() => {
-            // Lógica de estimativa simples para o bot (pode ser aprimorada)
             const botBid = Math.floor(Math.random() * (gameState.round + 1));
             handlePlaceBid(player.id, botBid);
           }, BOT_THINK_TIME / 2);
@@ -62,26 +72,27 @@ export default function GamePage() {
     }
   }, [gameState?.status, gameState?.players, gameState?.round]);
 
-  // Efeito de Lógica de Jogo do Bot
    useEffect(() => {
     if (gameState?.status !== 'playing') return;
 
     const currentPlayer = gameState.players.find(p => p.id === gameState.currentTurnPlayerId);
+    if (!currentPlayer || currentPlayer.isMe) return;
 
-    if (currentPlayer && !currentPlayer.isMe) {
-      const timer = setTimeout(() => {
-        const playableCards = currentPlayer.hand.filter(card =>
-          isCardPlayable(card, currentPlayer.hand, gameState.currentTrick.leadSuit)
-        );
-        const cardToPlay = playableCards[Math.floor(Math.random() * playableCards.length)];
-        if (cardToPlay) {
-          playCard(currentPlayer.id, cardToPlay);
-        }
-      }, BOT_THINK_TIME);
+    const isTrickComplete = gameState.currentTrick.cards.length === gameState.players.length;
+    if (isTrickComplete) return;
 
-      return () => clearTimeout(timer);
-    }
-  }, [gameState?.status, gameState?.currentTurnPlayerId, gameState?.players, gameState?.currentTrick.leadSuit]);
+    const timer = setTimeout(() => {
+      const playableCards = currentPlayer.hand.filter(card =>
+        isCardPlayable(card, currentPlayer.hand, gameState.currentTrick.leadSuit)
+      );
+      const cardToPlay = playableCards[Math.floor(Math.random() * playableCards.length)];
+      if (cardToPlay) {
+        playCard(currentPlayer.id, cardToPlay);
+      }
+    }, BOT_THINK_TIME);
+
+    return () => clearTimeout(timer);
+  }, [gameState?.status, gameState?.currentTurnPlayerId]);
   
   const initializeGame = (hostName: string, gameId: string) => {
     setIsLoading(true);
@@ -147,7 +158,7 @@ export default function GamePage() {
     if (!isCardPlayable(card, me.hand, gameState.currentTrick.leadSuit)) {
        toast({
         title: 'Jogada Inválida',
-        description: "Você deve seguir o naipe da vaza se tiver uma carta correspondente.",
+        description: "Você deve seguir o naipe do turno se tiver uma carta correspondente.",
         variant: 'destructive',
       });
       return;
@@ -202,7 +213,7 @@ export default function GamePage() {
                         const newScores = { ...g.scores };
                         const newTotalScores = { ...g.totalScores };
                         updatedPlayers.forEach(p => {
-                            const roundScore = calculateScore(p.bid!, p.tricksWon);
+                            const roundScore = calculateScore(p.bid!, p.tricksWon, g.round);
                             newScores[p.id] = [...(newScores[p.id] || []), roundScore];
                             newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
                         });
@@ -224,7 +235,7 @@ export default function GamePage() {
                         currentTurnPlayerId: winnerId,
                     };
                 });
-            }, 4000); // Aguarde 4 segundos antes de limpar a vaza
+            }, 4000); 
 
             return { ...prev, players: newPlayers, currentTrick: { ...newTrick, winnerId: winnerId } };
         }
@@ -255,7 +266,6 @@ export default function GamePage() {
     });
   }
 
-  // Efeito para lidar com as transições de rodada
   useEffect(() => {
     if (gameState?.status !== 'starting-round') return;
 

@@ -35,7 +35,7 @@ export function PlayerAvatar({ player, gameState }: PlayerAvatarProps) {
                 <Star className="h-4 w-4 text-amber-500" />
                 <span>Est: {player.bid ?? '-'}</span>
             </div>
-            <div className="flex items-center gap-1" title="Vazas ganhas">
+            <div className="flex items-center gap-1" title="Turnos ganhos">
                 <Swords className="h-4 w-4 text-blue-500"/>
                 <span>Venceu: {player.tricksWon}</span>
             </div>

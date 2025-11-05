@@ -9,11 +9,9 @@ export const RANK_STRENGTH: Record<Rank, number> = {
 
 export const createDeck = (): Card[] => {
   const deck: Card[] = [];
-  // Loop for two decks
   for (let i = 0; i < 2; i++) {
     for (const suit of SUITS) {
       for (const rank of RANKS) {
-        // Create a unique ID by combining suit, rank, and deck index (i)
         const id = `${suit}-${rank}-${i}`;
         deck.push({ id, suit, rank });
       }
@@ -53,13 +51,13 @@ export const getGameRules = (): string => {
 - Baralhos: 2 baralhos padrão, sem coringas (104 cartas).
 - Força dos Naipes (fixa): Ouros > Espadas > Copas > Paus.
 - Força das Cartas: A > K > Q > J > 10 > 9 > 8 > 7 > 6 > 5 > 4 > 3 > 2.
-- Cartas Duplicadas: Se cartas idênticas forem jogadas na mesma vaza, a que foi jogada primeiro vence.
+- Cartas Duplicadas: Se cartas idênticas forem jogadas na mesma turno, a que foi jogada primeiro vence.
 - Rodadas: 12 rodadas. A rodada 'r' tem 'r' cartas por jogador.
-- Jogo da Vaza:
+- Jogo de Turno:
   1. Deve-se seguir o naipe da primeira carta jogada, se possível.
   2. Caso contrário, qualquer carta pode ser jogada.
-  3. Vencedor da vaza: A carta mais alta do naipe mais forte presente na vaza.
-- Estimativas: Antes da rodada 1, os jogadores estimam quantas vazas irão ganhar.
+  3. Vencedor do turno: A carta mais alta do naipe mais forte presente no turno.
+- Estimativas: Antes da rodada 1, os jogadores estimam quantas turnos irão ganhar.
 - Pontuação:
   - Acertar a estimativa: 10 + pontos da estimativa.
   - Errar a estimativa: -pontos da estimativa.
@@ -67,12 +65,12 @@ export const getGameRules = (): string => {
 };
 
 export const isCardPlayable = (card: Card, hand: Card[], leadSuit: Suit | null): boolean => {
-    if (!leadSuit) return true; // Pode iniciar com qualquer carta
+    if (!leadSuit) return true; 
     const hasLeadSuit = hand.some(c => c.suit === leadSuit);
     if (hasLeadSuit) {
         return card.suit === leadSuit;
     }
-    return true; // Pode jogar qualquer carta se não tiver o naipe que iniciou
+    return true; 
 }
 
 export function calculateScore(bid: number, made: number, round: number): number {
@@ -91,13 +89,11 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): s
         const winningCard = winningTrickCard.card;
         const currentCard = currentTrickCard.card;
 
-        // Regra 1: Se a carta atual for do naipe líder e a vencedora não, a atual vence
         if (currentCard.suit === leadSuit && winningCard.suit !== leadSuit) {
             winningTrickCard = currentTrickCard;
             continue;
         }
 
-        // Regra 2: Se ambas forem do naipe líder, a de maior valor vence
         if (currentCard.suit === leadSuit && winningCard.suit === leadSuit) {
             if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
                 winningTrickCard = currentTrickCard;
@@ -105,7 +101,6 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): s
             continue;
         }
         
-        // Regra 3: Se nenhuma for do naipe líder, a do naipe mais forte vence
         if (currentCard.suit !== leadSuit && winningCard.suit !== leadSuit) {
              if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
                 winningTrickCard = currentTrickCard;
@@ -116,7 +111,6 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): s
             }
             continue;
         }
-        // Se a carta atual não for do naipe líder, mas a vencedora for, a vencedora continua.
     }
     return winningTrickCard.playerId;
 }
