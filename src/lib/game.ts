@@ -34,7 +34,7 @@ export const shuffleDeck = (deck: Card[]): Card[] => {
 export const dealCards = (players: Player[], round: number, deck: Card[]) => {
   let deckCopy = [...deck];
   // Cria uma cópia profunda dos jogadores para evitar mutação do estado original
-  const playersWithHands = players.map(p => ({...p, hand: [] as Card[]}));
+  const playersWithHands = JSON.parse(JSON.stringify(players)).map((p: Player) => ({ ...p, hand: [] as Card[] }));
 
   for (let i = 0; i < round; i++) {
     for (const player of playersWithHands) {
@@ -49,7 +49,7 @@ export const dealCards = (players: Player[], round: number, deck: Card[]) => {
   }
 
   // Organiza a mão de cada jogador por força do naipe e depois pelo valor da carta
-  playersWithHands.forEach(p => p.hand.sort((a, b) => SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit] || RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank]));
+  playersWithHands.forEach((p: Player) => p.hand.sort((a, b) => SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit] || RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank]));
 
   return { players: playersWithHands, remainingDeck: deckCopy };
 };

@@ -292,33 +292,25 @@ export default function GamePage() {
     if (gameState?.status !== 'starting-round') return;
 
     const newRound = gameState.round + 1;
+    const { players, roundStartPlayerId } = gameState;
     
-    // Gira o jogador inicial (sentido horário)
-    const lastRoundStartPlayerIndex = gameState.players.findIndex(p => p.id === gameState.roundStartPlayerId);
-    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % gameState.players.length;
-    const newRoundStartPlayerId = gameState.players[newRoundStartPlayerIndex].id;
+    // Gira o jogador inicial (sentido horário/anti-horário dependendo da implementação)
+    // Para sentido horário (próximo na lista): (index + 1) % length
+    const lastRoundStartPlayerIndex = players.findIndex(p => p.id === roundStartPlayerId);
+    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % players.length;
+    const newRoundStartPlayerId = players[newRoundStartPlayerIndex].id;
     
     // Distribui as cartas do baralho existente no estado do jogo
-    const { players: playersWithCards, remainingDeck } = dealCards(gameState.players, newRound, gameState.deck);
+    const { players: playersWithCards, remainingDeck } = dealCards(players, newRound, gameState.deck);
     
-    // Reseta o estado dos jogadores para a nova rodada
-    const resetPlayers = playersWithCards.map(p => ({
-        ...p, 
-        hand: p.hand, 
-        bid: null, 
-        tricksWon: 0
-    }));
-
     setGameState(prev => {
         if (!prev) return null;
-        // Deep copy to prevent state mutation issues
-        const newPlayersState = JSON.parse(JSON.stringify(resetPlayers));
 
         return {
             ...prev,
             status: 'bidding',
             round: newRound,
-            players: newPlayersState,
+            players: playersWithCards, // Usa os jogadores com as novas mãos
             deck: remainingDeck, // Atualiza o baralho com as cartas restantes
             roundStartPlayerId: newRoundStartPlayerId,
             currentTurnPlayerId: newRoundStartPlayerId, // O jogador inicial da rodada começa a estimar
