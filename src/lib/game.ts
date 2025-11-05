@@ -76,35 +76,37 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): s
         throw new Error("Não é possível determinar o vencedor de um turno vazio.");
     }
 
-    let winningCard = trick.cards[0];
+    const trumpCards = trick.cards.filter(tc => tc.card.suit !== leadSuit);
+    const leadSuitCards = trick.cards.filter(tc => tc.card.suit === leadSuit);
 
-    for (let i = 1; i < trick.cards.length; i++) {
-        const currentCard = trick.cards[i];
-        const winnerIsLeadSuit = winningCard.card.suit === leadSuit;
-        const currentIsLeadSuit = currentCard.card.suit === leadSuit;
+    let winner: TrickCard;
 
-        if (winnerIsLeadSuit && currentIsLeadSuit) {
-            // Regra 1: Ambos seguiram o naipe, o maior valor vence.
-            if (RANK_STRENGTH[currentCard.card.rank] > RANK_STRENGTH[winningCard.card.rank]) {
-                winningCard = currentCard;
+    if (trumpCards.length > 0) {
+        // Se há cartas de corte (trunfo), o vencedor é a carta de trunfo mais forte.
+        winner = trumpCards.reduce((highestTrump, currentTrump) => {
+            const highSuitStrength = SUIT_STRENGTH[highestTrump.card.suit];
+            const currentSuitStrength = SUIT_STRENGTH[currentTrump.card.suit];
+
+            if (currentSuitStrength > highSuitStrength) {
+                return currentTrump;
             }
-        } else if (!winnerIsLeadSuit && !currentIsLeadSuit) {
-            // Regra 2: Ambos cortaram, compara naipes e depois valores.
-            if (SUIT_STRENGTH[currentCard.card.suit] > SUIT_STRENGTH[winningCard.card.suit]) {
-                winningCard = currentCard;
-            } else if (SUIT_STRENGTH[currentCard.card.suit] === SUIT_STRENGTH[winningCard.card.suit] && RANK_STRENGTH[currentCard.card.rank] > RANK_STRENGTH[winningCard.card.rank]) {
-                winningCard = currentCard;
+            if (currentSuitStrength === highSuitStrength) {
+                return RANK_STRENGTH[currentTrump.card.rank] > RANK_STRENGTH[highestTrump.card.rank]
+                    ? currentTrump
+                    : highestTrump;
             }
-        } else if (!winnerIsLeadSuit && currentIsLeadSuit) {
-            // Regra 3: Vencedor atual é um corte, o atual não. Vencedor continua.
-            // Nenhuma ação necessária, winningCard já é superior.
-        } else if (winnerIsLeadSuit && !currentIsLeadSuit) {
-            // Regra 4: Vencedor atual é do naipe principal, o atual é um corte. O corte vence.
-            winningCard = currentCard;
-        }
+            return highestTrump;
+        });
+    } else {
+        // Se não há cartas de trunfo, o vencedor é a carta mais forte do naipe principal.
+        winner = leadSuitCards.reduce((highestLead, currentLead) => {
+            return RANK_STRENGTH[currentLead.card.rank] > RANK_STRENGTH[highestLead.card.rank]
+                ? currentLead
+                : highestLead;
+        });
     }
 
-    return winningCard.playerId;
+    return winner.playerId;
 }
 
 
