@@ -213,9 +213,9 @@ export default function GamePage() {
         if (isTrickComplete) {
             // A vaza está completa, processa o resultado.
             // A atualização do estado é feita na função processTrickEnd
-            processTrickEnd(newTrick);
+            processTrickEnd(prev, newPlayers, newTrick);
             
-            // Mantém as cartas na mesa, mas para as jogadas
+            // Retorna um estado intermediário para mostrar as cartas
             return {
                 ...prev,
                 players: newPlayers,
@@ -238,26 +238,33 @@ export default function GamePage() {
     });
 };
 
-const processTrickEnd = (completedTrick: GameState['currentTrick']) => {
+const processTrickEnd = (
+    currentState: GameState, 
+    playersAfterPlay: Player[], 
+    completedTrick: GameState['currentTrick']
+) => {
+    const winnerId = getTrickWinner(completedTrick, completedTrick.leadSuit!);
+
     // Pausa para que os jogadores possam ver as cartas
     setTimeout(() => {
         setGameState(prev => {
+            // Usa o estado mais recente (prev), mas aplica a lógica calculada anteriormente
             if (!prev) return null;
 
-            const winnerId = getTrickWinner(completedTrick, completedTrick.leadSuit!);
             const updatedTrick = { ...completedTrick, winnerId };
 
-            const playersAfterTrick = prev.players.map(p =>
+            const playersAfterTrickWin = playersAfterPlay.map(p =>
                 p.id === winnerId ? { ...p, tricksWon: p.tricksWon + 1 } : p
             );
 
-            const roundIsOver = playersAfterTrick[0].hand.length === 0;
+            const roundIsOver = playersAfterTrickWin[0].hand.length === 0;
 
             if (roundIsOver) {
                 const newScores = { ...prev.scores };
                 const newTotalScores = { ...prev.totalScores };
+                // Usa os players da rodada atual para calcular o resumo
                 const playersForSummary = prev.players.map(p => {
-                    const playerAfterTrick = playersAfterTrick.find(pat => pat.id === p.id)!;
+                    const playerAfterTrick = playersAfterTrickWin.find(pat => pat.id === p.id)!;
                     return { ...playerAfterTrick, bid: p.bid };
                 });
 
@@ -270,7 +277,7 @@ const processTrickEnd = (completedTrick: GameState['currentTrick']) => {
                 return {
                     ...prev,
                     status: 'round-end',
-                    players: playersAfterTrick.map(p => ({ ...p, tricksWon: 0, bid: null })),
+                    players: playersAfterTrickWin.map(p => ({ ...p, tricksWon: 0, bid: null })),
                     scores: newScores,
                     totalScores: newTotalScores,
                     roundSummaryData: playersForSummary,
@@ -282,7 +289,7 @@ const processTrickEnd = (completedTrick: GameState['currentTrick']) => {
                 // A rodada não acabou, prepara a próxima vaza
                 return {
                     ...prev,
-                    players: playersAfterTrick,
+                    players: playersAfterTrickWin,
                     currentTrick: { leadSuit: null, cards: [], winnerId: null },
                     pastTricks: [...prev.pastTricks, updatedTrick],
                     currentTurnPlayerId: winnerId, // O vencedor começa a próxima vaza
