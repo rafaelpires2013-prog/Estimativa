@@ -33,6 +33,7 @@ export const shuffleDeck = (deck: Card[]): Card[] => {
 
 export const dealCards = (players: Player[], round: number, deck: Card[]) => {
   let deckCopy = [...deck];
+  // Cria uma cópia profunda dos jogadores para evitar mutação do estado original
   const playersWithHands = players.map(p => ({...p, hand: [] as Card[]}));
 
   for (let i = 0; i < round; i++) {
@@ -63,9 +64,9 @@ export const isCardPlayable = (card: Card, hand: Card[], leadSuit: Suit | null):
     return true; // Se não tem o naipe, pode jogar qualquer carta.
 }
 
-export function calculateScore(bid: number, made: number, round: number): number {
+export function calculateScore(bid: number, made: number): number {
     if (bid === made) {
-      return 10 + bid;
+        return 10 + bid;
     }
     return -Math.abs(bid - made);
 }
