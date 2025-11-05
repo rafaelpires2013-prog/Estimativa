@@ -231,7 +231,7 @@ export default function GamePage() {
                         const playersForSummary = playersAfterTrick.map(p => ({...p, bid: g.players.find(gp => gp.id === p.id)?.bid || 0}));
                         
                         playersForSummary.forEach(p => {
-                            const roundScore = calculateScore(p.bid!, p.tricksWon, g.round);
+                            const roundScore = calculateScore(p.bid!, p.tricksWon);
                             newScores[p.id] = [...(newScores[p.id] || []), roundScore];
                             newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
                         });
@@ -311,11 +311,14 @@ export default function GamePage() {
 
     setGameState(prev => {
         if (!prev) return null;
+        // Deep copy to prevent state mutation issues
+        const newPlayersState = JSON.parse(JSON.stringify(resetPlayers));
+
         return {
             ...prev,
             status: 'bidding',
             round: newRound,
-            players: resetPlayers,
+            players: newPlayersState,
             deck: remainingDeck, // Atualiza o baralho com as cartas restantes
             roundStartPlayerId: newRoundStartPlayerId,
             currentTurnPlayerId: newRoundStartPlayerId, // O jogador inicial da rodada começa a estimar
