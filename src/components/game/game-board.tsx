@@ -5,31 +5,40 @@ import { PlayerHand } from './player-hand';
 import { TableArea } from './table-area';
 import { Scoreboard } from './scoreboard';
 import { cn } from '@/lib/utils';
+import { useMemo } from 'react';
 
 interface GameBoardProps {
   gameState: GameState;
 }
 
+export type PlayerPosition = 'bottom' | 'left' | 'top' | 'right';
+export type PlayerLayout = {
+  [key in PlayerPosition]?: Player;
+};
+
 export function GameBoard({ gameState }: GameBoardProps) {
   const me = gameState.players.find(p => p.isMe);
   if (!me) return <div>Erro: Jogador atual não encontrado.</div>;
+  
+  // Mapeia jogadores para posições na tela para uso consistente
+  const playerLayout: PlayerLayout = useMemo(() => {
+    const layout: PlayerLayout = { bottom: me };
+    const myIndex = gameState.players.findIndex(p => p.isMe);
+    const totalPlayers = gameState.players.length;
 
-  const otherPlayers = gameState.players.filter(p => !p.isMe);
-  // Esta lógica posiciona os jogadores ao redor da mesa em relação a 'mim'
-  const myIndex = gameState.players.findIndex(p => p.isMe);
-  const totalPlayers = gameState.players.length;
+    // Simplificado para 3 jogadores
+    if (totalPlayers === 3) {
+      const leftPlayerIndex = (myIndex + totalPlayers - 1) % totalPlayers;
+      layout.left = gameState.players[leftPlayerIndex];
 
-  const getPlayerAtPosition = (offset: number) => {
-    const playerIndex = (myIndex + offset + totalPlayers) % totalPlayers;
-    return gameState.players[playerIndex];
-  };
+      const rightPlayerIndex = (myIndex + 1) % totalPlayers;
+      layout.top = gameState.players[rightPlayerIndex]; // Em um layout de 3, o jogador à direita fica no topo
+    }
+    // Adicionar lógica para 2, 4, etc. se necessário
 
-  const topPlayer = totalPlayers >= 3 ? getPlayerAtPosition(Math.floor(totalPlayers/2)) : null;
-  const leftPlayer = totalPlayers >= 2 ? getPlayerAtPosition(totalPlayers - 1) : null;
-  const rightPlayer = totalPlayers >= 4 ? getPlayerAtPosition(1) : null;
-  // Um layout mais complexo seria necessário para > 4 jogadores para parecer bom.
-  // Esta é uma configuração simplificada.
-
+    return layout;
+  }, [gameState.players, me]);
+  
   return (
     <div className="relative flex h-screen w-full flex-col overflow-hidden p-4 bg-green-800">
       <header className="absolute top-0 left-0 right-0 p-4 flex justify-between items-start">
@@ -43,27 +52,27 @@ export function GameBoard({ gameState }: GameBoardProps) {
         <div className="grid grid-cols-3 grid-rows-3 w-full h-full max-w-7xl mx-auto">
           {/* Jogador de Cima */}
           <div className="col-start-2 row-start-1 flex justify-center items-start pt-8">
-            {topPlayer && !topPlayer.isMe && <PlayerAvatar player={topPlayer} gameState={gameState} />}
+            {playerLayout.top && <PlayerAvatar player={playerLayout.top} gameState={gameState} />}
           </div>
           
           {/* Jogador da Esquerda */}
           <div className="col-start-1 row-start-2 flex justify-start items-center pl-8">
-             {leftPlayer && !leftPlayer.isMe && <PlayerAvatar player={leftPlayer} gameState={gameState} />}
+             {playerLayout.left && <PlayerAvatar player={playerLayout.left} gameState={gameState} />}
           </div>
           
           {/* Área da Mesa */}
           <div className="col-start-2 row-start-2 flex justify-center items-center">
-              <TableArea gameState={gameState} />
+              <TableArea gameState={gameState} playerLayout={playerLayout} />
           </div>
 
-          {/* Jogador da Direita */}
+          {/* Jogador da Direita (vazio em um jogo de 3) */}
           <div className="col-start-3 row-start-2 flex justify-end items-center pr-8">
-             {rightPlayer && !rightPlayer.isMe && <PlayerAvatar player={rightPlayer} gameState={gameState} />}
+             {playerLayout.right && <PlayerAvatar player={playerLayout.right} gameState={gameState} />}
           </div>
           
           {/* Jogador Principal */}
           <div className="col-span-3 col-start-1 row-start-3 flex justify-center items-end pb-4">
-             <PlayerAvatar player={me} gameState={gameState} />
+             {playerLayout.bottom && <PlayerAvatar player={playerLayout.bottom} gameState={gameState} />}
           </div>
         </div>
       </div>

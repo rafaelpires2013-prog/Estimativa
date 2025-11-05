@@ -1,33 +1,34 @@
-import { GameState, TrickCard } from '@/lib/types';
+'use client';
+import { GameState, TrickCard, Player } from '@/lib/types';
 import { PlayingCard } from './playing-card';
 import { useDroppable } from '@dnd-kit/core';
 import { cn } from '@/lib/utils';
 import { Icons } from '../icons';
+import { PlayerLayout, PlayerPosition } from './game-board';
 
 interface TableAreaProps {
   gameState: GameState;
+  playerLayout: PlayerLayout;
 }
 
-function CardOnTable({ trickCard, index, totalCards }: { trickCard: TrickCard, index: number, totalCards: number }) {
-  // Posiciona as cartas em círculo
-  const angle = (360 / totalCards) * index;
-  const radius = 80; // pixels
-  const x = Math.sin(angle * (Math.PI / 180)) * radius;
-  const y = -Math.cos(angle * (Math.PI / 180)) * radius;
+const positionStyles: Record<PlayerPosition, string> = {
+  bottom: "bottom-[-4rem]",
+  left: "left-[-4rem] rotate-90",
+  top: "top-[-4rem] rotate-180",
+  right: "right-[-4rem] -rotate-90",
+};
 
-  return (
-    <div
-      className="absolute transition-all duration-500"
-      style={{
-        transform: `translate(${x}px, ${y}px)`
-      }}
-    >
-      <PlayingCard card={trickCard.card} isDraggingDisabled={true} />
-    </div>
-  );
+// Encontra a posição de um jogador no layout
+const getPlayerPosition = (playerId: string, layout: PlayerLayout): PlayerPosition | null => {
+  for (const pos in layout) {
+    if (layout[pos as PlayerPosition]?.id === playerId) {
+      return pos as PlayerPosition;
+    }
+  }
+  return null;
 }
 
-export function TableArea({ gameState }: TableAreaProps) {
+export function TableArea({ gameState, playerLayout }: TableAreaProps) {
   const { setNodeRef, isOver } = useDroppable({ id: 'table-area' });
   const leadSuit = gameState.currentTrick.leadSuit;
 
@@ -55,14 +56,21 @@ export function TableArea({ gameState }: TableAreaProps) {
            )}
          </div>
       )}
-      {gameState.currentTrick.cards.map((trickCard, index) => (
-        <CardOnTable
-          key={`${trickCard.playerId}-${trickCard.card.id}-${index}`}
-          trickCard={trickCard}
-          index={index}
-          totalCards={gameState.players.length}
-        />
-      ))}
+      
+      {/* Mapeia as cartas jogadas e as posiciona em frente ao jogador correto */}
+      {gameState.currentTrick.cards.map((trickCard) => {
+        const position = getPlayerPosition(trickCard.playerId, playerLayout);
+        if (!position) return null;
+
+        return (
+          <div
+            key={`${trickCard.playerId}-${trickCard.card.id}`}
+            className={cn("absolute", positionStyles[position])}
+          >
+            <PlayingCard card={trickCard.card} isDraggingDisabled={true} />
+          </div>
+        );
+      })}
     </div>
   );
 }

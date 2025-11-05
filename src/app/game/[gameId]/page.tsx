@@ -251,7 +251,7 @@ export default function GamePage() {
                         ...g,
                         players: playersAfterTrick,
                         currentTrick: { leadSuit: null, cards: [], winnerId: null },
-                        pastTricks: [...g.pastTricks, { ...g.currentTrick, winnerId }],
+                        pastTricks: [...g.pastTricks, { ...g.currentTrick, winnerId: winnerId! }],
                         currentTurnPlayerId: winnerId, // O vencedor do turno começa o próximo
                     };
                 });
@@ -308,11 +308,9 @@ export default function GamePage() {
 
         // É crucial criar uma nova cópia dos players retornados por dealCards
         // para que o React detecte a mudança de estado e renderize novamente.
-        const newPlayersState = playersWithCards.map(p => ({
+        const newPlayersState = playersWithCards.map((p: Player) => ({
+            ...prev.players.find(pl => pl.id === p.id)!,
             ...p,
-            isMe: prev.players.find(pl => pl.id === p.id)?.isMe || false,
-            isHost: prev.players.find(pl => pl.id === p.id)?.isHost || false,
-            name: prev.players.find(pl => pl.id === p.id)?.name || p.name
         }));
 
         return {
