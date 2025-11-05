@@ -315,31 +315,29 @@ const processTrickEnd = (completedTrick: GameState['currentTrick']) => {
   useEffect(() => {
     if (gameState?.status !== 'starting-round') return;
   
-    const newRound = gameState.round + 1;
-    const { players, roundStartPlayerId } = gameState;
-    
-    // Gira o jogador inicial (sentido horário, jogador à esquerda)
-    const lastRoundStartPlayerIndex = players.findIndex(p => p.id === roundStartPlayerId);
-    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % players.length;
-    const newRoundStartPlayerId = players[newRoundStartPlayerIndex].id;
-    
-    // Cria uma cópia profunda dos jogadores para a distribuição de cartas para evitar mutação.
-    const playersForDealing = JSON.parse(JSON.stringify(players));
-    
-    // Se o baralho tiver menos cartas do que o necessário, recria e embaralha
-    const cardsNeeded = players.length * newRound;
-    let deck = gameState.deck;
-    if (deck.length < cardsNeeded) {
-        deck = shuffleDeck(createDeck());
-    }
-
-    const { players: playersWithCards, remainingDeck } = dealCards(playersForDealing, newRound, deck);
-    
     setGameState(prev => {
         if (!prev) return null;
-
-        const newPlayersState = players.map(originalPlayer => {
+  
+        const newRound = prev.round + 1;
+        const { players, roundStartPlayerId } = prev;
+        
+        // Gira o jogador inicial (sentido horário, jogador à esquerda)
+        const lastRoundStartPlayerIndex = players.findIndex(p => p.id === roundStartPlayerId);
+        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % players.length;
+        const newRoundStartPlayerId = players[newRoundStartPlayerIndex].id;
+        
+        // Se o baralho tiver menos cartas do que o necessário, recria e embaralha
+        const cardsNeeded = players.length * newRound;
+        let deck = prev.deck;
+        if (deck.length < cardsNeeded) {
+            deck = shuffleDeck(createDeck());
+        }
+    
+        const { players: playersWithCards, remainingDeck } = dealCards(players, newRound, deck);
+        
+        const newPlayersState = prev.players.map(originalPlayer => {
           const newPlayerData = playersWithCards.find((p: Player) => p.id === originalPlayer.id);
+          // Reinicia o estado da rodada para cada jogador
           const playerWithResetState = { ...originalPlayer, tricksWon: 0, bid: null };
           return newPlayerData ? { ...playerWithResetState, hand: newPlayerData.hand } : playerWithResetState;
         });
@@ -351,7 +349,7 @@ const processTrickEnd = (completedTrick: GameState['currentTrick']) => {
             players: newPlayersState, 
             deck: remainingDeck,
             roundStartPlayerId: newRoundStartPlayerId,
-            currentTurnPlayerId: newRoundStartPlayerId,
+            currentTurnPlayerId: newRoundStartPlayerId, // O jogador que inicia a rodada é o primeiro a fazer a estimativa/jogar
             pastTricks: [],
             currentTrick: { leadSuit: null, cards: [], winnerId: null },
             roundSummaryData: undefined,
@@ -389,5 +387,3 @@ const processTrickEnd = (completedTrick: GameState['currentTrick']) => {
       </DndContext>
   );
 }
-
-    
