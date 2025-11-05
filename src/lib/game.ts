@@ -1,3 +1,4 @@
+
 import { type Card, type Suit, type Rank, type Player, type GameState, type TrickCard } from './types';
 
 export const SUITS: Suit[] = ['clubs', 'hearts', 'spades', 'diamonds'];
@@ -55,7 +56,7 @@ export const isCardPlayable = (card: Card, hand: Card[], leadSuit: Suit | null):
     return true; // Se não tem o naipe, pode jogar qualquer carta
 }
 
-export function calculateScore(bid: number, made: number): number {
+export function calculateScore(bid: number, made: number, round: number): number {
     if (bid === made) {
       return 10 + bid;
     }
@@ -110,8 +111,8 @@ export const getGameRules = (): string => {
 
       Jogabilidade:
       1.  O jogo consiste em 12 rodadas. Na rodada 1, uma carta é distribuída para cada jogador, na rodada 2, duas cartas, e assim por diante.
-      2.  **Estimativas**: No início de cada rodada, os jogadores estimam quantos turnos (vazas) eles ganharão.
-      3.  **Turnos (Vazas)**:
+      2.  **Estimativas**: No início de cada rodada, os jogadores estimam quantos turnos eles ganharão.
+      3.  **Turnos**:
           - O primeiro jogador de um turno joga uma carta. Este é o "naipe principal".
           - Os outros jogadores devem seguir o naipe, se tiverem uma carta do naipe principal.
           - Se um jogador não tiver uma carta do naipe principal, ele pode jogar qualquer carta (isso é chamado de "corte" ou "trunfo").
