@@ -76,39 +76,36 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): s
         throw new Error("Não é possível determinar o vencedor de um turno vazio.");
     }
 
-    let winningTrickCard = trick.cards[0];
+    const trumpCards = trick.cards.filter(tc => tc.card.suit !== leadSuit);
+    const leadSuitCards = trick.cards.filter(tc => tc.card.suit === leadSuit);
 
-    for (let i = 1; i < trick.cards.length; i++) {
-        const currentTrickCard = trick.cards[i];
-        const winningCard = winningTrickCard.card;
-        const currentCard = currentTrickCard.card;
+    if (trumpCards.length > 0) {
+        // Se há cartas de corte (trunfo), o vencedor está entre elas.
+        return trumpCards.reduce((winningCard, currentCard) => {
+            const winningSuitStrength = SUIT_STRENGTH[winningCard.card.suit];
+            const currentSuitStrength = SUIT_STRENGTH[currentCard.card.suit];
+            const winningRankStrength = RANK_STRENGTH[winningCard.card.rank];
+            const currentRankStrength = RANK_STRENGTH[currentCard.card.rank];
 
-        // Se a carta vencedora é do naipe principal e a carta atual não é
-        if (winningCard.suit === leadSuit && currentCard.suit !== leadSuit) {
-            // A carta atual (de corte) vence
-            winningTrickCard = currentTrickCard;
-        } 
-        // Se a carta atual é do naipe principal e a vencedora não é
-        else if (currentCard.suit === leadSuit && winningCard.suit !== leadSuit) {
-            // A carta vencedora (de corte) continua ganhando
-            continue;
-        }
-        // Se ambas são do naipe principal, ou ambas são de corte (mas do mesmo naipe)
-        else if (currentCard.suit === winningCard.suit) {
-            // A de maior valor vence
-            if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
-                winningTrickCard = currentTrickCard;
+            // Compara primeiro pela força do naipe de corte
+            if (currentSuitStrength > winningSuitStrength) {
+                return currentCard;
             }
-        }
-        // Se ambas são de corte, mas de naipes diferentes
-        else if (currentCard.suit !== leadSuit && winningCard.suit !== leadSuit) {
-            // O naipe mais forte vence
-            if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
-                winningTrickCard = currentTrickCard;
+            // Se o naipe de corte for o mesmo, compara pelo valor da carta
+            if (currentSuitStrength === winningSuitStrength && currentRankStrength > winningRankStrength) {
+                return currentCard;
             }
-        }
+            return winningCard;
+        }).playerId;
+    } else {
+        // Se não há cartas de corte, o vencedor é a carta mais alta do naipe principal.
+        return leadSuitCards.reduce((winningCard, currentCard) => {
+            if (RANK_STRENGTH[currentCard.card.rank] > RANK_STRENGTH[winningCard.card.rank]) {
+                return currentCard;
+            }
+            return winningCard;
+        }).playerId;
     }
-    return winningTrickCard.playerId;
 }
 
 export const getGameRules = (): string => {
