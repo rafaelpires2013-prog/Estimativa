@@ -50,6 +50,21 @@ export default function GamePage() {
   useEffect(() => {
     if (gameState?.status !== 'bidding') return;
   
+    // Lógica para os bots fazerem suas estimativas
+    const botsNeedingToBid = gameState.players.filter(p => !p.isMe && p.bid === null);
+    botsNeedingToBid.forEach(player => {
+      setTimeout(() => {
+        const maxBid = gameState.round;
+        const botBid = Math.floor(Math.random() * (maxBid + 1));
+        handlePlaceBid(player.id, botBid);
+      }, BOT_THINK_TIME / 2);
+    });
+
+  }, [gameState?.status, gameState?.round]);
+
+  useEffect(() => {
+    if (gameState?.status !== 'bidding') return;
+    
     // Avança para o jogo se todos os jogadores já fizeram suas estimativas.
     const allBidsIn = gameState.players.every(p => p.bid !== null);
     if (allBidsIn) {
@@ -62,25 +77,8 @@ export default function GamePage() {
           currentTurnPlayerId: prev.roundStartPlayerId,
         };
       });
-      return;
     }
-  
-    // Lógica para os bots fazerem suas estimativas
-    const botsNeedingToBid = gameState.players.filter(p => !p.isMe && p.bid === null);
-    if (botsNeedingToBid.length > 0) {
-      botsNeedingToBid.forEach(player => {
-        // Evita definir o lance novamente se já estiver em andamento
-        if (!gameState.players.find(p => p.id === player.id)?.bid === null) {
-          setTimeout(() => {
-            // A estimativa de um bot é um número aleatório entre 0 e o número da rodada
-            const maxBid = gameState.round > 0 ? gameState.round : 1;
-            const botBid = Math.floor(Math.random() * (maxBid + 1));
-            handlePlaceBid(player.id, botBid);
-          }, BOT_THINK_TIME / 2);
-        }
-      });
-    }
-  }, [gameState?.status, gameState?.players, gameState?.round]);
+  }, [gameState?.players]);
 
   useEffect(() => {
     if (gameState?.status !== 'playing' || !gameState.currentTurnPlayerId) return;

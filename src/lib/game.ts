@@ -23,6 +23,7 @@ export const createDeck = (): Card[] => {
 
 export const shuffleDeck = (deck: Card[]): Card[] => {
     const shuffled = [...deck];
+    // Algoritmo Fisher-Yates para embaralhar
     for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
@@ -41,29 +42,35 @@ export const dealCards = (players: Player[], round: number, deck: Card[]) => {
       }
     }
   }
-  // Organiza a mão de cada jogador
+  // Organiza a mão de cada jogador por força do naipe e depois pelo valor da carta
    playersWithHands.forEach(p => p.hand.sort((a, b) => SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit] || RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank]));
 
   return { players: playersWithHands, remainingDeck: deckCopy };
 };
 
 export const isCardPlayable = (card: Card, hand: Card[], leadSuit: Suit | null): boolean => {
-    if (!leadSuit) return true; // Qualquer carta pode ser jogada se for a primeira do turno
+    if (!leadSuit) return true; // Qualquer carta pode ser jogada se for a primeira do turno.
     const hasLeadSuit = hand.some(c => c.suit === leadSuit);
     if (hasLeadSuit) {
-        return card.suit === leadSuit; // Se tem o naipe, deve jogar
+        return card.suit === leadSuit; // Se tem o naipe, deve jogar uma carta desse naipe.
     }
-    return true; // Se não tem o naipe, pode jogar qualquer carta
+    return true; // Se não tem o naipe, pode jogar qualquer carta.
 }
 
 export function calculateScore(bid: number, made: number, round: number): number {
     if (bid === made) {
       return 10 + bid;
     }
+    // A pontuação por erro é a diferença absoluta, mas negativa.
+    // Esta implementação já retorna um valor negativo.
     return -bid;
 }
 
 export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): string {
+    if (!trick.cards || trick.cards.length === 0) {
+        throw new Error("Não é possível determinar o vencedor de um turno vazio.");
+    }
+
     let winningTrickCard = trick.cards[0];
 
     for (let i = 1; i < trick.cards.length; i++) {
