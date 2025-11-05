@@ -201,7 +201,7 @@ export default function GamePage() {
             p.id === playerId ? { ...p, hand: newHand } : p
         );
 
-        // Adiciona a carta jogada ao turno atual
+        // Adiciona a carta jogada ao turno atual (vaza)
         const newTrick = {
             ...prev.currentTrick,
             cards: [...prev.currentTrick.cards, { playerId: playerId, card }],
@@ -213,7 +213,7 @@ export default function GamePage() {
         if (isTrickComplete) {
             const winnerId = getTrickWinner(newTrick, newTrick.leadSuit!);
             
-            // Atualiza o estado para mostrar o vencedor do turno
+            // Atualiza o estado para mostrar o vencedor do turno (vaza)
             const stateWithWinner = { ...prev, players: newPlayers, currentTrick: { ...newTrick, winnerId: winnerId } };
 
             // Pausa para que os jogadores possam ver as cartas
@@ -246,7 +246,7 @@ export default function GamePage() {
                         };
                     }
                     
-                    // Inicia o próximo turno
+                    // Inicia o próximo turno (vaza)
                     return {
                         ...g,
                         players: playersAfterTrick,
@@ -260,7 +260,7 @@ export default function GamePage() {
             return stateWithWinner;
         }
 
-        // Se o turno não está completo, passa para o próximo jogador
+        // Se o turno (vaza) não está completo, passa para o próximo jogador
         const currentPlayerIndex = prev.players.findIndex(p => p.id === playerId);
         const nextPlayerIndex = (currentPlayerIndex + 1) % prev.players.length;
         const nextPlayerId = prev.players[nextPlayerIndex].id;
@@ -294,24 +294,32 @@ export default function GamePage() {
     const newRound = gameState.round + 1;
     const { players, roundStartPlayerId } = gameState;
     
-    // Gira o jogador inicial (sentido horário/anti-horário dependendo da implementação)
-    // Para sentido anti-horário (anterior na lista): (index - 1 + length) % length
+    // Gira o jogador inicial (sentido horário)
     const lastRoundStartPlayerIndex = players.findIndex(p => p.id === roundStartPlayerId);
-    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + players.length -1) % players.length;
+    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % players.length;
     const newRoundStartPlayerId = players[newRoundStartPlayerIndex].id;
     
-    // Cria uma cópia dos jogadores para a distribuição de cartas para evitar mutação.
+    // Cria uma cópia profunda dos jogadores para a distribuição de cartas para evitar mutação.
     const playersForDealing = JSON.parse(JSON.stringify(players));
     const { players: playersWithCards, remainingDeck } = dealCards(playersForDealing, newRound, gameState.deck);
     
     setGameState(prev => {
         if (!prev) return null;
 
+        // É crucial criar uma nova cópia dos players retornados por dealCards
+        // para que o React detecte a mudança de estado e renderize novamente.
+        const newPlayersState = playersWithCards.map(p => ({
+            ...p,
+            isMe: prev.players.find(pl => pl.id === p.id)?.isMe || false,
+            isHost: prev.players.find(pl => pl.id === p.id)?.isHost || false,
+            name: prev.players.find(pl => pl.id === p.id)?.name || p.name
+        }));
+
         return {
             ...prev,
             status: 'bidding',
             round: newRound,
-            players: playersWithCards, // Usa os jogadores com as novas mãos
+            players: newPlayersState, // Usa o estado de jogadores completamente novo
             deck: remainingDeck, // Atualiza o baralho com as cartas restantes
             roundStartPlayerId: newRoundStartPlayerId,
             currentTurnPlayerId: newRoundStartPlayerId, // O jogador inicial da rodada começa a estimar
