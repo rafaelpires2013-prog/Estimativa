@@ -83,32 +83,29 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): s
         const winningCard = winningTrickCard.card;
         const currentCard = currentTrickCard.card;
 
-        // Regra 1: Se a carta atual for do naipe principal e a vencedora não, a atual vence.
-        if (currentCard.suit === leadSuit && winningCard.suit !== leadSuit) {
+        // Se a carta vencedora é do naipe principal e a carta atual não é
+        if (winningCard.suit === leadSuit && currentCard.suit !== leadSuit) {
+            // A carta atual (de corte) vence
             winningTrickCard = currentTrickCard;
+        } 
+        // Se a carta atual é do naipe principal e a vencedora não é
+        else if (currentCard.suit === leadSuit && winningCard.suit !== leadSuit) {
+            // A carta vencedora (de corte) continua ganhando
             continue;
         }
-
-        // Regra 2: Se ambas são do naipe principal, a de maior valor vence.
-        if (currentCard.suit === leadSuit && winningCard.suit === leadSuit) {
+        // Se ambas são do naipe principal, ou ambas são de corte (mas do mesmo naipe)
+        else if (currentCard.suit === winningCard.suit) {
+            // A de maior valor vence
             if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
                 winningTrickCard = currentTrickCard;
             }
-            continue;
         }
-        
-        // Regra 3: Se nenhuma for do naipe principal (corte/trunfo)
-        if (currentCard.suit !== leadSuit && winningCard.suit !== leadSuit) {
-             // O naipe mais forte vence.
-             if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
+        // Se ambas são de corte, mas de naipes diferentes
+        else if (currentCard.suit !== leadSuit && winningCard.suit !== leadSuit) {
+            // O naipe mais forte vence
+            if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
                 winningTrickCard = currentTrickCard;
-            // Se os naipes forem iguais, a carta de maior valor vence.
-            } else if (currentCard.suit === winningCard.suit) {
-                 if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
-                    winningTrickCard = currentTrickCard;
-                }
             }
-            continue;
         }
     }
     return winningTrickCard.playerId;
