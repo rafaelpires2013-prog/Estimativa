@@ -31,9 +31,9 @@ export function GameBoard({ gameState }: GameBoardProps) {
   // This is a simplified setup.
 
   return (
-    <div className="relative flex h-screen w-full flex-col overflow-hidden p-4 bg-gradient-to-br from-background to-blue-50/50">
+    <div className="relative flex h-screen w-full flex-col overflow-hidden p-4 bg-green-800">
       <header className="absolute top-0 left-0 right-0 p-4 flex justify-between items-start">
-         <h1 className="font-headline text-2xl font-bold">
+         <h1 className="font-headline text-2xl font-bold text-white">
           Rodada {gameState.round}
         </h1>
         <Scoreboard gameState={gameState} />
