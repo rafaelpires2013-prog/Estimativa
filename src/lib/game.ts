@@ -71,45 +71,41 @@ export function calculateScore(bid: number, made: number): number {
     return -Math.abs(bid - made);
 }
 
-export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit): string {
+export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit | null): string {
     if (!trick.cards || trick.cards.length === 0) {
         throw new Error("Não é possível determinar o vencedor de um turno vazio.");
     }
 
-    const trumpCards = trick.cards.filter(tc => tc.card.suit !== leadSuit);
-    const leadSuitCards = trick.cards.filter(tc => tc.card.suit === leadSuit);
+    // A primeira carta jogada é a vencedora inicial.
+    let winningTrickCard = trick.cards[0];
 
-    let winner: TrickCard;
+    // Percorre as cartas restantes para encontrar a mais forte.
+    for (let i = 1; i < trick.cards.length; i++) {
+        const currentTrickCard = trick.cards[i];
+        const winningCard = winningTrickCard.card;
+        const currentCard = currentTrickCard.card;
 
-    if (trumpCards.length > 0) {
-        // Se há cartas de corte (trunfo), o vencedor é a carta de trunfo mais forte.
-        winner = trumpCards.reduce((highestTrump, currentTrump) => {
-            const highSuitStrength = SUIT_STRENGTH[highestTrump.card.suit];
-            const currentSuitStrength = SUIT_STRENGTH[currentTrump.card.suit];
+        const winningSuitStrength = SUIT_STRENGTH[winningCard.suit];
+        const currentSuitStrength = SUIT_STRENGTH[currentCard.suit];
+        
+        const winningRankStrength = RANK_STRENGTH[winningCard.rank];
+        const currentRankStrength = RANK_STRENGTH[currentCard.rank];
 
-            if (currentSuitStrength > highSuitStrength) {
-                return currentTrump;
+        // Regra 1: A carta mais forte vence.
+        // Compara primeiro o naipe, depois o valor.
+        if (currentSuitStrength > winningSuitStrength) {
+            winningTrickCard = currentTrickCard;
+        } else if (currentSuitStrength === winningSuitStrength) {
+            if (currentRankStrength > winningRankStrength) {
+                winningTrickCard = currentTrickCard;
             }
-            if (currentSuitStrength === highSuitStrength) {
-                return RANK_STRENGTH[currentTrump.card.rank] > RANK_STRENGTH[highestTrump.card.rank]
-                    ? currentTrump
-                    : highestTrump;
-            }
-            return highestTrump;
-        });
-    } else {
-        // Se não há cartas de trunfo, o vencedor é a carta mais forte do naipe principal.
-        winner = leadSuitCards.reduce((highestLead, currentLead) => {
-            return RANK_STRENGTH[currentLead.card.rank] > RANK_STRENGTH[highestLead.card.rank]
-                ? currentLead
-                : highestLead;
-        });
+        }
     }
-
-    return winner.playerId;
+    
+    // Regra 2 (empate) é resolvida implicitamente: se uma carta de mesma força for
+    // jogada depois, a condição `>` não será satisfeita, mantendo a primeira carta como vencedora.
+    return winningTrickCard.playerId;
 }
-
-
 
 export const getGameRules = (): string => {
   return `
