@@ -38,9 +38,11 @@ export const dealCards = (players: Player[], round: number, deck: Card[]) => {
   for (let i = 0; i < round; i++) {
     for (const player of playersWithHands) {
       if (deckCopy.length > 0) {
-        const randomIndex = Math.floor(Math.random() * deckCopy.length);
-        const card = deckCopy.splice(randomIndex, 1)[0];
-        player.hand.push(card);
+        // Pega a carta do topo do baralho para garantir uma distribuição sequencial do baralho embaralhado
+        const card = deckCopy.pop();
+        if (card) {
+          player.hand.push(card);
+        }
       }
     }
   }
