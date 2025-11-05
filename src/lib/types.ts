@@ -34,6 +34,7 @@ export interface Trick {
 export interface GameState {
   id: string;
   players: Player[];
+  deck: Card[]; // Adiciona o baralho ao estado do jogo
   round: number;
   currentTurnPlayerId: string | null;
   roundStartPlayerId: string;
@@ -44,5 +45,3 @@ export interface GameState {
   totalScores: Record<string, number>;
   roundSummaryData?: Player[]; // Adicionado para armazenar os dados do final da rodada
 }
-
-    

@@ -60,7 +60,7 @@ export default function GamePage() {
       }, BOT_THINK_TIME / 2);
     });
 
-  }, [gameState?.status, gameState?.round]);
+  }, [gameState?.status, gameState?.round, gameState?.players]);
 
   useEffect(() => {
     if (gameState?.status !== 'bidding') return;
@@ -78,7 +78,7 @@ export default function GamePage() {
         };
       });
     }
-  }, [gameState?.players]);
+  }, [gameState?.players, gameState?.status]);
 
   useEffect(() => {
     if (gameState?.status !== 'playing' || !gameState.currentTurnPlayerId) return;
@@ -116,6 +116,7 @@ export default function GamePage() {
     setGameState({
       id: gameId,
       players,
+      deck: shuffleDeck(createDeck()), // Baralho é criado e embaralhado uma vez aqui
       round: 0,
       currentTurnPlayerId: null,
       roundStartPlayerId: players[0].id,
@@ -297,8 +298,8 @@ export default function GamePage() {
     const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % gameState.players.length;
     const newRoundStartPlayerId = gameState.players[newRoundStartPlayerIndex].id;
     
-    const deck = shuffleDeck(createDeck());
-    const { players: playersWithCards } = dealCards(gameState.players, newRound, deck);
+    // Distribui as cartas do baralho existente no estado do jogo
+    const { players: playersWithCards, remainingDeck } = dealCards(gameState.players, newRound, gameState.deck);
     
     // Reseta o estado dos jogadores para a nova rodada
     const resetPlayers = playersWithCards.map(p => ({
@@ -315,6 +316,7 @@ export default function GamePage() {
             status: 'bidding',
             round: newRound,
             players: resetPlayers,
+            deck: remainingDeck, // Atualiza o baralho com as cartas restantes
             roundStartPlayerId: newRoundStartPlayerId,
             currentTurnPlayerId: newRoundStartPlayerId, // O jogador inicial da rodada começa a estimar
             pastTricks: [],
