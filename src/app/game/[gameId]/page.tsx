@@ -29,7 +29,7 @@ export default function GamePage() {
 
   const me = useMemo(() => gameState?.players.find(p => p.isMe), [gameState?.players]);
 
-  // Game Initialization Effect
+  // Efeito de inicialização do jogo
   useEffect(() => {
     const storedPlayerName = localStorage.getItem('playerName');
     if (!storedPlayerName) {
@@ -47,22 +47,22 @@ export default function GamePage() {
     }
   }, [gameId, router, toast]);
 
-  // Bot Bidding Effect
-  useEffect(() => {
+    // Efeito de lances do Bot
+    useEffect(() => {
     if (gameState?.status === 'bidding') {
-      // Bot bidding logic
       gameState.players.forEach(player => {
         if (!player.isMe && player.bid === null) {
           setTimeout(() => {
+            // Lógica de estimativa simples para o bot (pode ser aprimorada)
             const botBid = Math.floor(Math.random() * (gameState.round + 1));
             handlePlaceBid(player.id, botBid);
           }, BOT_THINK_TIME / 2);
         }
       });
     }
-  }, [gameState?.status, gameState?.round]);
+  }, [gameState?.status, gameState?.players, gameState?.round]);
 
-  // Bot Playing Logic Effect
+  // Efeito de Lógica de Jogo do Bot
    useEffect(() => {
     if (gameState?.status !== 'playing') return;
 
@@ -81,7 +81,7 @@ export default function GamePage() {
 
       return () => clearTimeout(timer);
     }
-  }, [gameState?.status, gameState?.currentTurnPlayerId]);
+  }, [gameState?.status, gameState?.currentTurnPlayerId, gameState?.players, gameState?.currentTrick.leadSuit]);
   
   const initializeGame = (hostName: string, gameId: string) => {
     setIsLoading(true);
@@ -115,23 +115,26 @@ export default function GamePage() {
 
   const handlePlaceBid = (playerId: string, bid: number) => {
     setGameState(prev => {
-      if (!prev || prev.status !== 'bidding') return prev;
-      
-      const newPlayers = prev.players.map(p => p.id === playerId ? { ...p, bid } : p);
-      const allBidsIn = newPlayers.every(p => p.bid !== null);
+        if (!prev || prev.status !== 'bidding') return prev;
 
-      if (allBidsIn) {
-        return {
-            ...prev,
-            players: newPlayers,
-            status: 'playing',
-            currentTurnPlayerId: prev.roundStartPlayerId,
-        };
-      }
-      
-      return { ...prev, players: newPlayers };
+        const newPlayers = prev.players.map(p =>
+            p.id === playerId ? { ...p, bid } : p
+        );
+
+        const allBidsIn = newPlayers.every(p => p.bid !== null);
+
+        if (allBidsIn) {
+            return {
+                ...prev,
+                players: newPlayers,
+                status: 'playing',
+                currentTurnPlayerId: prev.roundStartPlayerId,
+            };
+        }
+
+        return { ...prev, players: newPlayers };
     });
-  };
+};
 
   const handlePlayCard = async (card: CardType) => {
     if (!gameState || gameState.status !== 'playing' || !me) return;
@@ -199,7 +202,7 @@ export default function GamePage() {
                         const newScores = { ...g.scores };
                         const newTotalScores = { ...g.totalScores };
                         updatedPlayers.forEach(p => {
-                            const roundScore = calculateScore(p.bid!, p.tricksWon, g.round);
+                            const roundScore = calculateScore(p.bid!, p.tricksWon);
                             newScores[p.id] = [...(newScores[p.id] || []), roundScore];
                             newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
                         });
@@ -221,7 +224,7 @@ export default function GamePage() {
                         currentTurnPlayerId: winnerId,
                     };
                 });
-            }, 4000); // Wait 4 seconds before clearing trick
+            }, 4000); // Aguarde 4 segundos antes de limpar a vaza
 
             return { ...prev, players: newPlayers, currentTrick: { ...newTrick, winnerId: winnerId } };
         }
@@ -252,7 +255,7 @@ export default function GamePage() {
     });
   }
 
-  // Effect to handle round transitions
+  // Efeito para lidar com as transições de rodada
   useEffect(() => {
     if (gameState?.status !== 'starting-round') return;
 
