@@ -127,12 +127,11 @@ export default function GamePage() {
 
   const initializeGame = (hostName: string, gameId: string) => {
     setIsLoading(true);
-    // Configuração inicial do jogo com jogadores (1 humano, 2 bots)
     // A ordem aqui define a ordem do jogo (anti-horário): Player -> Bob -> Alice -> Player
     const players: Player[] = [
       { id: 'player1', name: hostName, hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: true, isMe: true },
-      { id: 'player2', name: 'Alice', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false },
-      { id: 'player3', name: 'Bob', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false },
+      { id: 'player2', name: 'Bob', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false },
+      { id: 'player3', name: 'Alice', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false },
     ];
 
     setGameState({
@@ -249,7 +248,7 @@ export default function GamePage() {
 
         // A vaza não está completa, passa para o próximo jogador (sentido anti-horário)
         const currentPlayerIndex = prev.players.findIndex(p => p.id === playerId);
-        const nextPlayerIndex = (currentPlayerIndex - 1 + prev.players.length) % prev.players.length;
+        const nextPlayerIndex = (currentPlayerIndex + 1) % prev.players.length;
         const nextPlayerId = prev.players[nextPlayerIndex].id;
 
         return {
@@ -341,7 +340,7 @@ const processTrickEnd = () => {
         
         // Gira o jogador inicial (sentido anti-horário, jogador à direita)
         const lastRoundStartPlayerIndex = players.findIndex(p => p.id === roundStartPlayerId);
-        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex - 1 + players.length) % players.length;
+        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % players.length;
         const newRoundStartPlayerId = players[newRoundStartPlayerIndex].id;
         
         // Se o baralho tiver menos cartas do que o necessário, recria e embaralha
