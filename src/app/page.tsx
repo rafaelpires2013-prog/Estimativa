@@ -14,20 +14,22 @@ import { signInAnonymously } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { createDeck, shuffleDeck } from '@/lib/game';
 import { GameState, Player } from '@/lib/types';
-
+import { RulesModal } from '@/components/game/rules-modal';
 
 export default function HomePage() {
   const [playerName, setPlayerName] = useState('');
   const [gameId, setGameId] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
+  const [showRules, setShowRules] = useState(false);
+  const [showOnlineSection, setShowOnlineSection] = useState(false);
+
   const router = useRouter();
   const { toast } = useToast();
   const { auth, firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    // Sign in the user anonymously if they are not already signed in
     if (!user && !isUserLoading) {
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
@@ -41,12 +43,24 @@ export default function HomePage() {
   }, [user, isUserLoading, auth, toast]);
 
   useEffect(() => {
-    // Pre-fill player name from localStorage if available
     const storedPlayerName = localStorage.getItem('playerName');
     if (storedPlayerName) {
       setPlayerName(storedPlayerName);
     }
   }, []);
+  
+  const handleOfflineGame = () => {
+    if (!playerName.trim()) {
+      toast({
+        title: 'Nome do Jogador Necessário',
+        description: 'Por favor, insira seu nome para jogar.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    localStorage.setItem('playerName', playerName);
+    router.push('/game/offline');
+  };
 
   const handleCreateGame = async () => {
     if (!playerName.trim()) {
@@ -107,7 +121,7 @@ export default function HomePage() {
       console.error("Error creating game:", error);
       toast({
         title: 'Erro ao Criar Jogo',
-        description: 'Não foi possível criar a sala. Tente novamente.',
+        description: 'Não foi possível criar la sala. Tente novamente.',
         variant: 'destructive',
       });
       setIsCreating(false);
@@ -188,8 +202,8 @@ export default function HomePage() {
       </div>
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader>
-          <CardTitle className="font-headline text-3xl">Lobby do Jogo</CardTitle>
-          <CardDescription>Crie um novo jogo ou junte-se a um existente.</CardDescription>
+          <CardTitle className="font-headline text-3xl">Bem-vindo!</CardTitle>
+          <CardDescription>Escolha um modo de jogo ou aprenda as regras.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
@@ -202,26 +216,47 @@ export default function HomePage() {
               disabled={isUserLoading}
             />
           </div>
-          <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isUserLoading || isCreating || isJoining}>
-            {isCreating ? 'Criando...' : 'Criar Novo Jogo'}
-          </Button>
-          <div className="relative my-4">
-            <Separator />
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-sm text-muted-foreground">OU</span>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="game-id">Código do Jogo</Label>
-            <Input
-              id="game-id"
-              placeholder="Digite o código do jogo"
-              value={gameId}
-              onChange={(e) => setGameId(e.target.value)}
-              disabled={isUserLoading || isCreating || isJoining}
-            />
-          </div>
-           <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isUserLoading || isJoining || isCreating}>
-             {isJoining ? 'Entrando...' : 'Entrar no Jogo'}
-          </Button>
+          
+          {!showOnlineSection ? (
+             <div className="space-y-3 pt-2">
+                <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={isUserLoading}>
+                  Jogar Online
+                </Button>
+                 <Button className="w-full" size="lg" variant="secondary" onClick={handleOfflineGame}>
+                  Treinar Sozinho
+                </Button>
+                <Button className="w-full" size="lg" variant="outline" onClick={() => setShowRules(true)}>
+                  Regras do Jogo
+                </Button>
+            </div>
+          ) : (
+            <>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isUserLoading || isCreating || isJoining}>
+                {isCreating ? 'Criando...' : 'Criar Novo Jogo Online'}
+              </Button>
+              <div className="relative my-4">
+                <Separator />
+                <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-sm text-muted-foreground">OU</span>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="game-id">Código do Jogo</Label>
+                <Input
+                  id="game-id"
+                  placeholder="Digite o código do jogo"
+                  value={gameId}
+                  onChange={(e) => setGameId(e.target.value)}
+                  disabled={isUserLoading || isCreating || isJoining}
+                />
+              </div>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isUserLoading || isJoining || isCreating}>
+                {isJoining ? 'Entrando...' : 'Entrar no Jogo'}
+              </Button>
+               <Button className="w-full mt-4" variant="link" size="sm" onClick={() => setShowOnlineSection(false)}>
+                Voltar
+              </Button>
+            </>
+          )}
+
         </CardContent>
          <CardFooter>
           <p className="text-xs text-muted-foreground text-center w-full">
@@ -229,6 +264,7 @@ export default function HomePage() {
           </p>
         </CardFooter>
       </Card>
+      <RulesModal isOpen={showRules} onClose={() => setShowRules(false)} />
     </main>
   );
 }

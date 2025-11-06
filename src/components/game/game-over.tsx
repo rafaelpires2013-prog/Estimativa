@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Trophy } from 'lucide-react';
 import { Scoreboard } from './scoreboard';
+import { useRouter } from 'next/navigation';
 
 interface GameOverProps {
   gameState: GameState;
@@ -13,6 +14,7 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
     const me = gameState.players.find(p => p.isMe);
     const sortedPlayers = [...gameState.players].sort((a, b) => gameState.totalScores[b.id] - gameState.totalScores[a.id]);
     const winner = sortedPlayers[0];
+    const router = useRouter();
 
     return (
         <Dialog open={true}>
@@ -30,11 +32,12 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
                 
                 <Scoreboard gameState={gameState} />
 
-                {me?.isHost && (
-                    <div className="flex justify-end mt-4">
+                <div className="flex justify-end gap-2 mt-4">
+                    <Button onClick={() => router.push('/')} variant="outline">Voltar ao Menu</Button>
+                    {me?.isHost && (
                         <Button onClick={onPlayAgain}>Jogar Novamente</Button>
-                    </div>
-                )}
+                    )}
+                </div>
             </DialogContent>
         </Dialog>
     );
