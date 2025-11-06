@@ -41,8 +41,8 @@ export function GameLobby({ gameState, onStartGame }: GameLobbyProps) {
             ))}
           </div>
           {me?.isHost && (
-            <Button size="lg" className="mt-8" onClick={onStartGame} disabled={gameState.players.length < 3}>
-              {gameState.players.length < 3 ? `Mínimo de 3 jogadores` : 'Iniciar Jogo'}
+            <Button size="lg" className="mt-8" onClick={onStartGame}>
+              Iniciar Jogo
             </Button>
           )}
         </CardContent>
