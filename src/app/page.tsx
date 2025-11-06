@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -9,14 +9,46 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Icons } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth, useFirebase, useUser } from '@/firebase';
+import { signInAnonymously } from 'firebase/auth';
+import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { createDeck, shuffleDeck } from '@/lib/game';
+import { GameState, Player } from '@/lib/types';
+
 
 export default function HomePage() {
   const [playerName, setPlayerName] = useState('');
   const [gameId, setGameId] = useState('');
+  const [isCreating, setIsCreating] = useState(false);
+  const [isJoining, setIsJoining] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const { auth, firestore } = useFirebase();
+  const { user, isUserLoading } = useUser();
 
-  const handleCreateGame = () => {
+  useEffect(() => {
+    // Sign in the user anonymously if they are not already signed in
+    if (!user && !isUserLoading) {
+      signInAnonymously(auth).catch((error) => {
+        console.error("Anonymous sign-in failed:", error);
+        toast({
+          title: 'Authentication Failed',
+          description: 'Could not connect to the game service.',
+          variant: 'destructive',
+        });
+      });
+    }
+  }, [user, isUserLoading, auth, toast]);
+
+  useEffect(() => {
+    // Pre-fill player name from localStorage if available
+    const storedPlayerName = localStorage.getItem('playerName');
+    if (storedPlayerName) {
+      setPlayerName(storedPlayerName);
+    }
+  }, []);
+
+  const handleCreateGame = async () => {
     if (!playerName.trim()) {
       toast({
         title: 'Nome do Jogador Necessário',
@@ -25,12 +57,64 @@ export default function HomePage() {
       });
       return;
     }
+     if (!user) {
+      toast({
+        title: 'Aguardando autenticação',
+        description: 'Por favor, aguarde um momento e tente novamente.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setIsCreating(true);
     const newGameId = Math.random().toString(36).substring(2, 9);
     localStorage.setItem('playerName', playerName);
-    router.push(`/game/${newGameId}`);
+
+    try {
+      const hostPlayer: Player = {
+        id: user.uid,
+        name: playerName,
+        hand: [],
+        bid: null,
+        tricksWon: 0,
+        isDisconnected: false,
+        isHost: true,
+      };
+
+      const initialGameState: GameState = {
+        id: newGameId,
+        players: [hostPlayer],
+        playerOrder: [user.uid],
+        deck: shuffleDeck(createDeck()),
+        round: 0,
+        currentTurnPlayerId: null,
+        roundStartPlayerId: user.uid,
+        status: 'lobby',
+        currentTrick: { leadSuit: null, cards: [], winnerId: null },
+        pastTricks: [],
+        scores: { [user.uid]: [] },
+        bids: { [user.uid]: [] },
+        totalScores: { [user.uid]: 0 },
+        createdAt: serverTimestamp(),
+      };
+
+      const gameRef = doc(firestore, 'gameRooms', newGameId);
+      await setDoc(gameRef, initialGameState);
+      
+      router.push(`/game/${newGameId}`);
+
+    } catch (error) {
+      console.error("Error creating game:", error);
+      toast({
+        title: 'Erro ao Criar Jogo',
+        description: 'Não foi possível criar a sala. Tente novamente.',
+        variant: 'destructive',
+      });
+      setIsCreating(false);
+    }
   };
 
-  const handleJoinGame = () => {
+  const handleJoinGame = async () => {
     if (!playerName.trim()) {
        toast({
         title: 'Nome do Jogador Necessário',
@@ -47,8 +131,43 @@ export default function HomePage() {
       });
       return;
     }
+    if (!user) {
+      toast({
+        title: 'Aguardando autenticação',
+        description: 'Por favor, aguarde um momento e tente novamente.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setIsJoining(true);
     localStorage.setItem('playerName', playerName);
-    router.push(`/game/${gameId}`);
+
+    try {
+      const gameRef = doc(firestore, 'gameRooms', gameId);
+      const gameSnap = await getDoc(gameRef);
+
+      if (!gameSnap.exists()) {
+        toast({
+          title: 'Jogo não encontrado',
+          description: 'Verifique o código e tente novamente.',
+          variant: 'destructive',
+        });
+        setIsJoining(false);
+        return;
+      }
+      
+      router.push(`/game/${gameId}`);
+
+    } catch (error) {
+       console.error("Error joining game:", error);
+      toast({
+        title: 'Erro ao Entrar no Jogo',
+        description: 'Não foi possível entrar na sala. Tente novamente.',
+        variant: 'destructive',
+      });
+       setIsJoining(false);
+    }
   };
 
   return (
@@ -80,10 +199,11 @@ export default function HomePage() {
               placeholder="Ex: Alex"
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
+              disabled={isUserLoading}
             />
           </div>
-          <Button className="w-full" size="lg" onClick={handleCreateGame}>
-            Criar Novo Jogo
+          <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isUserLoading || isCreating || isJoining}>
+            {isCreating ? 'Criando...' : 'Criar Novo Jogo'}
           </Button>
           <div className="relative my-4">
             <Separator />
@@ -96,10 +216,11 @@ export default function HomePage() {
               placeholder="Digite o código do jogo"
               value={gameId}
               onChange={(e) => setGameId(e.target.value)}
+              disabled={isUserLoading || isCreating || isJoining}
             />
           </div>
-           <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame}>
-            Entrar no Jogo
+           <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isUserLoading || isJoining || isCreating}>
+             {isJoining ? 'Entrando...' : 'Entrar no Jogo'}
           </Button>
         </CardContent>
          <CardFooter>

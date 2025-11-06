@@ -8,14 +8,14 @@ export interface Card {
 }
 
 export interface Player {
-  id: string;
+  id: string; // Corresponds to Firebase Auth UID
   name: string;
   hand: Card[];
   bid: number | null;
   tricksWon: number;
   isDisconnected: boolean;
   isHost: boolean;
-  isMe: boolean;
+  // 'isMe' will be determined on the client-side, not stored in Firestore
 }
 
 export type GameStatus = 'lobby' | 'starting-round' | 'bidding' | 'playing' | 'round-end' | 'game-over' | 'trick-end';
@@ -34,7 +34,8 @@ export interface Trick {
 export interface GameState {
   id: string;
   players: Player[];
-  deck: Card[]; // Adiciona o baralho ao estado do jogo
+  playerOrder: string[]; // New: To maintain turn order
+  deck: Card[]; 
   round: number;
   currentTurnPlayerId: string | null;
   roundStartPlayerId: string;
@@ -42,8 +43,7 @@ export interface GameState {
   currentTrick: Trick;
   pastTricks: Trick[];
   scores: Record<string, number[]>;
-  bids: Record<string, number[]>; // Adicionado para armazenar o histórico de estimativas
+  bids: Record<string, number[]>; 
   totalScores: Record<string, number>;
+  createdAt: any; // Firestore ServerTimestamp
 }
-
-    
