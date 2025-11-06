@@ -35,6 +35,12 @@ export default function GamePage() {
 
   const gameRef = useMemoFirebase(() => gameId ? doc(firestore, 'gameRooms', gameId) : null, [firestore, gameId]);
 
+  const isHost = () => {
+      if (!user || !gameState || !gameState.players) return false;
+      const me = gameState.players.find(p => p.id === user.uid);
+      return me?.isHost || false;
+  }
+
   useEffect(() => {
     if (!gameId || !gameRef) return;
 
@@ -149,7 +155,7 @@ export default function GamePage() {
       setTimeout(() => updateDoc(gameRef!, { players: updatedPlayers }), BOT_THINK_TIME / 2);
     }
 
-  }, [gameState?.status, gameState?.players, gameRef]);
+  }, [gameState?.status, gameState?.players, gameRef, isHost]);
 
   useEffect(() => {
     if (!gameState || gameState.status !== 'bidding' || !isHost()) return;
@@ -244,41 +250,10 @@ export default function GamePage() {
 
 }, [gameState?.status, gameRef, isHost]);
 
-   const isHost = () => {
-        if (!user || !gameState || !gameState.players) return false;
-        const me = gameState.players.find(p => p.id === user.uid);
-        return me?.isHost || false;
-    }
-
-
   const startGame = () => {
-    if (!gameRef || !gameState || !isHost()) return;
-    
-    const currentPlayers = gameState.players;
-    const playersNeeded = 3 - currentPlayers.length;
-    let newPlayers = [...currentPlayers];
-    let newPlayerOrder = [...gameState.playerOrder];
-
-    if (playersNeeded > 0) {
-      for (let i = 0; i < playersNeeded; i++) {
-        const botId = `bot${i + 1}`;
-        const botPlayer: Player = {
-          id: botId,
-          name: `Bot ${i + 1}`,
-          hand: [],
-          bid: null,
-          tricksWon: 0,
-          isDisconnected: false,
-          isHost: false,
-        };
-        newPlayers.push(botPlayer);
-        newPlayerOrder.push(botId);
-      }
-    }
+    if (!gameRef || !gameState || !isHost() || gameState.players.length < 3) return;
     
     updateDoc(gameRef, { 
-      players: newPlayers,
-      playerOrder: newPlayerOrder,
       status: 'starting-round',
     });
   };
@@ -510,3 +485,5 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    
