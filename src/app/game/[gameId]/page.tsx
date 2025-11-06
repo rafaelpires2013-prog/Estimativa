@@ -40,7 +40,12 @@ export default function GamePage() {
     setIsLoading(true);
     const unsubscribe = onSnapshot(gameRef, (docSnap) => {
       if (docSnap.exists()) {
-        setGameState(docSnap.data() as GameState);
+        const data = docSnap.data() as GameState;
+        // Hotfix: Firestore can sometimes return array-like objects. Ensure it's a real array.
+        if (data.players && typeof data.players === 'object' && !Array.isArray(data.players)) {
+          data.players = Object.values(data.players);
+        }
+        setGameState(data);
       } else {
         toast({
           title: 'Jogo não encontrado',
@@ -65,7 +70,7 @@ export default function GamePage() {
   }, [gameId, gameRef, router, toast]);
 
   const me = useMemo(() => {
-    if (!gameState || !user) return null;
+    if (!gameState || !user || !Array.isArray(gameState.players)) return null;
     const player = gameState.players.find(p => p.id === user.uid);
     if (!player) return null;
     return { ...player, isMe: true };
@@ -364,7 +369,7 @@ const processTrickEnd = () => {
 
 
   const getPlayerWithMeProp = (players: Player[]): (Player & {isMe: boolean})[] => {
-    if (!user) return players.map(p => ({...p, isMe: false}));
+    if (!user || !Array.isArray(players)) return (players || []).map(p => ({...p, isMe: false}));
     return players.map(p => ({...p, isMe: p.id === user.uid}));
   }
 
