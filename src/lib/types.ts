@@ -44,5 +44,6 @@ export interface GameState {
   scores: Record<string, number[]>;
   bids: Record<string, number[]>; // Adicionado para armazenar o histórico de estimativas
   totalScores: Record<string, number>;
-  roundSummaryData?: Player[]; // Adicionado para armazenar os dados do final da rodada
 }
+
+    

@@ -38,3 +38,5 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
         </Dialog>
     );
 }
+
+    

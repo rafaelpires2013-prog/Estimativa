@@ -87,7 +87,7 @@ export default function GamePage() {
         };
       });
     }
-  }, [gameState?.players, gameState?.status]);
+  }, [gameState?.status, gameState?.players.map(p => p.bid).join(',')]);
 
   useEffect(() => {
     if (gameState?.status !== 'playing' || !gameState.currentTurnPlayerId) return;
@@ -290,7 +290,6 @@ const processTrickEnd = () => {
               players: playersAfterTrickWin.map(p => ({ ...p, tricksWon: 0, bid: null })),
               scores: newScores,
               totalScores: newTotalScores,
-              roundSummaryData: playersAfterTrickWin,
               currentTrick: { leadSuit: null, cards: [], winnerId: null },
               pastTricks: [...pastTricks, currentTrick],
               currentTurnPlayerId: null, 
