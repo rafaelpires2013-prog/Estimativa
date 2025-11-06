@@ -31,12 +31,6 @@ export function PlayerAvatar({ player, gameState }: PlayerAvatarProps) {
       </Avatar>
       <div className="text-center text-white">
         <p className="font-bold font-headline text-lg">{player.name}</p>
-        {gameState.status === 'playing' && player.bid !== null && (
-          <div className="flex justify-center gap-4 text-sm font-semibold">
-              <span>Est: {player.bid}</span>
-              <span>Venceu: {player.tricksWon}</span>
-          </div>
-        )}
       </div>
     </div>
   );

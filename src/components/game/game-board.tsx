@@ -5,6 +5,8 @@ import { PlayerHand } from './player-hand';
 import { TableArea } from './table-area';
 import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
+import { RoundScoreSummary } from './round-score-summary';
+
 
 interface GameBoardProps {
   gameState: GameState;
@@ -47,6 +49,23 @@ export function GameBoard({ gameState }: GameBoardProps) {
       </header>
 
       <div className="relative flex-grow flex items-center justify-center">
+        {/* Sumários de pontuação da rodada */}
+         {playerLayout.top && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
+          <div className="absolute top-32 right-1/2 translate-x-[14rem]">
+            <RoundScoreSummary player={playerLayout.top} gameState={gameState} />
+          </div>
+        )}
+        {playerLayout.left && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
+          <div className="absolute left-32 top-1/2 -translate-y-[10rem]">
+            <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
+          </div>
+        )}
+        {playerLayout.bottom && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
+            <div className="absolute bottom-48 right-4">
+                <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
+            </div>
+        )}
+
         <div className="grid grid-cols-3 grid-rows-3 w-full h-full max-w-7xl mx-auto">
           {/* Jogador de Cima */}
           <div className="col-start-2 row-start-1 flex justify-center items-start pt-8">
