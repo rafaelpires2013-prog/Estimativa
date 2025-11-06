@@ -166,10 +166,10 @@ export default function OfflineGamePage() {
             deck = shuffleDeck(createDeck());
         }
     
-        const dealingResult = dealCards(players, newRound, deck);
+        const { players: playersWithCards, remainingDeck } = dealCards(players, newRound, deck);
         
         const newPlayersState = prev.players.map(originalPlayer => {
-          const newPlayerData = dealingResult.players.find((p: Player) => p.id === originalPlayer.id);
+          const newPlayerData = playersWithCards.find((p: Player) => p.id === originalPlayer.id);
           return {
             ...originalPlayer,
             tricksWon: 0,
@@ -183,7 +183,7 @@ export default function OfflineGamePage() {
           status: 'bidding',
           round: newRound,
           players: newPlayersState, 
-          deck: dealingResult.remainingDeck,
+          deck: remainingDeck,
           roundStartPlayerId: newRoundStartPlayerId,
           currentTurnPlayerId: newRoundStartPlayerId,
           pastTricks: [],
@@ -266,8 +266,10 @@ export default function OfflineGamePage() {
                 currentTurnPlayerId: null,
             };
         } else {
-            const currentPlayerOrderIndex = prev.playerOrder.indexOf(playerId);
-            const nextPlayerId = prev.playerOrder[(currentPlayerOrderIndex + 1) % prev.playerOrder.length];
+            const { playerOrder } = prev;
+            const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
+            const nextPlayerIndex = (currentPlayerOrderIndex + 1) % playerOrder.length;
+            const nextPlayerId = playerOrder[nextPlayerIndex];
             return {
                 ...prev,
                 players: newPlayers,
@@ -290,6 +292,8 @@ const processTrickEnd = () => {
         const winnerId = currentTrick.winnerId!;
 
         const winnerIndex = players.findIndex(p => p.id === winnerId);
+        if (winnerIndex === -1) return prev;
+
         const newPlayers = [...players];
         newPlayers[winnerIndex] = { ...newPlayers[winnerIndex], tricksWon: newPlayers[winnerIndex].tricksWon + 1 };
         
@@ -427,3 +431,5 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    

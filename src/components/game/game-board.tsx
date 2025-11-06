@@ -28,33 +28,49 @@ export function GameBoard({ gameState }: GameBoardProps) {
   
   // Mapeia jogadores para posições na tela para uso consistente
   const playerLayout: PlayerLayout = useMemo(() => {
+    if (!me) return {};
+    
     const meWithIsMe = { ...me, isMe: true };
     const layout: PlayerLayout = { bottom: meWithIsMe };
-    const myIndex = gameState.players.findIndex(p => p.id === me.id);
-    const totalPlayers = gameState.players.length;
+    const myIndex = gameState.playerOrder.findIndex(pId => pId === me.id);
+    const totalPlayers = gameState.playerOrder.length;
+    
+    const getPlayerById = (id: string) => gameState.players.find(p => p.id === id);
+    
+    if (myIndex === -1) return { bottom: meWithIsMe };
 
-    // Simplificado para 3 jogadores
-    if (totalPlayers === 3) {
-      const leftPlayerIndex = (myIndex + 2) % totalPlayers;
-      layout.left = gameState.players[leftPlayerIndex];
-
-      const rightPlayerIndex = (myIndex + 1) % totalPlayers;
-      layout.top = gameState.players[rightPlayerIndex]; // Em um layout de 3, o jogador à direita fica no topo
-    } else if (totalPlayers === 2) {
-        const otherPlayerIndex = (myIndex + 1) % totalPlayers;
-        layout.top = gameState.players[otherPlayerIndex];
-    } else if (totalPlayers === 4) {
-        const leftPlayerIndex = (myIndex + 3) % totalPlayers;
-        layout.left = gameState.players[leftPlayerIndex];
-        const topPlayerIndex = (myIndex + 2) % totalPlayers;
-        layout.top = gameState.players[topPlayerIndex];
-        const rightPlayerIndex = (myIndex + 1) % totalPlayers;
-        layout.right = gameState.players[rightPlayerIndex];
+    // Ordem: eu -> direita -> topo -> esquerda
+    if (totalPlayers === 2) {
+        const topPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+        layout.top = getPlayerById(topPlayerId);
     }
-    // Adicionar lógica para 2, 4, etc. se necessário
+    if (totalPlayers === 3) {
+      const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+      layout.right = getPlayerById(rightPlayerId);
+      
+      const leftPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
+      layout.left = getPlayerById(leftPlayerId); // Em um layout de 3, o jogador à 'esquerda' senta no topo.
+    }
+    if (totalPlayers === 4) {
+      const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+      layout.right = getPlayerById(rightPlayerId);
+
+      const topPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
+      layout.top = getPlayerById(topPlayerId);
+      
+      const leftPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
+      layout.left = getPlayerById(leftPlayerId);
+    }
+    
+    // Quick fix for 3 players layout where right becomes top
+    if (totalPlayers === 3) {
+      layout.top = layout.right;
+      delete layout.right;
+    }
+
 
     return layout;
-  }, [gameState.players, me]);
+  }, [gameState.playerOrder, gameState.players, me]);
   
   return (
     <div className="relative flex h-screen w-full flex-col overflow-hidden p-4 bg-green-800">
@@ -74,6 +90,11 @@ export function GameBoard({ gameState }: GameBoardProps) {
         {playerLayout.left && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
           <div className="absolute left-32 top-1/2 -translate-y-[10rem]">
             <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
+          </div>
+        )}
+        {playerLayout.right && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
+          <div className="absolute right-32 top-1/2 -translate-y-[10rem]">
+            <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
           </div>
         )}
         {playerLayout.bottom && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
@@ -98,7 +119,7 @@ export function GameBoard({ gameState }: GameBoardProps) {
               <TableArea gameState={gameState} playerLayout={playerLayout} />
           </div>
 
-          {/* Jogador da Direita (vazio em um jogo de 3) */}
+          {/* Jogador da Direita */}
           <div className="col-start-3 row-start-2 flex justify-end items-center pr-8">
              {playerLayout.right && <PlayerAvatar player={playerLayout.right} gameState={gameState} />}
           </div>
@@ -116,3 +137,5 @@ export function GameBoard({ gameState }: GameBoardProps) {
     </div>
   );
 }
+
+    

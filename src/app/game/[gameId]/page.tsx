@@ -93,9 +93,9 @@ export default function GamePage() {
   }, [gameState, user]);
 
   useEffect(() => {
-    if (isUserLoading || !gameRef || !user || !gameState || me) return;
+    if (isUserLoading || !gameRef || !user || !gameState) return;
   
-    const playerExists = gameState.players.find(p => p.id === user.uid);
+    const playerExists = gameState.players?.some(p => p.id === user.uid);
   
     if (gameState.status === 'lobby' && !playerExists) {
       const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
@@ -106,7 +106,7 @@ export default function GamePage() {
         bid: null,
         tricksWon: 0,
         isDisconnected: false,
-        isHost: false,
+        isHost: gameState.players.length === 0, // First player is the host
       };
   
       setDoc(gameRef, {
@@ -120,7 +120,7 @@ export default function GamePage() {
         toast({ title: "Erro", description: "Não foi possível entrar na sala.", variant: "destructive" });
       });
     }
-  }, [isUserLoading, user, gameState, me, gameRef, toast]);
+  }, [isUserLoading, user, gameState, gameRef, toast]);
 
 
   useEffect(() => {
@@ -157,7 +157,7 @@ export default function GamePage() {
           currentTurnPlayerId: gameState.roundStartPlayerId,
         });
     }
-  }, [gameState?.status, gameState?.players.map(p => p.bid).join(','), me?.isHost, gameRef]);
+  }, [gameState, me?.isHost, gameRef]);
 
   useEffect(() => {
      if (!gameState || gameState.status !== 'playing' || !me?.isHost || !gameState.currentTurnPlayerId) return;
@@ -193,7 +193,7 @@ export default function GamePage() {
   }, [gameState?.status, me?.isHost]);
 
 
- const startGame = () => {
+  const startGame = () => {
     if (!gameRef || !gameState || !me?.isHost) return;
 
     if (gameState.players.length < 3) {
@@ -279,8 +279,10 @@ export default function GamePage() {
       });
 
     } else {
-        const currentPlayerOrderIndex = gameState.playerOrder.indexOf(playerId);
-        const nextPlayerId = gameState.playerOrder[(currentPlayerOrderIndex + 1) % gameState.playerOrder.length];
+        const { playerOrder } = gameState;
+        const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
+        const nextPlayerIndex = (currentPlayerOrderIndex + 1) % playerOrder.length;
+        const nextPlayerId = playerOrder[nextPlayerIndex];
 
         updateDoc(gameRef, {
             [`players.${playerIndex}.hand`]: newHand,
@@ -301,6 +303,8 @@ const processTrickEnd = () => {
   const winnerId = currentTrick.winnerId!;
 
   const winnerIndex = players.findIndex(p => p.id === winnerId);
+  if(winnerIndex === -1) return;
+
   const newTricksWon = players[winnerIndex].tricksWon + 1;
   const newPastTricks = [...pastTricks, currentTrick];
 
@@ -420,7 +424,7 @@ const processTrickEnd = () => {
   }
 
   const playersWithMe = getPlayerWithMeProp(gameState.players);
-  const clientGameState = { ...gameState, players: playersWithMe };
+  const clientGameState = { ...gameState, players: playersWithMe, user };
   
   return (
       <DndContext onDragEnd={handleDragEnd}>
@@ -434,3 +438,5 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    

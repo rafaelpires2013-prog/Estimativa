@@ -85,22 +85,10 @@ export default function HomePage() {
     localStorage.setItem('playerName', playerName);
 
     try {
-      const hostPlayer: Player = {
-        id: user.uid,
-        name: playerName,
-        hand: [],
-        bid: null,
-        tricksWon: 0,
-        isDisconnected: false,
-        isHost: true,
-      };
-
-      const players = [hostPlayer];
-      const playerOrder = [user.uid];
-
-      const initialGameState: Omit<GameState, 'id'> = {
-        players: players,
-        playerOrder: playerOrder,
+      const initialGameState: Partial<GameState> = {
+        id: newGameId,
+        players: [],
+        playerOrder: [],
         deck: shuffleDeck(createDeck()),
         round: 0,
         currentTurnPlayerId: null,
@@ -108,14 +96,14 @@ export default function HomePage() {
         status: 'lobby',
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
         pastTricks: [],
-        scores: { [user.uid]: [] },
-        bids: { [user.uid]: [] },
-        totalScores: { [user.uid]: 0 },
+        scores: {},
+        bids: {},
+        totalScores: {},
         createdAt: serverTimestamp(),
       };
 
       const gameRef = doc(firestore, 'gameRooms', newGameId);
-      await setDoc(gameRef, { id: newGameId, ...initialGameState });
+      await setDoc(gameRef, initialGameState);
       
       router.push(`/game/${newGameId}`);
 
@@ -173,28 +161,6 @@ export default function HomePage() {
         return;
       }
       
-      const gameData = gameSnap.data();
-      const playerExists = gameData.players.some((p: Player) => p.id === user.uid);
-
-      if (!playerExists) {
-        const newPlayer: Player = {
-          id: user.uid,
-          name: playerName,
-          hand: [],
-          bid: null,
-          tricksWon: 0,
-          isDisconnected: false,
-          isHost: false,
-        };
-        await setDoc(gameRef, { 
-          players: arrayUnion(newPlayer),
-          playerOrder: arrayUnion(user.uid),
-          scores: { ...gameData.scores, [user.uid]: [] },
-          bids: { ...gameData.bids, [user.uid]: [] },
-          totalScores: { ...gameData.totalScores, [user.uid]: 0 },
-        }, { merge: true });
-      }
-
       router.push(`/game/${gameId}`);
 
     } catch (error) {
@@ -292,3 +258,5 @@ export default function HomePage() {
     </main>
   );
 }
+
+    
