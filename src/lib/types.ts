@@ -15,7 +15,7 @@ export interface Player {
   tricksWon: number;
   isDisconnected: boolean;
   isHost: boolean;
-  // 'isMe' will be determined on the client-side, not stored in Firestore
+  isMe: boolean; // will be determined on the client-side, not stored in Firestore
 }
 
 export type GameStatus = 'lobby' | 'starting-round' | 'bidding' | 'playing' | 'round-end' | 'game-over' | 'trick-end';

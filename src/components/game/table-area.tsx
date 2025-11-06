@@ -12,10 +12,10 @@ interface TableAreaProps {
 }
 
 const positionStyles: Record<PlayerPosition, string> = {
-  bottom: "bottom-[-4rem]",
-  left: "left-[-4rem] rotate-90",
-  top: "top-[-4rem] rotate-180",
-  right: "right-[-4rem] -rotate-90",
+  bottom: "bottom-[-2rem] sm:bottom-[-4rem]",
+  left: "left-[-2rem] sm:left-[-4rem] rotate-90",
+  top: "top-[-2rem] sm:top-[-4rem] rotate-180",
+  right: "right-[-2rem] sm:right-[-4rem] -rotate-90",
 };
 
 // Encontra a posição de um jogador no layout
@@ -37,12 +37,12 @@ export function TableArea({ gameState, playerLayout }: TableAreaProps) {
     <div
       ref={setNodeRef}
       className={cn(
-        "relative flex h-80 w-80 items-center justify-center rounded-full border-4 border-dashed bg-blue-500/20 transition-colors duration-300",
+        "relative flex h-48 w-48 sm:h-64 sm:w-64 md:h-80 md:w-80 items-center justify-center rounded-full border-4 border-dashed bg-blue-500/20 transition-all duration-300",
         isOver ? "border-primary bg-primary/10" : "border-blue-400"
       )}
     >
       {gameState.currentTrick.cards.length === 0 && (
-         <div className="text-center text-gray-300">
+         <div className="text-center text-gray-300 px-4">
            <p className="font-bold font-headline">Arraste a carta aqui</p>
            {leadSuit && (
             <div className="flex items-center justify-center gap-2 mt-1">

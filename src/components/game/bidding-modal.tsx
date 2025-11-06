@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { GameState } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
+import { ScrollArea } from '../ui/scroll-area';
 
 interface BiddingModalProps {
   gameState: GameState;
@@ -11,44 +11,52 @@ interface BiddingModalProps {
 }
 
 export function BiddingModal({ gameState, onPlaceBid }: BiddingModalProps) {
-  const [bid, setBid] = useState(0);
+  const [selectedBid, setSelectedBid] = useState<number | null>(null);
   const me = gameState.players.find(p => p.isMe);
   const hasAlreadyBid = me?.bid !== null;
 
   const handleBidSubmit = () => {
-    if (me && !hasAlreadyBid) {
-       onPlaceBid(me.id, bid);
+    if (me && !hasAlreadyBid && selectedBid !== null) {
+       onPlaceBid(me.id, selectedBid);
     }
   };
+
+  const bidOptions = Array.from({ length: gameState.round + 1 }, (_, i) => i);
   
   return (
     <Dialog open={!hasAlreadyBid}>
-      <DialogContent className="sm:max-w-[425px]" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl">Rodada {gameState.round}: Faça sua Estimativa</DialogTitle>
           <DialogDescription>
-            Estime quantos turnos você vai ganhar nesta rodada.
+            Quantos turnos você acha que vai ganhar?
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="bid-amount" className="text-right">
-              Estimativa
-            </Label>
-            <Input
-              id="bid-amount"
-              type="number"
-              value={bid}
-              onChange={(e) => setBid(Math.max(0, Math.min(gameState.round, parseInt(e.target.value) || 0)))}
-              className="col-span-3"
-              min="0"
-              max={gameState.round}
-              disabled={hasAlreadyBid}
-            />
+        <ScrollArea className="max-h-60 w-full pr-4">
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 py-4">
+            {bidOptions.map(bid => (
+              <Button
+                key={bid}
+                variant={selectedBid === bid ? 'default' : 'outline'}
+                className={cn(
+                  "h-16 text-2xl font-bold",
+                  selectedBid === bid && "ring-2 ring-primary-foreground ring-offset-2"
+                )}
+                onClick={() => setSelectedBid(bid)}
+                disabled={hasAlreadyBid}
+              >
+                {bid}
+              </Button>
+            ))}
           </div>
-        </div>
+        </ScrollArea>
         <DialogFooter>
-          <Button type="submit" onClick={handleBidSubmit} disabled={hasAlreadyBid}>
+          <Button 
+            type="submit" 
+            onClick={handleBidSubmit} 
+            disabled={hasAlreadyBid || selectedBid === null}
+            className="w-full"
+          >
             {hasAlreadyBid ? 'Aguardando outros...' : 'Confirmar Estimativa'}
           </Button>
         </DialogFooter>

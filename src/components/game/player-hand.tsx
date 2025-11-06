@@ -3,6 +3,7 @@ import { Card, GameState } from '@/lib/types';
 import { PlayingCard } from './playing-card';
 import { isCardPlayable } from '@/lib/game';
 import { useMemo } from 'react';
+import { ScrollArea, ScrollBar } from '../ui/scroll-area';
 
 interface PlayerHandProps {
   cards: Card[];
@@ -14,49 +15,34 @@ export function PlayerHand({ cards, gameState }: PlayerHandProps) {
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
 
-  const handStyle = useMemo(() => {
-    const totalCards = cards.length;
-    if (totalCards === 0) return { transform: 'translateX(0px)' };
-
-    const cardWidth = 96; // Corresponde a w-24
-    const overlap = 48; // Sobreposição de 48px
-    
-    // Largura total da mão
-    const handWidth = totalCards * cardWidth - (totalCards - 1) * overlap;
-    
-    // Centraliza a mão
-    const translateX = -handWidth / 2;
-
-    return { handWidth, cardWidth, overlap, translateX };
-  }, [cards.length]);
+  const sortedCards = useMemo(() => 
+    [...cards].sort((a, b) => 
+      isCardPlayable(b, cards, leadSuit) ? 1 : -1
+    ), [cards, leadSuit]);
 
 
   return (
-    <div
-      className="relative transition-all duration-300"
-      style={{
-        height: '144px', // h-36
-        width: `${handStyle.handWidth}px`,
-        transform: `translateX(${handStyle.translateX}px)`
-      }}
-    >
-      {cards.map((card, index) => {
-        return (
-          <div
-            key={card.id}
-            className="absolute transition-transform duration-300"
-            style={{
-              left: `${index * (handStyle.cardWidth - handStyle.overlap)}px`,
-            }}
-          >
-            <PlayingCard 
-              card={card}
-              isPlayable={isCardPlayable(card, me?.hand || [], leadSuit)}
-              isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
-            />
-          </div>
-        );
-      })}
-    </div>
+    <ScrollArea className="w-full whitespace-nowrap">
+      <div
+        className="relative flex items-center justify-center h-[120px] sm:h-[144px] px-4"
+      >
+        {sortedCards.map((card, index) => {
+          const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
+          return (
+            <div
+              key={card.id}
+              className="inline-block transition-transform duration-300 mx-[-18px] sm:mx-[-24px] hover:z-10"
+            >
+              <PlayingCard 
+                card={card}
+                isPlayable={isPlayableCard}
+                isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <ScrollBar orientation="horizontal" />
+    </ScrollArea>
   );
 }
