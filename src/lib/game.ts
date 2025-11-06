@@ -5,7 +5,7 @@ export const SUITS: Suit[] = ['clubs', 'hearts', 'spades', 'diamonds'];
 export const RANKS: Rank[] = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 export const SUIT_STRENGTH: Record<Suit, number> = { 'clubs': 1, 'hearts': 2, 'spades': 3, 'diamonds': 4 };
 export const RANK_STRENGTH: Record<Rank, number> = {
-  '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6, '8': 7, '9': 8, '10': 9, 'J': 10, 'Q': 11, 'K': 12, 'A': 13
+  '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10, 'J': 11, 'Q': 12, 'K': 13, 'A': 14
 };
 
 export const createDeck = (): Card[] => {
@@ -49,7 +49,7 @@ export const dealCards = (players: Player[], round: number, deck: Card[]) => {
   }
 
   // Organiza a mão de cada jogador por força do naipe e depois pelo valor da carta
-  playersWithHands.forEach((p: Player) => p.hand.sort((a, b) => SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit] || RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank]));
+  playersWithHands.forEach((p: Player) => p.hand.sort((a, b) => SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit] || RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank]));
 
   return { players: playersWithHands, remainingDeck: deckCopy };
 };
@@ -76,8 +76,10 @@ export function getTrickWinner(trick: { cards: TrickCard[] }): string {
         throw new Error("Não é possível determinar o vencedor de um turno vazio.");
     }
     
+    // A primeira carta jogada é a vencedora inicial.
     let winningTrickCard = trick.cards[0];
 
+    // Itera sobre as cartas restantes na vaza, começando da segunda.
     for (let i = 1; i < trick.cards.length; i++) {
         const currentTrickCard = trick.cards[i];
         
@@ -88,13 +90,18 @@ export function getTrickWinner(trick: { cards: TrickCard[] }): string {
         const currentSuitStrength = SUIT_STRENGTH[currentCard.suit];
         
         const winningRankStrength = RANK_STRENGTH[winningCard.rank];
-        const currentRankStrength = currentCard.rank;
+        const currentRankStrength = RANK_STRENGTH[currentCard.rank];
 
+        // Regra 1: A carta com o naipe mais forte vence.
         if (currentSuitStrength > winningSuitStrength) {
             winningTrickCard = currentTrickCard;
-        } else if (currentSuitStrength === winningSuitStrength && currentRankStrength > winningRankStrength) {
+        } 
+        // Se os naipes são iguais, a carta com o valor mais alto vence.
+        else if (currentSuitStrength === winningSuitStrength && currentRankStrength > winningRankStrength) {
             winningTrickCard = currentTrickCard;
         }
+        // Se houver um empate (mesma carta), a primeira jogada vence (a lógica já lida com isso
+        // por não substituir a `winningTrickCard` se a carta atual não for estritamente mais forte).
     }
     
     return winningTrickCard.playerId;
@@ -110,19 +117,14 @@ export const getGameRules = (): string => {
       Jogabilidade:
       1.  O jogo consiste em 12 rodadas. Na rodada 1, uma carta é distribuída para cada jogador, na rodada 2, duas cartas, e assim por diante.
       2.  **Estimativas**: No início de cada rodada, os jogadores estimam quantos turnos eles ganharão.
-      3.  **Turnos**:
-          - O primeiro jogador de um turno joga uma carta. Este é o "naipe principal".
-          - Os outros jogadores devem seguir o naipe, se tiverem uma carta do naipe principal.
-          - Se um jogador não tiver uma carta do naipe principal, ele pode jogar qualquer carta (isso é chamado de "corte" ou "trunfo").
-      4.  **Vencedor do Turno**:
-          - Se todos jogarem o naipe principal, a carta mais alta do naipe principal vence.
-          - Se uma ou mais cartas de "corte" (trunfo) forem jogadas, a carta de trunfo do naipe mais forte vence.
-          - Se houver duas cartas de "corte" do mesmo naipe, a de maior valor vence.
-          - O vencedor do turno começa o próximo turno.
-      5.  **Pontuação**:
+      3.  **Vencedor do Turno**:
+          - A vaza é ganha pela carta mais forte jogada, seguindo a hierarquia de naipes e valores.
+          - Em caso de empate com cartas idênticas, o jogador que jogou a carta primeiro vence a vaza.
+      4.  **Pontuação**:
           - Se um jogador acerta sua estimativa (ganha o número exato de turnos que estimou), ele marca 10 pontos + o número de sua estimativa.
           - Se um jogador erra sua estimativa, sua pontuação é a diferença entre os turnos ganhos e a estimativa (turnos ganhos - estimativa), podendo ser positivo ou negativo.
   `;
 };
+
 
 
