@@ -21,7 +21,8 @@ const positionStyles: Record<PlayerPosition, string> = {
 // Encontra a posição de um jogador no layout
 const getPlayerPosition = (playerId: string, layout: PlayerLayout): PlayerPosition | null => {
   for (const pos in layout) {
-    if (layout[pos as PlayerPosition]?.id === playerId) {
+    // Handling cases where a player might be undefined in the layout
+    if (layout[pos as PlayerPosition] && layout[pos as PlayerPosition]?.id === playerId) {
       return pos as PlayerPosition;
     }
   }

@@ -22,10 +22,6 @@ export function GameBoard({ gameState }: GameBoardProps) {
     return gameState.players.find(p => p.id === gameState.user!.uid);
   }, [gameState.players, gameState.user]);
 
-  if (!me) {
-    return <div className="flex h-screen w-full items-center justify-center text-white font-headline text-xl">Aguardando jogador...</div>;
-  }
-  
   // Mapeia jogadores para posições na tela para uso consistente
   const playerLayout: PlayerLayout = useMemo(() => {
     if (!me) return {};
@@ -39,38 +35,41 @@ export function GameBoard({ gameState }: GameBoardProps) {
     
     if (myIndex === -1) return { bottom: meWithIsMe };
 
-    // Ordem: eu -> direita -> topo -> esquerda
+    // Ordem: eu -> esquerda -> topo -> direita (anti-horário)
     if (totalPlayers === 2) {
         const topPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
         layout.top = getPlayerById(topPlayerId);
     }
     if (totalPlayers === 3) {
-      const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-      layout.right = getPlayerById(rightPlayerId);
+      const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+      layout.left = getPlayerById(leftPlayerId); // Para 3 jogadores, 'left' fica no topo esquerdo
       
-      const leftPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
-      layout.left = getPlayerById(leftPlayerId); // Em um layout de 3, o jogador à 'esquerda' senta no topo.
+      const rightPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
+      layout.right = getPlayerById(rightPlayerId); // e 'right' no topo direito
     }
     if (totalPlayers === 4) {
-      const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-      layout.right = getPlayerById(rightPlayerId);
+      const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+      layout.left = getPlayerById(leftPlayerId);
 
       const topPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
       layout.top = getPlayerById(topPlayerId);
       
-      const leftPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
-      layout.left = getPlayerById(leftPlayerId);
+      const rightPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
+      layout.right = getPlayerById(rightPlayerId);
     }
     
-    // Quick fix for 3 players layout where right becomes top
+    // Quick fix for 3 players layout where right becomes top-right and left becomes top-left
     if (totalPlayers === 3) {
-      layout.top = layout.right;
-      delete layout.right;
+        layout.top = undefined; // No player directly on top
     }
 
 
     return layout;
   }, [gameState.playerOrder, gameState.players, me]);
+  
+    if (!me) {
+        return <div className="flex h-screen w-full items-center justify-center text-white font-headline text-xl">Aguardando para entrar no jogo...</div>;
+    }
   
   return (
     <div className="relative flex h-screen w-full flex-col overflow-hidden p-4 bg-green-800">
@@ -137,5 +136,3 @@ export function GameBoard({ gameState }: GameBoardProps) {
     </div>
   );
 }
-
-    

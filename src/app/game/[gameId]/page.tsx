@@ -49,16 +49,20 @@ export default function GamePage() {
         }
 
         // Notify on new player joining
-        if (data.status === 'lobby' && data.players.length > previousPlayerCount.current) {
-            const newPlayer = data.players[data.players.length - 1];
-            if (newPlayer && newPlayer.id !== user?.uid) { // Don't notify for myself
-                toast({
-                    title: 'Novo Jogador!',
-                    description: `${newPlayer.name} entrou na sala.`,
-                });
+        if (data.status === 'lobby' && Array.isArray(data.players) && data.players.length > previousPlayerCount.current) {
+            if (previousPlayerCount.current > 0) { // Don't notify for the very first player (host)
+                const newPlayer = data.players[data.players.length - 1];
+                if (newPlayer && newPlayer.id !== user?.uid) { // Don't notify for myself
+                    toast({
+                        title: 'Novo Jogador!',
+                        description: `${newPlayer.name} entrou na sala.`,
+                    });
+                }
             }
         }
-        previousPlayerCount.current = data.players.length;
+        if (Array.isArray(data.players)) {
+            previousPlayerCount.current = data.players.length;
+        }
 
 
         setGameState(data);
@@ -85,13 +89,6 @@ export default function GamePage() {
     return () => unsubscribe();
   }, [gameId, gameRef, router, toast, user?.uid]);
 
-  const me = useMemo(() => {
-    if (!gameState || !user || !Array.isArray(gameState.players)) return null;
-    const player = gameState.players.find(p => p.id === user.uid);
-    if (!player) return null;
-    return { ...player, isMe: true };
-  }, [gameState, user]);
-
   useEffect(() => {
     if (isUserLoading || !gameRef || !user || !gameState) return;
   
@@ -106,7 +103,7 @@ export default function GamePage() {
         bid: null,
         tricksWon: 0,
         isDisconnected: false,
-        isHost: gameState.players.length === 0, // First player is the host
+        isHost: (gameState.players || []).length === 0, // First player is the host
       };
   
       setDoc(gameRef, {
@@ -124,7 +121,7 @@ export default function GamePage() {
 
 
   useEffect(() => {
-    if (!gameState || gameState.status !== 'bidding' || !me?.isHost) return;
+    if (!gameState || gameState.status !== 'bidding' || !isHost()) return;
   
     const botsNeedingToBid = gameState.players.filter(p => p.id.startsWith('bot') && p.bid === null);
     if(botsNeedingToBid.length > 0) {
@@ -138,10 +135,10 @@ export default function GamePage() {
       setTimeout(() => updateDoc(gameRef!, updates), BOT_THINK_TIME / 2);
     }
 
-  }, [gameState?.status, gameState?.round, gameState?.players, me?.isHost, gameRef]);
+  }, [gameState, gameRef]);
 
   useEffect(() => {
-    if (!gameState || gameState.status !== 'bidding' || !me?.isHost) return;
+    if (!gameState || gameState.status !== 'bidding' || !isHost()) return;
     
     const allBidsIn = gameState.players.every(p => p.bid !== null);
     if (allBidsIn) {
@@ -157,10 +154,10 @@ export default function GamePage() {
           currentTurnPlayerId: gameState.roundStartPlayerId,
         });
     }
-  }, [gameState, me?.isHost, gameRef]);
+  }, [gameState, gameRef]);
 
   useEffect(() => {
-     if (!gameState || gameState.status !== 'playing' || !me?.isHost || !gameState.currentTurnPlayerId) return;
+     if (!gameState || gameState.status !== 'playing' || !isHost() || !gameState.currentTurnPlayerId) return;
 
     const currentPlayer = gameState.players.find(p => p.id === gameState.currentTurnPlayerId);
     if (!currentPlayer || !currentPlayer.id.startsWith('bot')) return;
@@ -179,33 +176,65 @@ export default function GamePage() {
     }, BOT_THINK_TIME);
 
     return () => clearTimeout(timer);
-  }, [gameState?.status, gameState?.currentTurnPlayerId, gameState?.players, gameState?.currentTrick, me?.isHost, gameRef]);
+  }, [gameState, gameRef]);
 
 
   useEffect(() => {
-    if (!gameState || gameState.status !== 'trick-end' || !me?.isHost) return;
+    if (!gameState || gameState.status !== 'trick-end' || !isHost()) return;
 
     const timer = setTimeout(() => {
       processTrickEnd();
     }, TRICK_END_PAUSE);
 
     return () => clearTimeout(timer);
-  }, [gameState?.status, me?.isHost]);
+  }, [gameState, gameRef]);
+
+   const isHost = () => {
+        if (!user || !gameState || !gameState.players) return false;
+        const me = gameState.players.find(p => p.id === user.uid);
+        return me?.isHost || false;
+    }
 
 
   const startGame = () => {
-    if (!gameRef || !gameState || !me?.isHost) return;
+    if (!gameRef || !gameState || !isHost()) return;
 
-    if (gameState.players.length < 3) {
-      toast({
-        title: "Jogadores Insuficientes",
-        description: "São necessários pelo menos 3 jogadores para iniciar.",
-        variant: "destructive"
-      });
-      return;
+    const currentPlayers = gameState.players;
+    let newPlayers = [...currentPlayers];
+    let newPlayerOrder = [...gameState.playerOrder];
+    let newScores = {...gameState.scores};
+    let newBids = {...gameState.bids};
+    let newTotalScores = {...gameState.totalScores};
+
+    if (currentPlayers.length < 3) {
+      const botsToAdd = 3 - currentPlayers.length;
+      for (let i = 0; i < botsToAdd; i++) {
+        const botId = `bot${i + 2}`;
+        const botPlayer: Player = {
+          id: botId,
+          name: `Bot ${i + 2}`,
+          hand: [],
+          bid: null,
+          tricksWon: 0,
+          isDisconnected: false,
+          isHost: false,
+        };
+        newPlayers.push(botPlayer);
+        newPlayerOrder.push(botId);
+        newScores[botId] = [];
+        newBids[botId] = [];
+        newTotalScores[botId] = 0;
+      }
     }
-
-    updateDoc(gameRef, { status: 'starting-round' });
+    
+    updateDoc(gameRef, { 
+      status: 'starting-round',
+      players: newPlayers,
+      playerOrder: newPlayerOrder,
+      scores: newScores,
+      bids: newBids,
+      totalScores: newTotalScores
+    });
   };
 
 
@@ -221,8 +250,10 @@ export default function GamePage() {
   };
 
   const handlePlayCard = async (card: CardType) => {
-    if (!gameState || gameState.status !== 'playing' || !me) return;
-    
+    if (!gameState || gameState.status !== 'playing') return;
+    const me = gameState.players.find(p => p.id === user?.uid);
+    if(!me) return;
+
     if (gameState.currentTurnPlayerId !== me.id) {
         toast({ title: 'Aguarde sua vez', variant: 'destructive' });
         return;
@@ -362,52 +393,53 @@ const processTrickEnd = () => {
         updateDoc(gameRef, { status: 'starting-round' });
     }
   }
+  
+    useEffect(() => {
+        if (!gameRef || !gameState || gameState.status !== 'starting-round' || !isHost()) return;
 
-  useEffect(() => {
-    if (!gameRef || !gameState || gameState.status !== 'starting-round' || !me?.isHost) return;
-  
-    const newRound = gameState.round + 1;
-    const { players, roundStartPlayerId, playerOrder } = gameState;
+        const newRound = gameState.round + 1;
+        const { players, roundStartPlayerId, playerOrder } = gameState;
+        
+        const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
+        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex - 1 + playerOrder.length) % playerOrder.length;
+        const newRoundStartPlayerId = playerOrder[newRoundStartPlayerIndex];
+        
+        let deck = gameState.deck;
+        if (deck.length < players.length * newRound) {
+            deck = shuffleDeck(createDeck());
+        }
     
-    const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-    const newRoundStartPlayerId = playerOrder[(lastRoundStartPlayerIndex + 1) % playerOrder.length];
-    
-    let deck = gameState.deck;
-    if (deck.length < players.length * newRound) {
-        deck = shuffleDeck(createDeck());
-    }
-    const { players: playersWithCards, remainingDeck } = dealCards(players, newRound, deck);
-    
-    const newPlayersState = gameState.players.map(originalPlayer => {
-      const newPlayerData = playersWithCards.find((p: Player) => p.id === originalPlayer.id);
-      return {
-        ...originalPlayer,
-        tricksWon: 0,
-        bid: null,
-        hand: newPlayerData ? newPlayerData.hand : []
-      };
-    });
-  
-    updateDoc(gameRef, {
-        status: 'bidding',
-        round: newRound,
-        players: newPlayersState, 
-        deck: remainingDeck,
-        roundStartPlayerId: newRoundStartPlayerId,
-        currentTurnPlayerId: newRoundStartPlayerId,
-        pastTricks: [],
-        currentTrick: { leadSuit: null, cards: [], winnerId: null },
-    });
-  
-  }, [gameState?.status, me?.isHost, gameRef]);
+        const { players: playersWithCards, remainingDeck } = dealCards(players, newRound, deck);
+        
+        const newPlayersState = players.map(originalPlayer => {
+          const newPlayerData = playersWithCards.find((p: Player) => p.id === originalPlayer.id);
+          return {
+            ...originalPlayer,
+            tricksWon: 0,
+            bid: null,
+            hand: newPlayerData ? newPlayerData.hand : []
+          };
+        });
 
+        updateDoc(gameRef, {
+            status: 'bidding',
+            round: newRound,
+            players: newPlayersState, 
+            deck: remainingDeck,
+            roundStartPlayerId: newRoundStartPlayerId,
+            currentTurnPlayerId: newRoundStartPlayerId,
+            pastTricks: [],
+            currentTrick: { leadSuit: null, cards: [], winnerId: null },
+        });
+
+    }, [gameState?.status, gameRef]);
 
   const getPlayerWithMeProp = (players: Player[]): (Player & {isMe: boolean})[] => {
     if (!user || !Array.isArray(players)) return (players || []).map(p => ({...p, isMe: false}));
     return players.map(p => ({...p, isMe: p.id === user.uid}));
   }
 
-  if (isLoading || !gameState || isUserLoading || !me) {
+  if (isLoading || !gameState || isUserLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -424,6 +456,18 @@ const processTrickEnd = () => {
   }
 
   const playersWithMe = getPlayerWithMeProp(gameState.players);
+  const me = playersWithMe.find(p => p.isMe);
+
+  if (!me) {
+     return (
+      <div className="flex h-screen w-full items-center justify-center bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <p className="text-lg font-semibold font-headline">Entrando na sala...</p>
+        </div>
+      </div>
+    );
+  }
+  
   const clientGameState = { ...gameState, players: playersWithMe, user };
   
   return (
@@ -438,5 +482,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
-    

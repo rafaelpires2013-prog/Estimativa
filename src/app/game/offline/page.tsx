@@ -159,7 +159,8 @@ export default function OfflineGamePage() {
         const { players, roundStartPlayerId, playerOrder } = prev;
         
         const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-        const newRoundStartPlayerId = playerOrder[(lastRoundStartPlayerIndex + 1) % playerOrder.length];
+        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex - 1 + playerOrder.length) % playerOrder.length;
+        const newRoundStartPlayerId = playerOrder[newRoundStartPlayerIndex];
         
         let deck = prev.deck;
         if (deck.length < players.length * newRound) {
@@ -431,5 +432,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
-    
