@@ -1,8 +1,8 @@
 import { GameState, Player } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Trophy } from 'lucide-react';
+import { Scoreboard } from './scoreboard';
 
 interface GameOverProps {
   gameState: GameState;
@@ -16,7 +16,7 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
 
     return (
         <Dialog open={true}>
-            <DialogContent className="max-w-lg" onInteractOutside={(e) => e.preventDefault()}>
+            <DialogContent className="max-w-4xl" onInteractOutside={(e) => e.preventDefault()}>
                 <DialogHeader className="text-center">
                     <DialogTitle className="font-headline text-4xl">Fim de Jogo!</DialogTitle>
                     <div className="flex justify-center items-center gap-4 pt-4">
@@ -27,24 +27,9 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
                         </div>
                     </div>
                 </DialogHeader>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Posição</TableHead>
-                            <TableHead>Jogador</TableHead>
-                            <TableHead className="text-right">Pontuação Final</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {sortedPlayers.map((player, index) => (
-                           <TableRow key={player.id}>
-                               <TableCell className="font-bold text-lg">{index + 1}</TableCell>
-                               <TableCell>{player.name}</TableCell>
-                               <TableCell className="text-right font-bold">{gameState.totalScores[player.id]}</TableCell>
-                           </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                
+                <Scoreboard gameState={gameState} />
+
                 {me?.isHost && (
                     <div className="flex justify-end mt-4">
                         <Button onClick={onPlayAgain}>Jogar Novamente</Button>

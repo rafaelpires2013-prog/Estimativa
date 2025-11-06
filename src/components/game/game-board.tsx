@@ -3,7 +3,6 @@ import { GameState, Player, Card } from '@/lib/types';
 import { PlayerAvatar } from './player-avatar';
 import { PlayerHand } from './player-hand';
 import { TableArea } from './table-area';
-import { Scoreboard } from './scoreboard';
 import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
 
@@ -45,7 +44,6 @@ export function GameBoard({ gameState }: GameBoardProps) {
          <h1 className="font-headline text-2xl font-bold text-white">
           Rodada {gameState.round}
         </h1>
-        <Scoreboard gameState={gameState} />
       </header>
 
       <div className="relative flex-grow flex items-center justify-center">

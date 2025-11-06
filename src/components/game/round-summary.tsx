@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { calculateScore } from '@/lib/game';
+import { Scoreboard } from './scoreboard';
 
 interface RoundSummaryProps {
   gameState: GameState;
@@ -16,35 +17,46 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
 
     return (
         <Dialog open={true}>
-            <DialogContent className="max-w-lg" onInteractOutside={(e) => e.preventDefault()}>
+            <DialogContent className="max-w-4xl" onInteractOutside={(e) => e.preventDefault()}>
                 <DialogHeader>
                     <DialogTitle className="font-headline text-3xl">Fim da Rodada {gameState.round}</DialogTitle>
-                    <DialogDescription>Aqui estão os resultados desta rodada.</DialogDescription>
+                    <DialogDescription>Aqui estão os resultados desta rodada e o placar geral.</DialogDescription>
                 </DialogHeader>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Jogador</TableHead>
-                            <TableHead className="text-center">Estimativa</TableHead>
-                            <TableHead className="text-center">Turnos Ganhos</TableHead>
-                            <TableHead className="text-center">Pontos</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {playersForSummary.map(player => {
-                            // Recalcula a pontuação para ter certeza que está correta
-                            const score = calculateScore(player.bid || 0, player.tricksWon);
-                            return (
-                                <TableRow key={player.id}>
-                                    <TableCell>{player.name}</TableCell>
-                                    <TableCell className="text-center">{player.bid}</TableCell>
-                                    <TableCell className="text-center">{player.tricksWon}</TableCell>
-                                    <TableCell className="text-center font-bold">{score > 0 ? `+${score}` : score}</TableCell>
+                
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="md:col-span-2">
+                        <Scoreboard gameState={gameState} />
+                    </div>
+
+                    <div>
+                        <h3 className="font-headline text-xl mb-2">Resumo da Rodada {gameState.round}</h3>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Jogador</TableHead>
+                                    <TableHead className="text-center">Estimativa</TableHead>
+                                    <TableHead className="text-center">Ganhos</TableHead>
+                                    <TableHead className="text-center">Pontos</TableHead>
                                 </TableRow>
-                            );
-                        })}
-                    </TableBody>
-                </Table>
+                            </TableHeader>
+                            <TableBody>
+                                {playersForSummary.map(player => {
+                                    const score = calculateScore(player.bid || 0, player.tricksWon);
+                                    return (
+                                        <TableRow key={player.id}>
+                                            <TableCell>{player.name}</TableCell>
+                                            <TableCell className="text-center">{player.bid}</TableCell>
+                                            <TableCell className="text-center">{player.tricksWon}</TableCell>
+                                            <TableCell className="text-center font-bold">{score > 0 ? `+${score}` : score}</TableCell>
+                                        </TableRow>
+                                    );
+                                })}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </div>
+
+
                 {me?.isHost ? (
                     <div className="flex justify-end mt-4">
                         <Button onClick={onNextRound}>
