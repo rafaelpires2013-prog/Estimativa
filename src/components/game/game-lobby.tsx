@@ -12,13 +12,14 @@ interface GameLobbyProps {
 
 export function GameLobby({ gameState, onStartGame }: GameLobbyProps) {
   const me = gameState.players.find(p => p.isMe);
+  const canStart = gameState.players.length >= 3;
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center p-4">
       <Card className="w-full max-w-2xl text-center shadow-xl">
         <CardHeader>
           <CardTitle className="font-headline text-4xl">Sala de Jogo</CardTitle>
-          <CardDescription>Aguardando o anfitrião iniciar o jogo.</CardDescription>
+          <CardDescription>Aguardando o anfitrião iniciar o jogo. Mínimo de 3 jogadores.</CardDescription>
           <div className="pt-2">
             <p className="text-sm font-semibold">Código do Jogo:</p>
             <p className="font-mono text-2xl tracking-widest bg-muted rounded-md p-2 select-all">{gameState.id}</p>
@@ -41,7 +42,7 @@ export function GameLobby({ gameState, onStartGame }: GameLobbyProps) {
             ))}
           </div>
           {me?.isHost && (
-            <Button size="lg" className="mt-8" onClick={onStartGame}>
+            <Button size="lg" className="mt-8" onClick={onStartGame} disabled={!canStart}>
               Iniciar Jogo
             </Button>
           )}

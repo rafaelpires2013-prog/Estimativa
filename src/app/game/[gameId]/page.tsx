@@ -185,45 +185,17 @@ export default function GamePage() {
   const startGame = () => {
     if (!gameRef || !gameState || !me?.isHost) return;
   
-    const currentPlayers = [...gameState.players];
-    const botsToAdd: Player[] = [];
-    const botsToCreate = 3 - currentPlayers.length;
-  
-    if (botsToCreate > 0) {
-      for (let i = 0; i < botsToCreate; i++) {
-        const botId = `bot${currentPlayers.length + i + 1}`;
-        botsToAdd.push({
-          id: botId,
-          name: `Bot ${currentPlayers.length + i + 1}`,
-          hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false
-        });
-      }
+    // Don't add bots automatically. Just start the game if there are enough players.
+    if (gameState.players.length < 3) {
+      toast({
+        title: "Jogadores Insuficientes",
+        description: "São necessários pelo menos 3 jogadores para iniciar.",
+        variant: "destructive"
+      });
+      return;
     }
   
-    const newPlayers = [...currentPlayers, ...botsToAdd];
-    const newPlayerOrder = newPlayers.map(p => p.id);
-    
-    // Initialize scores/bids for new bots
-    const newScores = { ...gameState.scores };
-    const newBids = { ...gameState.bids };
-    const newTotalScores = { ...gameState.totalScores };
-  
-    botsToAdd.forEach(bot => {
-      newScores[bot.id] = [];
-      newBids[bot.id] = [];
-      newTotalScores[bot.id] = 0;
-    });
-  
-    const updates: Partial<GameState> = {
-      status: 'starting-round',
-      players: newPlayers,
-      playerOrder: newPlayerOrder,
-      scores: newScores,
-      bids: newBids,
-      totalScores: newTotalScores,
-    };
-  
-    updateDoc(gameRef, updates as any);
+    updateDoc(gameRef, { status: 'starting-round' });
   };
 
 
@@ -388,9 +360,8 @@ const processTrickEnd = () => {
     const newRoundStartPlayerId = playerOrder[(lastRoundStartPlayerIndex + 1) % playerOrder.length];
     
     // Deal cards
-    const cardsNeeded = players.length * newRound;
     let deck = gameState.deck;
-    if (deck.length < cardsNeeded) {
+    if (deck.length < players.length * newRound) {
         deck = shuffleDeck(createDeck());
     }
     const { players: playersWithCards, remainingDeck } = dealCards(players, newRound, deck);
@@ -458,6 +429,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
-    
- 
