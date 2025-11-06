@@ -1,3 +1,4 @@
+'use client';
 import { GameState, Player } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -30,16 +31,6 @@ export function PlayerAvatar({ player, gameState }: PlayerAvatarProps) {
       </Avatar>
       <div className="text-center text-white">
         <p className="font-bold font-headline text-lg">{player.name}</p>
-        <div className="flex items-center justify-center gap-3 text-sm text-gray-300">
-            <div className="flex items-center gap-1" title="Estimativa">
-                <Star className="h-4 w-4 text-amber-400" />
-                <span>Est: {player.bid ?? '-'}</span>
-            </div>
-            <div className="flex items-center gap-1" title="Turnos ganhos">
-                <Swords className="h-4 w-4 text-sky-400"/>
-                <span>Venceu: {player.tricksWon}</span>
-            </div>
-        </div>
       </div>
     </div>
   );

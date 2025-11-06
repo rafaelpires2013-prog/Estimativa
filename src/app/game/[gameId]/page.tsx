@@ -17,7 +17,7 @@ import { GameOver } from '@/components/game/game-over';
 import { Icons } from '@/components/icons';
 
 const BOT_THINK_TIME = 1500;
-const TRICK_END_PAUSE = 3000;
+const TRICK_END_PAUSE = 4000;
 
 export default function GamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
