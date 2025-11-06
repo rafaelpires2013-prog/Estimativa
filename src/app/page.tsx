@@ -95,10 +95,16 @@ export default function HomePage() {
         isHost: true,
       };
 
+      const bot2: Player = { id: 'bot2', name: 'Bot 2', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false };
+      const bot3: Player = { id: 'bot3', name: 'Bot 3', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false };
+      
+      const players = [hostPlayer, bot2, bot3];
+      const playerOrder = players.map(p => p.id);
+
       const initialGameState: GameState = {
         id: newGameId,
-        players: [hostPlayer],
-        playerOrder: [user.uid],
+        players,
+        playerOrder,
         deck: shuffleDeck(createDeck()),
         round: 0,
         currentTurnPlayerId: null,
@@ -106,9 +112,9 @@ export default function HomePage() {
         status: 'lobby',
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
         pastTricks: [],
-        scores: { [user.uid]: [] },
-        bids: { [user.uid]: [] },
-        totalScores: { [user.uid]: 0 },
+        scores: players.reduce((acc, p) => ({ ...acc, [p.id]: [] }), {}),
+        bids: players.reduce((acc, p) => ({ ...acc, [p.id]: [] }), {}),
+        totalScores: players.reduce((acc, p) => ({ ...acc, [p.id]: 0 }), {}),
         createdAt: serverTimestamp(),
       };
 
