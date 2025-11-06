@@ -68,7 +68,7 @@ export function calculateScore(bid: number, made: number): number {
     if (bid === made) {
         return 10 + bid;
     }
-    return -Math.abs(bid - made);
+    return made - bid;
 }
 
 export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit | null): string {
@@ -121,6 +121,7 @@ export const getGameRules = (): string => {
           - O vencedor do turno começa o próximo turno.
       5.  **Pontuação**:
           - Se um jogador acerta sua estimativa (ganha o número exato de turnos que estimou), ele marca 10 pontos + o número de sua estimativa.
-          - Se um jogador erra sua estimativa, ele perde pontos equivalentes à diferença entre a estimativa e o que foi feito.
+          - Se um jogador erra sua estimativa, sua pontuação é a diferença entre os turnos ganhos e a estimativa (turnos ganhos - estimativa), podendo ser positivo ou negativo.
   `;
 };
+
