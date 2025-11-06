@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
-import { doc, updateDoc, arrayUnion, onSnapshot } from 'firebase/firestore';
+import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp } from 'firebase/firestore';
 
 import { type GameState, type Card as CardType, type Player } from '@/lib/types';
 import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner } from '@/lib/game';
@@ -41,9 +41,9 @@ export default function GamePage() {
     const unsubscribe = onSnapshot(gameRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data() as GameState;
-        // Hotfix: Firestore can sometimes return array-like objects. Ensure it's a real array.
+        // Hotfix: Firestore can return array-like objects instead of arrays.
         if (data.players && typeof data.players === 'object' && !Array.isArray(data.players)) {
-          data.players = Object.values(data.players);
+            data.players = Object.values(data.players);
         }
         setGameState(data);
       } else {
@@ -77,7 +77,7 @@ export default function GamePage() {
   }, [gameState, user]);
 
   useEffect(() => {
-    if (isUserLoading || !gameState || !user || me) return;
+    if (isUserLoading || !gameState || !user || !gameRef || me) return;
 
     if (gameState.status === 'lobby' && !gameState.players.find(p => p.id === user.uid)) {
       const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
@@ -91,7 +91,7 @@ export default function GamePage() {
         isHost: false,
       };
 
-      updateDoc(gameRef!, {
+      updateDoc(gameRef, {
         players: arrayUnion(newPlayer),
         playerOrder: arrayUnion(user.uid),
         scores: { ...gameState.scores, [user.uid]: [] },
@@ -105,7 +105,7 @@ export default function GamePage() {
   useEffect(() => {
     if (!gameState || gameState.status !== 'bidding' || !me?.isHost) return;
   
-    const botsNeedingToBid = gameState.players.filter(p => !p.id.startsWith('player') && p.bid === null); // Assuming bots dont have 'player' prefix
+    const botsNeedingToBid = gameState.players.filter(p => p.id.startsWith('bot') && p.bid === null);
     if(botsNeedingToBid.length > 0) {
       const updates: Record<string, any> = {};
       botsNeedingToBid.forEach(player => {
@@ -142,7 +142,7 @@ export default function GamePage() {
      if (!gameState || gameState.status !== 'playing' || !me?.isHost || !gameState.currentTurnPlayerId) return;
 
     const currentPlayer = gameState.players.find(p => p.id === gameState.currentTurnPlayerId);
-    if (!currentPlayer || currentPlayer.id.startsWith('player')) return; // It's a human player's turn
+    if (!currentPlayer || !currentPlayer.id.startsWith('bot')) return; // It's a human player's turn or not a bot
 
     const isTrickComplete = gameState.currentTrick.cards.length === gameState.players.length;
     if (isTrickComplete) return;
@@ -265,7 +265,7 @@ export default function GamePage() {
 const processTrickEnd = () => {
   if (!gameRef || !gameState || gameState.status !== 'trick-end' || !gameState.currentTrick.winnerId) return;
 
-  const { currentTrick, players, pastTricks, playerOrder } = gameState;
+  const { currentTrick, players, pastTricks } = gameState;
   const winnerId = currentTrick.winnerId!;
 
   const winnerIndex = players.findIndex(p => p.id === winnerId);
@@ -405,3 +405,5 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    
