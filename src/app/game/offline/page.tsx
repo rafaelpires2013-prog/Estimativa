@@ -159,7 +159,7 @@ export default function OfflineGamePage() {
         const { players, roundStartPlayerId, playerOrder } = prev;
         
         const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex - 1 + playerOrder.length) % playerOrder.length;
+        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % playerOrder.length;
         const newRoundStartPlayerId = playerOrder[newRoundStartPlayerIndex];
         
         let deck = prev.deck;

@@ -198,42 +198,10 @@ export default function GamePage() {
 
   const startGame = () => {
     if (!gameRef || !gameState || !isHost()) return;
+    if (gameState.players.length < 3) return;
 
-    const currentPlayers = gameState.players;
-    let newPlayers = [...currentPlayers];
-    let newPlayerOrder = [...gameState.playerOrder];
-    let newScores = {...gameState.scores};
-    let newBids = {...gameState.bids};
-    let newTotalScores = {...gameState.totalScores};
-
-    if (currentPlayers.length < 3) {
-      const botsToAdd = 3 - currentPlayers.length;
-      for (let i = 0; i < botsToAdd; i++) {
-        const botId = `bot${i + 2}`;
-        const botPlayer: Player = {
-          id: botId,
-          name: `Bot ${i + 2}`,
-          hand: [],
-          bid: null,
-          tricksWon: 0,
-          isDisconnected: false,
-          isHost: false,
-        };
-        newPlayers.push(botPlayer);
-        newPlayerOrder.push(botId);
-        newScores[botId] = [];
-        newBids[botId] = [];
-        newTotalScores[botId] = 0;
-      }
-    }
-    
     updateDoc(gameRef, { 
       status: 'starting-round',
-      players: newPlayers,
-      playerOrder: newPlayerOrder,
-      scores: newScores,
-      bids: newBids,
-      totalScores: newTotalScores
     });
   };
 
@@ -401,7 +369,7 @@ const processTrickEnd = () => {
         const { players, roundStartPlayerId, playerOrder } = gameState;
         
         const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex - 1 + playerOrder.length) % playerOrder.length;
+        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % playerOrder.length;
         const newRoundStartPlayerId = playerOrder[newRoundStartPlayerIndex];
         
         let deck = gameState.deck;
