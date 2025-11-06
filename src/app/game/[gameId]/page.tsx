@@ -128,10 +128,11 @@ export default function GamePage() {
   const initializeGame = (hostName: string, gameId: string) => {
     setIsLoading(true);
     // Configuração inicial do jogo com jogadores (1 humano, 2 bots)
+    // A ordem aqui define a ordem do jogo (anti-horário): Player -> Bob -> Alice -> Player
     const players: Player[] = [
       { id: 'player1', name: hostName, hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: true, isMe: true },
-      { id: 'player2', name: 'Alice', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false },
       { id: 'player3', name: 'Bob', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false },
+      { id: 'player2', name: 'Alice', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false },
     ];
 
     setGameState({
@@ -234,7 +235,7 @@ export default function GamePage() {
 
         if (isTrickComplete) {
             // A vaza está completa. Atualiza o estado para mostrar as cartas e aguardar o processamento.
-             const winnerId = getTrickWinner(newTrick, newTrick.leadSuit!);
+             const winnerId = getTrickWinner(newTrick);
              const updatedTrick = { ...newTrick, winnerId };
 
             return {
@@ -246,7 +247,7 @@ export default function GamePage() {
             };
         }
 
-        // A vaza não está completa, passa para o próximo jogador
+        // A vaza não está completa, passa para o próximo jogador (sentido anti-horário)
         const currentPlayerIndex = prev.players.findIndex(p => p.id === playerId);
         const nextPlayerIndex = (currentPlayerIndex + 1) % prev.players.length;
         const nextPlayerId = prev.players[nextPlayerIndex].id;

@@ -71,7 +71,7 @@ export function calculateScore(bid: number, made: number): number {
     return made - bid;
 }
 
-export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit | null): string {
+export function getTrickWinner(trick: { cards: TrickCard[] }): string {
     if (!trick.cards || trick.cards.length === 0) {
         throw new Error("Não é possível determinar o vencedor de um turno vazio.");
     }
@@ -88,7 +88,7 @@ export function getTrickWinner(trick: { cards: TrickCard[] }, leadSuit: Suit | n
         const currentSuitStrength = SUIT_STRENGTH[currentCard.suit];
         
         const winningRankStrength = RANK_STRENGTH[winningCard.rank];
-        const currentRankStrength = RANK_STRENGTH[currentCard.rank];
+        const currentRankStrength = currentCard.rank;
 
         if (currentSuitStrength > winningSuitStrength) {
             winningTrickCard = currentTrickCard;
@@ -124,4 +124,5 @@ export const getGameRules = (): string => {
           - Se um jogador erra sua estimativa, sua pontuação é a diferença entre os turnos ganhos e a estimativa (turnos ganhos - estimativa), podendo ser positivo ou negativo.
   `;
 };
+
 
