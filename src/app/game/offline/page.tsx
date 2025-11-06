@@ -10,7 +10,6 @@ import { useToast } from '@/hooks/use-toast';
 import { validateMove } from '@/app/actions';
 
 import { GameBoard } from '@/components/game/game-board';
-import { GameLobby } from '@/components/game/game-lobby';
 import { BiddingModal } from '@/components/game/bidding-modal';
 import { RoundSummary } from '@/components/game/round-summary';
 import { GameOver } from '@/components/game/game-over';
@@ -57,7 +56,7 @@ export default function OfflineGamePage() {
       playerOrder,
       deck: shuffleDeck(createDeck()),
       round: 0,
-      currentTurnPlayerId: null,
+      currentTurnPlayerId: 'player1', // Start with player 1
       roundStartPlayerId: 'player1',
       status: 'starting-round',
       currentTrick: { leadSuit: null, cards: [], winnerId: null },
@@ -82,8 +81,10 @@ export default function OfflineGamePage() {
           const newPlayers = [...prev.players];
           botsNeedingToBid.forEach(bot => {
             const botIndex = newPlayers.findIndex(p => p.id === bot.id);
-            const maxBid = prev.round;
-            newPlayers[botIndex].bid = Math.floor(Math.random() * (maxBid + 1));
+            if (botIndex !== -1) {
+              const maxBid = prev.round;
+              newPlayers[botIndex] = {...newPlayers[botIndex], bid: Math.floor(Math.random() * (maxBid + 1))};
+            }
           });
           return { ...prev, players: newPlayers };
         });
@@ -150,45 +151,46 @@ export default function OfflineGamePage() {
   // Start new round automatically
   useEffect(() => {
     if (gameState?.status !== 'starting-round') return;
-
-    const newRound = gameState.round + 1;
-    const { players, roundStartPlayerId, playerOrder } = gameState;
-    
-    const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-    const newRoundStartPlayerId = playerOrder[(lastRoundStartPlayerIndex + 1) % playerOrder.length];
-    
-    let deck = gameState.deck;
-    if (deck.length < players.length * newRound) {
-        deck = shuffleDeck(createDeck());
-    }
-
-    const { players: playersWithCards, remainingDeck } = dealCards(players, newRound, deck);
-    
+  
     setGameState(prev => {
-      if (!prev) return null;
-      const newPlayersState = prev.players.map(originalPlayer => {
-        const newPlayerData = playersWithCards.find((p: Player) => p.id === originalPlayer.id);
+        if (!prev) return null;
+  
+        const newRound = prev.round + 1;
+        const { players, roundStartPlayerId, playerOrder } = prev;
+        
+        const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
+        const newRoundStartPlayerId = playerOrder[(lastRoundStartPlayerIndex + 1) % playerOrder.length];
+        
+        let deck = prev.deck;
+        if (deck.length < players.length * newRound) {
+            deck = shuffleDeck(createDeck());
+        }
+    
+        const dealingResult = dealCards(players, newRound, deck);
+        
+        const newPlayersState = prev.players.map(originalPlayer => {
+          const newPlayerData = dealingResult.players.find((p: Player) => p.id === originalPlayer.id);
+          return {
+            ...originalPlayer,
+            tricksWon: 0,
+            bid: null,
+            hand: newPlayerData ? newPlayerData.hand : []
+          };
+        });
+  
         return {
-          ...originalPlayer,
-          tricksWon: 0,
-          bid: null,
-          hand: newPlayerData ? newPlayerData.hand : []
+          ...prev,
+          status: 'bidding',
+          round: newRound,
+          players: newPlayersState, 
+          deck: dealingResult.remainingDeck,
+          roundStartPlayerId: newRoundStartPlayerId,
+          currentTurnPlayerId: newRoundStartPlayerId,
+          pastTricks: [],
+          currentTrick: { leadSuit: null, cards: [], winnerId: null },
         };
-      });
-
-      return {
-        ...prev,
-        status: 'bidding',
-        round: newRound,
-        players: newPlayersState, 
-        deck: remainingDeck,
-        roundStartPlayerId: newRoundStartPlayerId,
-        currentTurnPlayerId: newRoundStartPlayerId,
-        pastTricks: [],
-        currentTrick: { leadSuit: null, cards: [], winnerId: null },
-      };
     });
-
+  
   }, [gameState?.status]);
 
 
@@ -375,7 +377,7 @@ const processTrickEnd = () => {
       playerOrder,
       deck: shuffleDeck(createDeck()),
       round: 0,
-      currentTurnPlayerId: null,
+      currentTurnPlayerId: 'player1',
       roundStartPlayerId: 'player1',
       status: 'starting-round',
       currentTrick: { leadSuit: null, cards: [], winnerId: null },
@@ -410,13 +412,14 @@ const processTrickEnd = () => {
   
   // Add `isMe` property to players for client-side rendering
   const playersWithMe = getPlayerWithMeProp(gameState.players);
-  const clientGameState = { ...gameState, players: playersWithMe };
+  const clientGameState = { ...gameState, players: playersWithMe, user: { uid: 'player1' } };
+  
+  const meWithProps = clientGameState.players.find(p => p.isMe);
 
   return (
       <DndContext onDragEnd={handleDragEnd}>
         <div className="bg-green-800 min-h-screen">
-          {clientGameState.status === 'lobby' && <h1>Lobby is not used in offline mode.</h1>}
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && meWithProps && <GameBoard gameState={clientGameState as GameState & { user: {uid: string} }} />}
           {clientGameState.status === 'bidding' && <BiddingModal gameState={clientGameState} onPlaceBid={handlePlaceBid} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={playAgain} />}

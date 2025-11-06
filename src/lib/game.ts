@@ -33,13 +33,11 @@ export const shuffleDeck = (deck: Card[]): Card[] => {
 
 export const dealCards = (players: Player[], round: number, deck: Card[]) => {
   let deckCopy = [...deck];
-  // Cria uma cópia profunda dos jogadores para evitar mutação do estado original
-  const playersWithHands = JSON.parse(JSON.stringify(players)).map((p: Player) => ({ ...p, hand: [] as Card[] }));
+  const playersWithHands = players.map(p => ({ ...p, hand: [] as Card[] }));
 
   for (let i = 0; i < round; i++) {
     for (const player of playersWithHands) {
       if (deckCopy.length > 0) {
-        // Pega a carta do topo do baralho para garantir uma distribuição sequencial do baralho embaralhado
         const card = deckCopy.pop();
         if (card) {
           player.hand.push(card);
@@ -48,8 +46,7 @@ export const dealCards = (players: Player[], round: number, deck: Card[]) => {
     }
   }
 
-  // Organiza a mão de cada jogador por força do naipe e depois pelo valor da carta
-  playersWithHands.forEach((p: Player) => p.hand.sort((a, b) => SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit] || RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank]));
+  playersWithHands.forEach(p => p.hand.sort((a, b) => SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit] || RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank]));
 
   return { players: playersWithHands, remainingDeck: deckCopy };
 };
@@ -126,7 +123,3 @@ export const getGameRules = (): string => {
           - Se um jogador erra sua estimativa, sua pontuação é a diferença entre as vazas ganhas e a estimativa (vazas ganhas - estimativa), podendo ser negativo.
   `;
 };
-
-
-
-

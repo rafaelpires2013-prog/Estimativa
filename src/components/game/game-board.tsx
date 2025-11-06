@@ -6,26 +6,25 @@ import { TableArea } from './table-area';
 import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
 import { RoundScoreSummary } from './round-score-summary';
-import type { User } from 'firebase/auth';
-
 
 interface GameBoardProps {
-  gameState: GameState;
-  user: User | null;
+  gameState: GameState & { user?: { uid: string } };
 }
 
 export type PlayerPosition = 'bottom' | 'left' | 'top' | 'right';
 export type PlayerLayout = {
-  [key in PlayerPosition]?: Player;
+  [key in PlayerPosition]?: Player & { isMe?: boolean };
 };
 
-export function GameBoard({ gameState, user }: GameBoardProps) {
+export function GameBoard({ gameState }: GameBoardProps) {
   const me = useMemo(() => {
-    if (!user || !gameState.players) return null;
-    return gameState.players.find(p => p.id === user.uid);
-  }, [gameState.players, user]);
+    if (!gameState.user || !gameState.players) return null;
+    return gameState.players.find(p => p.id === gameState.user!.uid);
+  }, [gameState.players, gameState.user]);
 
-  if (!me) return <div className="flex h-screen w-full items-center justify-center text-white font-headline text-xl">Aguardando jogador...</div>;
+  if (!me) {
+    return <div className="flex h-screen w-full items-center justify-center text-white font-headline text-xl">Aguardando jogador...</div>;
+  }
   
   // Mapeia jogadores para posições na tela para uso consistente
   const playerLayout: PlayerLayout = useMemo(() => {
