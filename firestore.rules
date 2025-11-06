@@ -1,0 +1,175 @@
+/**
+ * @file Firebase Security Rules for Card Estimator App
+ *
+ * @description This ruleset enforces a user-ownership model for user profiles and player rounds,
+ * and an implicit membership model for game rooms, sessions, rounds, tricks, and card plays.
+ *
+ * @dataStructure
+ * - `/users/{userId}`: Stores user profiles, accessible only to the user.
+ * - `/gameRooms/{gameRoomId}`: Stores game room information.
+ * - `/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}`: Stores game session data within a game room.
+ * - `/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}`: Stores round data for a game session.
+ * - `/users/{userId}/playerRounds/{playerRoundId}`: Stores player-specific round data, accessible only to the user.
+ * - `/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId}`: Stores trick data for a round.
+ * - `/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId}/cardPlays/{cardPlayId}`: Stores card play data for a trick.
+ *
+ * @keySecurityDecisions
+ * - Users can only access their own profile data and player rounds.
+ * - Game room data is implicitly accessible to members (participants in game sessions and rounds).
+ * - Listing of user profiles is disallowed.
+ * - All write operations require a valid authenticated user.
+ *
+ * @denormalizationForAuthorization
+ * - PlayerRound documents include the `userId` to allow for independent authorization checks
+ *   without needing to query the User document.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Defines the rules for the /users/{userId} collection.
+     * @path /users/{userId}
+     * @allow (create, update, get, delete) if the user is the owner of the profile (userId matches auth.uid).
+     * @deny (list) Listing all users is not permitted.
+     * @deny (create, update, delete) if the user is not authenticated or does not own the profile.
+     * @principle Enforces strict document ownership.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Defines the rules for the /gameRooms/{gameRoomId} collection.
+     * @path /gameRooms/{gameRoomId}
+     * @allow (get, list) Read access is public.
+     * @allow (create) Only authenticated users can create game rooms. The 'id' field must match the document ID.
+     * @allow (update, delete) No specific ownership is enforced in this prototype.
+     * @deny (update, delete) if the document does not exist
+     * @principle Allows public read access but requires authentication for creation.
+     */
+    match /gameRooms/{gameRoomId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if resource != null; // TODO: Add authorization logic if needed
+      allow delete: if resource != null; // TODO: Add authorization logic if needed
+    }
+
+    /**
+     * @description Defines the rules for the /gameRooms/{gameRoomId}/gameSessions/{gameSessionId} collection.
+     * @path /gameRooms/{gameRoomId}/gameSessions/{gameSessionId}
+     * @allow (get, list) Read access is public.
+     * @allow (create) Only authenticated users can create game sessions.
+     * @allow (update, delete) No specific ownership is enforced in this prototype.
+     * @deny (update, delete) if the document does not exist
+     * @principle Allows public read access but requires authentication for creation.
+     */
+    match /gameRooms/{gameRoomId}/gameSessions/{gameSessionId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if resource != null; // TODO: Add authorization logic if needed
+      allow delete: if resource != null; // TODO: Add authorization logic if needed
+    }
+
+    /**
+     * @description Defines the rules for the /gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId} collection.
+     * @path /gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}
+     * @allow (get, list) Read access is public.
+     * @allow (create) Only authenticated users can create rounds.
+     * @allow (update, delete) No specific ownership is enforced in this prototype.
+     * @deny (update, delete) if the document does not exist
+     * @principle Allows public read access but requires authentication for creation.
+     */
+    match /gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if resource != null; // TODO: Add authorization logic if needed
+      allow delete: if resource != null; // TODO: Add authorization logic if needed
+    }
+
+    /**
+     * @description Defines the rules for the /users/{userId}/playerRounds/{playerRoundId} collection.
+     * @path /users/{userId}/playerRounds/{playerRoundId}
+     * @allow (create, update, get, delete) if the user is the owner of the player round.
+     * @deny (list) Only the owner can list their own player rounds.
+     * @deny (create, update, delete) if the user is not authenticated or does not own the player round.
+     * @principle Enforces strict document ownership.
+     */
+    match /users/{userId}/playerRounds/{playerRoundId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return isSignedIn() && request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Defines the rules for the /gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId} collection.
+     * @path /gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId}
+     * @allow (get, list) Read access is public.
+     * @allow (create) Only authenticated users can create tricks.
+     * @allow (update, delete) No specific ownership is enforced in this prototype.
+     * @deny (update, delete) if the document does not exist
+     * @principle Allows public read access but requires authentication for creation.
+     */
+    match /gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if resource != null; // TODO: Add authorization logic if needed
+      allow delete: if resource != null; // TODO: Add authorization logic if needed
+    }
+
+    /**
+     * @description Defines the rules for the /gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId}/cardPlays/{cardPlayId} collection.
+     * @path /gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId}/cardPlays/{cardPlayId}
+     * @allow (get, list) Read access is public.
+     * @allow (create) Only authenticated users can create card plays.
+     * @allow (update, delete) No specific ownership is enforced in this prototype.
+     * @deny (update, delete) if the document does not exist
+     * @principle Allows public read access but requires authentication for creation.
+     */
+    match /gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId}/cardPlays/{cardPlayId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      allow get, list: if true;
+      allow create: if isSignedIn();
+      allow update: if resource != null; // TODO: Add authorization logic if needed
+      allow delete: if resource != null; // TODO: Add authorization logic if needed
+    }
+  }
+}

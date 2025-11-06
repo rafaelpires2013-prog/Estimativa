@@ -1,0 +1,409 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Card Estimator application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "User's username or display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email"
+      ]
+    },
+    "GameRoom": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GameRoom",
+      "type": "object",
+      "description": "Represents a game room where players can join and play the Card Estimator game.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GameRoom entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the game room."
+        },
+        "code": {
+          "type": "string",
+          "description": "Unique code for joining the game room (private games)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the game room was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "code",
+        "createdAt"
+      ]
+    },
+    "GameSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "GameSession",
+      "type": "object",
+      "description": "Represents a single instance of the Card Estimator game being played within a game room.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the GameSession entity."
+        },
+        "gameRoomId": {
+          "type": "string",
+          "description": "Reference to GameRoom. (Relationship: GameRoom 1:N GameSession)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the game session started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the game session ended (can be null if the game is in progress).",
+          "format": "date-time"
+        },
+        "currentRound": {
+          "type": "number",
+          "description": "The current round number of the game."
+        }
+      },
+      "required": [
+        "id",
+        "gameRoomId",
+        "startTime"
+      ]
+    },
+    "Round": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Round",
+      "type": "object",
+      "description": "Represents a single round within a GameSession.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Round entity."
+        },
+        "gameSessionId": {
+          "type": "string",
+          "description": "Reference to GameSession. (Relationship: GameSession 1:N Round)"
+        },
+        "roundNumber": {
+          "type": "number",
+          "description": "The round number (1-12)."
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the round started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Timestamp indicating when the round ended.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "gameSessionId",
+        "roundNumber",
+        "startTime"
+      ]
+    },
+    "PlayerRound": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PlayerRound",
+      "type": "object",
+      "description": "Represents the score and bid for a player in a specific round",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PlayerRound entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N PlayerRound)"
+        },
+        "roundId": {
+          "type": "string",
+          "description": "Reference to Round. (Relationship: Round 1:N PlayerRound)"
+        },
+        "bid": {
+          "type": "number",
+          "description": "Number of tricks the player bid to win in this round."
+        },
+        "tricksWon": {
+          "type": "number",
+          "description": "Number of tricks the player actually won in this round."
+        },
+        "score": {
+          "type": "number",
+          "description": "The calculated score for this player in this round."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "roundId",
+        "bid",
+        "tricksWon",
+        "score"
+      ]
+    },
+    "Trick": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Trick",
+      "type": "object",
+      "description": "Represents a single trick within a round, including the cards played and the winner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Trick entity."
+        },
+        "roundId": {
+          "type": "string",
+          "description": "Reference to Round. (Relationship: Round 1:N Trick)"
+        },
+        "trickNumber": {
+          "type": "number",
+          "description": "The order number of this trick within the round."
+        },
+        "winnerId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Trick - The winner of the trick)"
+        }
+      },
+      "required": [
+        "id",
+        "roundId",
+        "trickNumber",
+        "winnerId"
+      ]
+    },
+    "CardPlay": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CardPlay",
+      "type": "object",
+      "description": "Represents a single card played by a player in a trick.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CardPlay entity."
+        },
+        "trickId": {
+          "type": "string",
+          "description": "Reference to Trick. (Relationship: Trick 1:N CardPlay)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N CardPlay)"
+        },
+        "cardSuit": {
+          "type": "string",
+          "description": "The suit of the card played (e.g., 'Ouro', 'Espadas', 'Copas', 'Paus')."
+        },
+        "cardRank": {
+          "type": "string",
+          "description": "The rank of the card played (e.g., 'A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4', '3', '2')."
+        },
+        "playOrder": {
+          "type": "number",
+          "description": "The order in which the card was played in the trick."
+        }
+      },
+      "required": [
+        "id",
+        "trickId",
+        "userId",
+        "cardSuit",
+        "cardRank",
+        "playOrder"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  User data is private and accessible only to the user themselves.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gameRooms/{gameRoomId}",
+        "definition": {
+          "entityName": "GameRoom",
+          "schema": {
+            "$ref": "#/backend/entities/GameRoom"
+          },
+          "description": "Stores game room information. Members are implicitly defined through their presence in game sessions and rounds.",
+          "params": [
+            {
+              "name": "gameRoomId",
+              "description": "The unique identifier of the game room."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}",
+        "definition": {
+          "entityName": "GameSession",
+          "schema": {
+            "$ref": "#/backend/entities/GameSession"
+          },
+          "description": "Stores individual game session data within a specific game room.",
+          "params": [
+            {
+              "name": "gameRoomId",
+              "description": "The unique identifier of the game room."
+            },
+            {
+              "name": "gameSessionId",
+              "description": "The unique identifier of the game session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}",
+        "definition": {
+          "entityName": "Round",
+          "schema": {
+            "$ref": "#/backend/entities/Round"
+          },
+          "description": "Stores round data for a particular game session. ",
+          "params": [
+            {
+              "name": "gameRoomId",
+              "description": "The unique identifier of the game room."
+            },
+            {
+              "name": "gameSessionId",
+              "description": "The unique identifier of the game session."
+            },
+            {
+              "name": "roundId",
+              "description": "The unique identifier of the round."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/playerRounds/{playerRoundId}",
+        "definition": {
+          "entityName": "PlayerRound",
+          "schema": {
+            "$ref": "#/backend/entities/PlayerRound"
+          },
+          "description": "Stores the score and bid information for a player in a specific round. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "playerRoundId",
+              "description": "The unique identifier of the player round."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId}",
+        "definition": {
+          "entityName": "Trick",
+          "schema": {
+            "$ref": "#/backend/entities/Trick"
+          },
+          "description": "Stores data about each trick within a round.",
+          "params": [
+            {
+              "name": "gameRoomId",
+              "description": "The unique identifier of the game room."
+            },
+            {
+              "name": "gameSessionId",
+              "description": "The unique identifier of the game session."
+            },
+            {
+              "name": "roundId",
+              "description": "The unique identifier of the round."
+            },
+            {
+              "name": "trickId",
+              "description": "The unique identifier of the trick."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId}/cardPlays/{cardPlayId}",
+        "definition": {
+          "entityName": "CardPlay",
+          "schema": {
+            "$ref": "#/backend/entities/CardPlay"
+          },
+          "description": "Stores the information of each card played in a trick, by a player.",
+          "params": [
+            {
+              "name": "gameRoomId",
+              "description": "The unique identifier of the game room."
+            },
+            {
+              "name": "gameSessionId",
+              "description": "The unique identifier of the game session."
+            },
+            {
+              "name": "roundId",
+              "description": "The unique identifier of the round."
+            },
+            {
+              "name": "trickId",
+              "description": "The unique identifier of the trick."
+            },
+            {
+              "name": "cardPlayId",
+              "description": "The unique identifier of the card play."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support a real-time card game called Estimativa. The structure prioritizes authorization independence and efficient querying for game-related data.  \n\n**Authorization Independence:**  Access control is enforced without relying on hierarchical `get()` calls.  For instance, `PlayerRound` documents include the `userId` which eliminates the need to traverse the user or round documents to validate permissions, supporting atomic operations.\n\n**Structural Segregation:**  Each collection stores data with a homogeneous security posture. GameRooms are separated from GameSessions, Rounds, Tricks and CardPlays. This allows for different access control rules to be applied to each collection.\n\n**Access Modeling:** Path-based ownership is used for user-specific data, such as associating a User to a PlayerRound document. Collaborative data is handled by the implicit room membership inherent in the structure.\n\n**QAPs Support:**\n*   The structure supports secure `list` operations.  For example, listing all `Rounds` within a `GameSession` is efficient due to the dedicated subcollection `/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds`.  Rules can easily limit access to rounds within a specific session without needing to filter based on data content.\n*   The path-based ownership model (`/users/{userId}/playerRounds/{playerRoundId}`) ensures that listing player rounds is secure and efficient, allowing rules to easily enforce that only the user can access their rounds."
+  }
+}
