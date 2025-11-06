@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
 import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
@@ -28,6 +28,7 @@ export default function GamePage() {
   const params = useParams();
   const { toast } = useToast();
   const gameId = params.gameId as string;
+  const previousPlayerCount = useRef(0);
 
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
@@ -41,10 +42,25 @@ export default function GamePage() {
     const unsubscribe = onSnapshot(gameRef, (docSnap) => {
       if (docSnap.exists()) {
         const data = docSnap.data() as GameState;
-        // Hotfix: Firestore can return array-like objects instead of arrays.
+        
+        // Ensure players is an array
         if (data.players && typeof data.players === 'object' && !Array.isArray(data.players)) {
             data.players = Object.values(data.players);
         }
+
+        // Notify on new player joining
+        if (data.status === 'lobby' && data.players.length > previousPlayerCount.current) {
+            const newPlayer = data.players[data.players.length - 1];
+            if (newPlayer && newPlayer.id !== user?.uid) { // Don't notify for myself
+                toast({
+                    title: 'Novo Jogador!',
+                    description: `${newPlayer.name} entrou na sala.`,
+                });
+            }
+        }
+        previousPlayerCount.current = data.players.length;
+
+
         setGameState(data);
       } else {
         toast({
@@ -67,7 +83,7 @@ export default function GamePage() {
     });
 
     return () => unsubscribe();
-  }, [gameId, gameRef, router, toast]);
+  }, [gameId, gameRef, router, toast, user?.uid]);
 
   const me = useMemo(() => {
     if (!gameState || !user || !Array.isArray(gameState.players)) return null;
@@ -79,9 +95,6 @@ export default function GamePage() {
   useEffect(() => {
     if (isUserLoading || !gameRef || !user || !gameState || me) return;
   
-    // This effect runs if the user is loaded, the game state is loaded,
-    // but the user is NOT found in the game state's player list.
-    // This happens when a user joins a game they didn't create.
     const playerExists = gameState.players.find(p => p.id === user.uid);
   
     if (gameState.status === 'lobby' && !playerExists) {
@@ -93,11 +106,9 @@ export default function GamePage() {
         bid: null,
         tricksWon: 0,
         isDisconnected: false,
-        isHost: false, // Only the creator is host
+        isHost: false,
       };
   
-      // Use setDoc with merge:true to avoid overwriting the whole document
-      // and arrayUnion to add the player if they don't exist.
       setDoc(gameRef, {
         players: arrayUnion(newPlayer),
         playerOrder: arrayUnion(user.uid),
@@ -152,7 +163,7 @@ export default function GamePage() {
      if (!gameState || gameState.status !== 'playing' || !me?.isHost || !gameState.currentTurnPlayerId) return;
 
     const currentPlayer = gameState.players.find(p => p.id === gameState.currentTurnPlayerId);
-    if (!currentPlayer || !currentPlayer.id.startsWith('bot')) return; // It's a human player's turn or not a bot
+    if (!currentPlayer || !currentPlayer.id.startsWith('bot')) return;
 
     const isTrickComplete = gameState.currentTrick.cards.length === gameState.players.length;
     if (isTrickComplete) return;
@@ -182,10 +193,9 @@ export default function GamePage() {
   }, [gameState?.status, me?.isHost]);
 
 
-  const startGame = () => {
+ const startGame = () => {
     if (!gameRef || !gameState || !me?.isHost) return;
-  
-    // Don't add bots automatically. Just start the game if there are enough players.
+
     if (gameState.players.length < 3) {
       toast({
         title: "Jogadores Insuficientes",
@@ -194,7 +204,7 @@ export default function GamePage() {
       });
       return;
     }
-  
+
     updateDoc(gameRef, { status: 'starting-round' });
   };
 
@@ -294,7 +304,7 @@ const processTrickEnd = () => {
   const newTricksWon = players[winnerIndex].tricksWon + 1;
   const newPastTricks = [...pastTricks, currentTrick];
 
-  const roundIsOver = players[0].hand.length === 0; // Check hand of any player
+  const roundIsOver = players[0].hand.length === 0;
 
   if (roundIsOver) {
       const newScores = { ...gameState.scores };
@@ -306,7 +316,7 @@ const processTrickEnd = () => {
         if (!newScores[p.id]) newScores[p.id] = [];
         newScores[p.id][gameState.round - 1] = roundScore;
         newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
-        return { ...p, tricksWon: 0, bid: null, hand: [] }; // Reset for next round
+        return { ...p, tricksWon: 0, bid: null, hand: [] };
       });
 
       updateDoc(gameRef, {
@@ -355,18 +365,15 @@ const processTrickEnd = () => {
     const newRound = gameState.round + 1;
     const { players, roundStartPlayerId, playerOrder } = gameState;
     
-    // Determine the next player to start the round
     const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
     const newRoundStartPlayerId = playerOrder[(lastRoundStartPlayerIndex + 1) % playerOrder.length];
     
-    // Deal cards
     let deck = gameState.deck;
     if (deck.length < players.length * newRound) {
         deck = shuffleDeck(createDeck());
     }
     const { players: playersWithCards, remainingDeck } = dealCards(players, newRound, deck);
     
-    // Create a new players array with updated hands and reset bid/tricksWon
     const newPlayersState = gameState.players.map(originalPlayer => {
       const newPlayerData = playersWithCards.find((p: Player) => p.id === originalPlayer.id);
       return {
@@ -377,14 +384,13 @@ const processTrickEnd = () => {
       };
     });
   
-    // Update the game state in Firestore to start the bidding phase
     updateDoc(gameRef, {
         status: 'bidding',
         round: newRound,
         players: newPlayersState, 
         deck: remainingDeck,
         roundStartPlayerId: newRoundStartPlayerId,
-        currentTurnPlayerId: newRoundStartPlayerId, // Bidding starts with this player
+        currentTurnPlayerId: newRoundStartPlayerId,
         pastTricks: [],
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
     });
@@ -413,7 +419,6 @@ const processTrickEnd = () => {
     );
   }
 
-  // Add `isMe` property to players for client-side rendering
   const playersWithMe = getPlayerWithMeProp(gameState.players);
   const clientGameState = { ...gameState, players: playersWithMe };
   
@@ -421,7 +426,7 @@ const processTrickEnd = () => {
       <DndContext onDragEnd={handleDragEnd}>
         <div className="bg-green-800 min-h-screen">
           {clientGameState.status === 'lobby' && <GameLobby gameState={clientGameState} onStartGame={startGame} />}
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} user={user} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} />}
           {clientGameState.status === 'bidding' && <BiddingModal gameState={clientGameState} onPlaceBid={handlePlaceBid} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={() => { /* Implement play again for online */}} />}
