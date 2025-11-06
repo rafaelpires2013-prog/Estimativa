@@ -53,7 +53,7 @@ export function GameBoard({ gameState }: GameBoardProps) {
           <div className="col-start-2 row-start-1 flex justify-center items-start pt-8 relative">
             {playerLayout.top && <PlayerAvatar player={playerLayout.top} gameState={gameState} />}
              {playerLayout.top && gameState.status === 'playing' && (
-              <div className="absolute -top-4">
+              <div className="absolute top-8 left-[calc(50%+6rem)]">
                   <RoundScoreSummary player={playerLayout.top} gameState={gameState} />
               </div>
             )}
@@ -63,7 +63,7 @@ export function GameBoard({ gameState }: GameBoardProps) {
           <div className="col-start-1 row-start-2 flex justify-start items-center pl-8 relative">
              {playerLayout.left && <PlayerAvatar player={playerLayout.left} gameState={gameState} />}
              {playerLayout.left && gameState.status === 'playing' && (
-              <div className="absolute top-0 left-20">
+              <div className="absolute top-[-4rem] left-12">
                   <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
               </div>
             )}
