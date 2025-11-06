@@ -68,7 +68,7 @@ export function calculateScore(bid: number, made: number): number {
     return made - bid;
 }
 
-export function getTrickWinner(trick: { cards: TrickCard[] }): string {
+export function getTrickWinner(trick: { cards: TrickCard[], leadSuit: Suit | null }): string {
     if (!trick.cards || trick.cards.length === 0) {
         throw new Error("Não é possível determinar o vencedor de um turno vazio.");
     }
