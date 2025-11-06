@@ -63,7 +63,7 @@ export function Scoreboard({ gameState }: ScoreboardProps) {
                       const score = gameState.scores[player.id]?.[round - 1];
                       return (
                         <TableCell key={`${player.id}-score-round-${round}`} className={cn("text-center font-semibold p-1 w-[40px]", round === gameState.round && "bg-primary/10")}>
-                          {score !== undefined ? score : ''}
+                          {score !== undefined ? (score > 0 ? `+${score}`: score) : ''}
                         </TableCell>
                       );
                     })}
