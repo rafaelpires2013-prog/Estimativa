@@ -109,22 +109,24 @@ export function getTrickWinner(trick: { cards: TrickCard[] }): string {
 
 export const getGameRules = (): string => {
   return `
-      O Jogo de Estimativa:
+      Regras do Jogo de Estimativa
       - O jogo usa dois baralhos de 52 cartas.
       - A ordem de força dos naipes é: Ouros (mais forte), Espadas, Copas, Paus (mais fraco).
       - A ordem de força das cartas é: Ás (mais forte), K, Q, J, 10, 9, 8, 7, 6, 5, 4, 3, 2 (mais fraco).
 
-      Jogabilidade:
-      1.  O jogo consiste em 12 rodadas. Na rodada 1, uma carta é distribuída para cada jogador, na rodada 2, duas cartas, e assim por diante.
-      2.  **Estimativas**: No início de cada rodada, os jogadores estimam quantos turnos eles ganharão.
-      3.  **Vencedor do Turno**:
+      Jogabilidade
+      1. O jogo consiste em 12 rodadas. Na rodada 1, uma carta é distribuída para cada jogador; na rodada 2, duas cartas, e assim por diante.
+      2. **Estimativas**: No início de cada rodada, os jogadores estimam quantos turnos (vazas) eles ganharão.
+      3. **Jogando uma Vaza**: O primeiro jogador joga uma carta. Os outros devem seguir o naipe, se possível. Se não tiverem cartas do naipe, podem jogar qualquer carta.
+      4. **Vencedor da Vaza**:
           - A vaza é ganha pela carta mais forte jogada, seguindo a hierarquia de naipes e valores.
           - Em caso de empate com cartas idênticas, o jogador que jogou a carta primeiro vence a vaza.
-      4.  **Pontuação**:
-          - Se um jogador acerta sua estimativa (ganha o número exato de turnos que estimou), ele marca 10 pontos + o número de sua estimativa.
-          - Se um jogador erra sua estimativa, sua pontuação é a diferença entre os turnos ganhos e a estimativa (turnos ganhos - estimativa), podendo ser positivo ou negativo.
+      5. **Pontuação**:
+          - Se um jogador acerta sua estimativa (ganha o número exato de vazas que estimou), ele marca 10 pontos + o número de sua estimativa.
+          - Se um jogador erra sua estimativa, sua pontuação é a diferença entre as vazas ganhas e a estimativa (vazas ganhas - estimativa), podendo ser negativo.
   `;
 };
+
 
 
 
