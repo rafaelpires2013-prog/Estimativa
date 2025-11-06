@@ -183,39 +183,49 @@ export default function GamePage() {
 
 
   const startGame = () => {
-    if(!gameRef || !gameState) return;
-
-    // Add bots if needed
-    const currentPlayers = gameState.players.length;
-    if (currentPlayers < 3) {
-      const botsToAdd: Player[] = [];
-      for (let i = currentPlayers; i < 3; i++) {
-        const botId = `bot${i + 1}`;
+    if (!gameRef || !gameState || !me?.isHost) return;
+  
+    const currentPlayers = [...gameState.players];
+    const botsToAdd: Player[] = [];
+    const botsToCreate = 3 - currentPlayers.length;
+  
+    if (botsToCreate > 0) {
+      for (let i = 0; i < botsToCreate; i++) {
+        const botId = `bot${currentPlayers.length + i + 1}`;
         botsToAdd.push({
           id: botId,
-          name: `Bot ${i + 1}`,
+          name: `Bot ${currentPlayers.length + i + 1}`,
           hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false
         });
       }
-
-      const updates: Record<string, any> = {
-        players: arrayUnion(...botsToAdd),
-        playerOrder: arrayUnion(...botsToAdd.map(b => b.id)),
-        status: 'starting-round',
-      };
-      
-      botsToAdd.forEach(bot => {
-        updates[`scores.${bot.id}`] = [];
-        updates[`bids.${bot.id}`] = [];
-        updates[`totalScores.${bot.id}`] = 0;
-      });
-
-      updateDoc(gameRef, updates);
-
-    } else {
-       updateDoc(gameRef, { status: 'starting-round' });
     }
+  
+    const newPlayers = [...currentPlayers, ...botsToAdd];
+    const newPlayerOrder = newPlayers.map(p => p.id);
+    
+    // Initialize scores/bids for new bots
+    const newScores = { ...gameState.scores };
+    const newBids = { ...gameState.bids };
+    const newTotalScores = { ...gameState.totalScores };
+  
+    botsToAdd.forEach(bot => {
+      newScores[bot.id] = [];
+      newBids[bot.id] = [];
+      newTotalScores[bot.id] = 0;
+    });
+  
+    const updates: Partial<GameState> = {
+      status: 'starting-round',
+      players: newPlayers,
+      playerOrder: newPlayerOrder,
+      scores: newScores,
+      bids: newBids,
+      totalScores: newTotalScores,
+    };
+  
+    updateDoc(gameRef, updates as any);
   };
+
 
   const handlePlaceBid = (playerId: string, bid: number) => {
     if (!gameRef || !gameState) return;
@@ -368,22 +378,24 @@ const processTrickEnd = () => {
   }
 
   useEffect(() => {
-    if (!gameState || gameState.status !== 'starting-round' || !me?.isHost) return;
+    if (!gameRef || !gameState || gameState.status !== 'starting-round' || !me?.isHost) return;
   
     const newRound = gameState.round + 1;
     const { players, roundStartPlayerId, playerOrder } = gameState;
     
+    // Determine the next player to start the round
     const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
     const newRoundStartPlayerId = playerOrder[(lastRoundStartPlayerIndex + 1) % playerOrder.length];
     
+    // Deal cards
     const cardsNeeded = players.length * newRound;
     let deck = gameState.deck;
     if (deck.length < cardsNeeded) {
         deck = shuffleDeck(createDeck());
     }
-
     const { players: playersWithCards, remainingDeck } = dealCards(players, newRound, deck);
     
+    // Create a new players array with updated hands and reset bid/tricksWon
     const newPlayersState = gameState.players.map(originalPlayer => {
       const newPlayerData = playersWithCards.find((p: Player) => p.id === originalPlayer.id);
       return {
@@ -393,18 +405,19 @@ const processTrickEnd = () => {
         hand: newPlayerData ? newPlayerData.hand : []
       };
     });
-
-    updateDoc(gameRef!, {
+  
+    // Update the game state in Firestore to start the bidding phase
+    updateDoc(gameRef, {
         status: 'bidding',
         round: newRound,
         players: newPlayersState, 
         deck: remainingDeck,
         roundStartPlayerId: newRoundStartPlayerId,
-        currentTurnPlayerId: newRoundStartPlayerId,
+        currentTurnPlayerId: newRoundStartPlayerId, // Bidding starts with this player
         pastTricks: [],
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
     });
-
+  
   }, [gameState?.status, me?.isHost, gameRef]);
 
 
@@ -447,3 +460,4 @@ const processTrickEnd = () => {
 }
 
     
+ 
