@@ -5,7 +5,6 @@ import { PlayerHand } from './player-hand';
 import { TableArea } from './table-area';
 import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
-import { RoundScoreSummary } from './round-score-summary';
 
 interface GameBoardProps {
   gameState: GameState;
@@ -50,23 +49,13 @@ export function GameBoard({ gameState }: GameBoardProps) {
       <div className="relative flex-grow flex items-center justify-center">
         <div className="grid grid-cols-3 grid-rows-3 w-full h-full max-w-7xl mx-auto">
           {/* Jogador de Cima */}
-          <div className="col-start-2 row-start-1 flex justify-center items-start pt-8 relative">
+          <div className="col-start-2 row-start-1 flex justify-center items-start pt-8">
             {playerLayout.top && <PlayerAvatar player={playerLayout.top} gameState={gameState} />}
-             {playerLayout.top && gameState.status === 'playing' && (
-              <div className="absolute top-8 left-[calc(50%+6rem)]">
-                  <RoundScoreSummary player={playerLayout.top} gameState={gameState} />
-              </div>
-            )}
           </div>
           
           {/* Jogador da Esquerda */}
-          <div className="col-start-1 row-start-2 flex justify-start items-center pl-8 relative">
+          <div className="col-start-1 row-start-2 flex justify-start items-center pl-8">
              {playerLayout.left && <PlayerAvatar player={playerLayout.left} gameState={gameState} />}
-             {playerLayout.left && gameState.status === 'playing' && (
-              <div className="absolute top-[-4rem] left-12">
-                  <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
-              </div>
-            )}
           </div>
           
           {/* Área da Mesa */}
@@ -88,11 +77,6 @@ export function GameBoard({ gameState }: GameBoardProps) {
       
       <footer className="absolute bottom-0 left-0 right-0 flex justify-center items-center pb-8 h-[180px]">
         <PlayerHand cards={me.hand} gameState={gameState} />
-        {me && gameState.status === 'playing' && (
-          <div className="absolute right-[calc(50%-28rem)] bottom-8">
-            <RoundScoreSummary player={me} gameState={gameState} />
-          </div>
-        )}
       </footer>
     </div>
   );
