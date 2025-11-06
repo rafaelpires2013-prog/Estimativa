@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
-import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 
 import { type GameState, type Card as CardType, type Player } from '@/lib/types';
 import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner } from '@/lib/game';
@@ -77,9 +77,14 @@ export default function GamePage() {
   }, [gameState, user]);
 
   useEffect(() => {
-    if (isUserLoading || !gameState || !user || !gameRef || me) return;
-
-    if (gameState.status === 'lobby' && !gameState.players.find(p => p.id === user.uid)) {
+    if (isUserLoading || !gameRef || !user || !gameState || me) return;
+  
+    // This effect runs if the user is loaded, the game state is loaded,
+    // but the user is NOT found in the game state's player list.
+    // This happens when a user joins a game they didn't create.
+    const playerExists = gameState.players.find(p => p.id === user.uid);
+  
+    if (gameState.status === 'lobby' && !playerExists) {
       const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
       const newPlayer: Player = {
         id: user.uid,
@@ -88,18 +93,23 @@ export default function GamePage() {
         bid: null,
         tricksWon: 0,
         isDisconnected: false,
-        isHost: false,
+        isHost: false, // Only the creator is host
       };
-
-      updateDoc(gameRef, {
+  
+      // Use setDoc with merge:true to avoid overwriting the whole document
+      // and arrayUnion to add the player if they don't exist.
+      setDoc(gameRef, {
         players: arrayUnion(newPlayer),
         playerOrder: arrayUnion(user.uid),
         scores: { ...gameState.scores, [user.uid]: [] },
         bids: { ...gameState.bids, [user.uid]: [] },
         totalScores: { ...gameState.totalScores, [user.uid]: 0 },
-      }).catch(error => console.error("Error adding player to game:", error));
+      }, { merge: true }).catch(error => {
+        console.error("Error adding player to game:", error);
+        toast({ title: "Erro", description: "Não foi possível entrar na sala.", variant: "destructive" });
+      });
     }
-  }, [isUserLoading, user, gameState, me, gameRef]);
+  }, [isUserLoading, user, gameState, me, gameRef, toast]);
 
 
   useEffect(() => {
@@ -173,8 +183,38 @@ export default function GamePage() {
 
 
   const startGame = () => {
-    if(!gameRef) return;
-    updateDoc(gameRef, { status: 'starting-round' });
+    if(!gameRef || !gameState) return;
+
+    // Add bots if needed
+    const currentPlayers = gameState.players.length;
+    if (currentPlayers < 3) {
+      const botsToAdd: Player[] = [];
+      for (let i = currentPlayers; i < 3; i++) {
+        const botId = `bot${i + 1}`;
+        botsToAdd.push({
+          id: botId,
+          name: `Bot ${i + 1}`,
+          hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false
+        });
+      }
+
+      const updates: Record<string, any> = {
+        players: arrayUnion(...botsToAdd),
+        playerOrder: arrayUnion(...botsToAdd.map(b => b.id)),
+        status: 'starting-round',
+      };
+      
+      botsToAdd.forEach(bot => {
+        updates[`scores.${bot.id}`] = [];
+        updates[`bids.${bot.id}`] = [];
+        updates[`totalScores.${bot.id}`] = 0;
+      });
+
+      updateDoc(gameRef, updates);
+
+    } else {
+       updateDoc(gameRef, { status: 'starting-round' });
+    }
   };
 
   const handlePlaceBid = (playerId: string, bid: number) => {
@@ -373,7 +413,7 @@ const processTrickEnd = () => {
     return players.map(p => ({...p, isMe: p.id === user.uid}));
   }
 
-  if (isLoading || !gameState || isUserLoading) {
+  if (isLoading || !gameState || isUserLoading || !me) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -397,7 +437,7 @@ const processTrickEnd = () => {
       <DndContext onDragEnd={handleDragEnd}>
         <div className="bg-green-800 min-h-screen">
           {clientGameState.status === 'lobby' && <GameLobby gameState={clientGameState} onStartGame={startGame} />}
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} user={user} />}
           {clientGameState.status === 'bidding' && <BiddingModal gameState={clientGameState} onPlaceBid={handlePlaceBid} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={() => { /* Implement play again for online */}} />}

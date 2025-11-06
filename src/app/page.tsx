@@ -11,7 +11,7 @@ import { Icons } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, useFirebase, useUser } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
-import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, serverTimestamp, arrayUnion } from 'firebase/firestore';
 import { createDeck, shuffleDeck } from '@/lib/game';
 import { GameState, Player } from '@/lib/types';
 import { RulesModal } from '@/components/game/rules-modal';
@@ -95,16 +95,12 @@ export default function HomePage() {
         isHost: true,
       };
 
-      const bot2: Player = { id: 'bot2', name: 'Bot 2', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false };
-      const bot3: Player = { id: 'bot3', name: 'Bot 3', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false };
-      
-      const players = [hostPlayer, bot2, bot3];
-      const playerOrder = players.map(p => p.id);
+      const players = [hostPlayer];
+      const playerOrder = [user.uid];
 
-      const initialGameState: GameState = {
-        id: newGameId,
-        players,
-        playerOrder,
+      const initialGameState: Omit<GameState, 'id'> = {
+        players: players,
+        playerOrder: playerOrder,
         deck: shuffleDeck(createDeck()),
         round: 0,
         currentTurnPlayerId: null,
@@ -112,14 +108,14 @@ export default function HomePage() {
         status: 'lobby',
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
         pastTricks: [],
-        scores: players.reduce((acc, p) => ({ ...acc, [p.id]: [] }), {}),
-        bids: players.reduce((acc, p) => ({ ...acc, [p.id]: [] }), {}),
-        totalScores: players.reduce((acc, p) => ({ ...acc, [p.id]: 0 }), {}),
+        scores: { [user.uid]: [] },
+        bids: { [user.uid]: [] },
+        totalScores: { [user.uid]: 0 },
         createdAt: serverTimestamp(),
       };
 
       const gameRef = doc(firestore, 'gameRooms', newGameId);
-      await setDoc(gameRef, initialGameState);
+      await setDoc(gameRef, { id: newGameId, ...initialGameState });
       
       router.push(`/game/${newGameId}`);
 
@@ -177,6 +173,28 @@ export default function HomePage() {
         return;
       }
       
+      const gameData = gameSnap.data();
+      const playerExists = gameData.players.some((p: Player) => p.id === user.uid);
+
+      if (!playerExists) {
+        const newPlayer: Player = {
+          id: user.uid,
+          name: playerName,
+          hand: [],
+          bid: null,
+          tricksWon: 0,
+          isDisconnected: false,
+          isHost: false,
+        };
+        await setDoc(gameRef, { 
+          players: arrayUnion(newPlayer),
+          playerOrder: arrayUnion(user.uid),
+          scores: { ...gameData.scores, [user.uid]: [] },
+          bids: { ...gameData.bids, [user.uid]: [] },
+          totalScores: { ...gameData.totalScores, [user.uid]: 0 },
+        }, { merge: true });
+      }
+
       router.push(`/game/${gameId}`);
 
     } catch (error) {

@@ -6,10 +6,12 @@ import { TableArea } from './table-area';
 import { cn } from '@/lib/utils';
 import { useMemo } from 'react';
 import { RoundScoreSummary } from './round-score-summary';
+import type { User } from 'firebase/auth';
 
 
 interface GameBoardProps {
   gameState: GameState;
+  user: User | null;
 }
 
 export type PlayerPosition = 'bottom' | 'left' | 'top' | 'right';
@@ -17,14 +19,19 @@ export type PlayerLayout = {
   [key in PlayerPosition]?: Player;
 };
 
-export function GameBoard({ gameState }: GameBoardProps) {
-  const me = gameState.players.find(p => p.isMe);
-  if (!me) return <div>Erro: Jogador atual não encontrado.</div>;
+export function GameBoard({ gameState, user }: GameBoardProps) {
+  const me = useMemo(() => {
+    if (!user || !gameState.players) return null;
+    return gameState.players.find(p => p.id === user.uid);
+  }, [gameState.players, user]);
+
+  if (!me) return <div className="flex h-screen w-full items-center justify-center text-white font-headline text-xl">Aguardando jogador...</div>;
   
   // Mapeia jogadores para posições na tela para uso consistente
   const playerLayout: PlayerLayout = useMemo(() => {
-    const layout: PlayerLayout = { bottom: me };
-    const myIndex = gameState.players.findIndex(p => p.isMe);
+    const meWithIsMe = { ...me, isMe: true };
+    const layout: PlayerLayout = { bottom: meWithIsMe };
+    const myIndex = gameState.players.findIndex(p => p.id === me.id);
     const totalPlayers = gameState.players.length;
 
     // Simplificado para 3 jogadores
@@ -34,6 +41,16 @@ export function GameBoard({ gameState }: GameBoardProps) {
 
       const rightPlayerIndex = (myIndex + 1) % totalPlayers;
       layout.top = gameState.players[rightPlayerIndex]; // Em um layout de 3, o jogador à direita fica no topo
+    } else if (totalPlayers === 2) {
+        const otherPlayerIndex = (myIndex + 1) % totalPlayers;
+        layout.top = gameState.players[otherPlayerIndex];
+    } else if (totalPlayers === 4) {
+        const leftPlayerIndex = (myIndex + 3) % totalPlayers;
+        layout.left = gameState.players[leftPlayerIndex];
+        const topPlayerIndex = (myIndex + 2) % totalPlayers;
+        layout.top = gameState.players[topPlayerIndex];
+        const rightPlayerIndex = (myIndex + 1) % totalPlayers;
+        layout.right = gameState.players[rightPlayerIndex];
     }
     // Adicionar lógica para 2, 4, etc. se necessário
 
