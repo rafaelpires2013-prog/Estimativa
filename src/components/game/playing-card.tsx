@@ -45,22 +45,23 @@ export function PlayingCard({ card, isPlayable = true, isDraggingDisabled = fals
       {...attributes}
       className={cn(
         'relative h-24 w-[72px] sm:h-36 sm:w-24 cursor-grab rounded-lg border-2 bg-card p-1 shadow-lg transition-all duration-200 ease-out will-change-transform',
+        'h-[96px] w-[68px] sm:h-36 sm:w-24', // Redução para celular
         isRed ? 'text-destructive' : 'text-foreground',
         isPlayable ? 'hover:-translate-y-2 sm:hover:-translate-y-4 hover:shadow-2xl active:cursor-grabbing' : 'opacity-50 cursor-not-allowed',
         transform && 'z-50 rotate-0 !scale-110 shadow-2xl',
         isMobile && 'active:scale-105'
       )}
     >
-      <div className="absolute top-1 left-2 text-md sm:text-xl font-bold font-headline">{card.rank}</div>
-      <div className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2">
-        <SuitIcon className="h-2.5 w-2.5 sm:h-4 sm:w-4" />
+      <div className="absolute top-0.5 left-1 text-sm sm:text-xl font-bold font-headline">{card.rank}</div>
+      <div className="absolute top-1 right-1 sm:top-2 sm:right-2">
+        <SuitIcon className="h-2 w-2 sm:h-4 sm:w-4" />
       </div>
-      <div className="absolute bottom-1 right-2 text-md sm:text-xl font-bold font-headline transform rotate-180">{card.rank}</div>
-      <div className="absolute bottom-1.5 left-1.5 sm:bottom-2 sm:left-2 transform rotate-180">
-        <SuitIcon className="h-2.5 w-2.5 sm:h-4 sm:w-4" />
+      <div className="absolute bottom-0.5 right-1 text-sm sm:text-xl font-bold font-headline transform rotate-180">{card.rank}</div>
+      <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 transform rotate-180">
+        <SuitIcon className="h-2 w-2 sm:h-4 sm:w-4" />
       </div>
       <div className="flex h-full w-full items-center justify-center">
-        <SuitIcon className="h-6 w-6 sm:h-10 sm:w-10" />
+        <SuitIcon className="h-5 w-5 sm:h-10 sm:w-10" />
       </div>
     </div>
   );
