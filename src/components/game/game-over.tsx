@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Trophy } from 'lucide-react';
 import { Scoreboard } from './scoreboard';
 import { useRouter } from 'next/navigation';
+import { ScrollArea } from '../ui/scroll-area';
 
 interface GameOverProps {
   gameState: GameState;
@@ -18,7 +19,7 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
 
     return (
         <Dialog open={true}>
-            <DialogContent className="max-w-4xl" onInteractOutside={(e) => e.preventDefault()}>
+            <DialogContent className="w-full max-w-4xl max-h-[90vh] flex flex-col" onInteractOutside={(e) => e.preventDefault()}>
                 <DialogHeader className="text-center">
                     <DialogTitle className="font-headline text-4xl">Fim de Jogo!</DialogTitle>
                     <div className="flex justify-center items-center gap-4 pt-4">
@@ -30,9 +31,11 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
                     </div>
                 </DialogHeader>
                 
-                <Scoreboard gameState={gameState} />
+                <ScrollArea className="my-4">
+                    <Scoreboard gameState={gameState} />
+                </ScrollArea>
 
-                <div className="flex justify-end gap-2 mt-4">
+                <div className="flex justify-end gap-2 mt-auto pt-4">
                     <Button onClick={() => router.push('/')} variant="outline">Voltar ao Menu</Button>
                     {me?.isHost && (
                         <Button onClick={onPlayAgain}>Jogar Novamente</Button>

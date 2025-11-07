@@ -25,21 +25,21 @@ export function BiddingModal({ gameState, onPlaceBid }: BiddingModalProps) {
   
   return (
     <Dialog open={!hasAlreadyBid}>
-      <DialogContent className="sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="max-w-xs sm:max-w-md" onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
-          <DialogTitle className="font-headline text-2xl">Rodada {gameState.round}: Faça sua Estimativa</DialogTitle>
+          <DialogTitle className="font-headline text-xl sm:text-2xl">Rodada {gameState.round}: Faça sua Estimativa</DialogTitle>
           <DialogDescription>
             Quantos turnos você acha que vai ganhar?
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="max-h-60 w-full pr-4">
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 py-4">
+          <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 py-4">
             {bidOptions.map(bid => (
               <Button
                 key={bid}
                 variant={selectedBid === bid ? 'default' : 'outline'}
                 className={cn(
-                  "h-16 text-2xl font-bold",
+                  "h-14 text-xl sm:h-16 sm:text-2xl font-bold",
                   selectedBid === bid && "ring-2 ring-primary-foreground ring-offset-2"
                 )}
                 onClick={() => setSelectedBid(bid)}
