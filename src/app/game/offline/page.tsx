@@ -259,7 +259,7 @@ export default function OfflineGamePage() {
 
         if (isTrickComplete) {
             const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
-            const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId };
+            const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
             return {
                 ...prev,
                 players: newPlayers,
@@ -296,8 +296,12 @@ const processTrickEnd = () => {
         const winnerIndex = players.findIndex(p => p.id === winnerId);
         if (winnerIndex === -1) return prev;
 
-        const newPlayers = [...players];
-        newPlayers[winnerIndex] = { ...newPlayers[winnerIndex], tricksWon: newPlayers[winnerIndex].tricksWon + 1 };
+        const newPlayers = players.map(p => {
+            if(p.id === winnerId) {
+                return { ...p, tricksWon: p.tricksWon + 1 };
+            }
+            return p;
+        });
         
         const newPastTricks = [...pastTricks, currentTrick];
         const roundIsOver = newPlayers[0].hand.length === 0;
@@ -311,7 +315,8 @@ const processTrickEnd = () => {
                 if (!newScores[p.id]) newScores[p.id] = [];
                 newScores[p.id][prev.round - 1] = roundScore;
                 newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
-                return { ...p, tricksWon: 0, bid: null }; // Reset for next round
+                // Reset player for next round
+                return { ...p, tricksWon: 0, bid: null };
             });
 
             return {

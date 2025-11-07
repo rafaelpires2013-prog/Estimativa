@@ -33,13 +33,13 @@ export default function GamePage() {
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
 
-  const gameRef = useMemoFirebase(() => gameId ? doc(firestore, 'gameRooms', gameId) : null, [firestore, gameId]);
-
   const isHost = useMemo(() => {
-      if (!user || !gameState || !gameState.players) return false;
-      const me = gameState.players.find(p => p.id === user.uid);
-      return me?.isHost || false;
+    if (!user || !gameState || !gameState.players) return false;
+    const me = gameState.players.find(p => p.id === user.uid);
+    return me?.isHost || false;
   }, [user, gameState?.players]);
+
+  const gameRef = useMemoFirebase(() => gameId ? doc(firestore, 'gameRooms', gameId) : null, [firestore, gameId]);
 
   useEffect(() => {
     if (!gameId || !gameRef) return;
@@ -204,7 +204,7 @@ export default function GamePage() {
     }, TRICK_END_PAUSE);
 
     return () => clearTimeout(timer);
-  }, [gameState, gameRef, isHost]);
+  }, [gameState?.status, isHost]);
 
   useEffect(() => {
     if (!gameRef || !gameState || gameState.status !== 'starting-round' || !isHost) return;
@@ -258,20 +258,20 @@ export default function GamePage() {
 
   const handlePlaceBid = (playerId: string, bid: number) => {
     if (!gameRef || !gameState) return;
-
+  
     const currentPlayers = gameState.players;
     const playerIndex = currentPlayers.findIndex(p => p.id === playerId);
     if (playerIndex === -1) return;
-
+  
     const newPlayers = [...currentPlayers];
     const validBid = Math.max(0, Math.min(bid, gameState.round));
     newPlayers[playerIndex] = { ...newPlayers[playerIndex], bid: validBid };
-
+  
     updateDoc(gameRef, {
       players: newPlayers
     }).catch(error => {
-        console.error("Error placing bid:", error);
-        toast({ title: "Erro ao estimar", description: "Não foi possível registrar sua estimativa.", variant: "destructive" });
+      console.error("Error placing bid:", error);
+      toast({ title: "Erro ao estimar", description: "Não foi possível registrar sua estimativa.", variant: "destructive" });
     });
   };
 
@@ -329,7 +329,7 @@ export default function GamePage() {
 
     if (isTrickComplete) {
       const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
-      const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId };
+      const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
 
       updateDoc(gameRef, {
         players: newPlayers,
@@ -385,6 +385,7 @@ const processTrickEnd = () => {
         if (!newScores[p.id]) newScores[p.id] = [];
         newScores[p.id][gameState.round - 1] = roundScore;
         newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
+        // Reset player for next round
         return { ...p, tricksWon: 0, bid: null, hand: [] };
       });
 
