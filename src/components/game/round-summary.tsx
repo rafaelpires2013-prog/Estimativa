@@ -1,3 +1,5 @@
+'use client';
+
 import { GameState } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -14,7 +16,7 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
 
     return (
         <Dialog open={true}>
-            <DialogContent className="w-[95vw] max-w-lg max-h-[80vh] flex flex-col p-4 sm:p-6" onInteractOutside={(e) => e.preventDefault()}>
+            <DialogContent className="w-[95vw] max-w-3xl max-h-[80vh] flex flex-col p-4 sm:p-6" onInteractOutside={(e) => e.preventDefault()}>
                 <ScrollArea className="my-0">
                     <Scoreboard gameState={gameState} showRoundInfo={true} />
                 </ScrollArea>
