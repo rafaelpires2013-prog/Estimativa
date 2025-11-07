@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -160,7 +161,7 @@ export default function OfflineGamePage() {
         const { players, roundStartPlayerId, playerOrder } = prev;
         
         const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + playerOrder.length - 1) % playerOrder.length;
+        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % playerOrder.length;
         const newRoundStartPlayerId = playerOrder[newRoundStartPlayerIndex];
         
         let deck = prev.deck;
@@ -258,7 +259,7 @@ export default function OfflineGamePage() {
         const isTrickComplete = newTrickCards.length === prev.players.length;
 
         if (isTrickComplete) {
-            const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
+            const winnerId = getTrickWinner(newTrickCards);
             const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
             return {
                 ...prev,
@@ -270,7 +271,7 @@ export default function OfflineGamePage() {
         } else {
             const { playerOrder } = prev;
             const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
-            const nextPlayerIndex = (currentPlayerOrderIndex + playerOrder.length - 1) % playerOrder.length;
+            const nextPlayerIndex = (currentPlayerOrderIndex + 1) % playerOrder.length;
             const nextPlayerId = playerOrder[nextPlayerIndex];
             return {
                 ...prev,
@@ -290,7 +291,7 @@ const processTrickEnd = () => {
     setGameState(prev => {
         if (!prev || prev.status !== 'trick-end' || !prev.currentTrick.winnerId) return prev;
 
-        const { currentTrick, players, pastTricks } = prev;
+        const { currentTrick, players, pastTricks, round } = prev;
         const winnerId = currentTrick.winnerId!;
 
         const winnerIndex = players.findIndex(p => p.id === winnerId);
@@ -304,7 +305,7 @@ const processTrickEnd = () => {
         });
         
         const newPastTricks = [...pastTricks, currentTrick];
-        const roundIsOver = newPlayers[0].hand.length === 0;
+        const roundIsOver = newPastTricks.length === round;
 
         if (roundIsOver) {
             const newScores = { ...prev.scores };
@@ -315,7 +316,6 @@ const processTrickEnd = () => {
                 if (!newScores[p.id]) newScores[p.id] = [];
                 newScores[p.id][prev.round - 1] = roundScore;
                 newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
-                // Reset player stats for the next round
                 return { ...p, tricksWon: 0, bid: null };
             });
 
@@ -326,7 +326,7 @@ const processTrickEnd = () => {
                 scores: newScores,
                 totalScores: newTotalScores,
                 currentTrick: { leadSuit: null, cards: [], winnerId: null },
-                pastTricks: newPastTricks,
+                pastTricks: [], // Past tricks are reset for the new round
                 currentTurnPlayerId: null, 
             };
         } else {

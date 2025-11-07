@@ -68,45 +68,36 @@ export function calculateScore(bid: number, made: number): number {
     return made - bid;
 }
 
-export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit): string {
+export function getTrickWinner(trickCards: TrickCard[]): string {
     if (!trickCards || trickCards.length === 0) {
         throw new Error("Cannot determine winner of an empty trick.");
     }
 
-    // 1. Separate cards by lead suit and other suits
-    const leadSuitCards = trickCards.filter(tc => tc.card.suit === leadSuit);
-    const otherCards = trickCards.filter(tc => tc.card.suit !== leadSuit);
+    // A carta vencedora é simplesmente a que tem a maior força geral na mesa.
+    // A força é determinada primeiro pelo naipe e depois pelo valor.
+    let winningTrickCard = trickCards[0];
 
-    let winningTrickCard: TrickCard;
+    for (let i = 1; i < trickCards.length; i++) {
+        const currentCard = trickCards[i].card;
+        const winningCard = winningTrickCard.card;
 
-    if (leadSuitCards.length > 0) {
-        // 2. If there are cards of the lead suit, the winner is among them.
-        winningTrickCard = leadSuitCards[0];
-        for (let i = 1; i < leadSuitCards.length; i++) {
-            const current = leadSuitCards[i];
-            const winnerRank = RANK_STRENGTH[winningTrickCard.card.rank];
-            const currentRank = RANK_STRENGTH[current.card.rank];
+        const currentSuitStrength = SUIT_STRENGTH[currentCard.suit];
+        const winningSuitStrength = SUIT_STRENGTH[winningCard.suit];
 
-            if (currentRank > winnerRank) {
-                winningTrickCard = current;
+        if (currentSuitStrength > winningSuitStrength) {
+            // A carta atual tem um naipe mais forte, então ela é a nova vencedora.
+            winningTrickCard = trickCards[i];
+        } else if (currentSuitStrength === winningSuitStrength) {
+            // As cartas são do mesmo naipe, então comparamos pelo valor.
+            const currentRankStrength = RANK_STRENGTH[currentCard.rank];
+            const winningRankStrength = RANK_STRENGTH[winningCard.rank];
+
+            if (currentRankStrength > winningRankStrength) {
+                // A carta atual tem um valor mais alto no mesmo naipe, então ela é a nova vencedora.
+                winningTrickCard = trickCards[i];
             }
         }
-    } else {
-        // 3. If no one followed the lead suit, the winner is determined by the strongest off-suit card.
-        winningTrickCard = otherCards[0];
-        for (let i = 1; i < otherCards.length; i++) {
-            const current = otherCards[i];
-            const winnerSuit = SUIT_STRENGTH[winningTrickCard.card.suit];
-            const currentSuit = SUIT_STRENGTH[current.card.suit];
-            const winnerRank = RANK_STRENGTH[winningTrickCard.card.rank];
-            const currentRank = RANK_STRENGTH[current.card.rank];
-
-            if (currentSuit > winnerSuit) {
-                winningTrickCard = current;
-            } else if (currentSuit === winnerSuit && currentRank > winnerRank) {
-                winningTrickCard = current;
-            }
-        }
+        // Se a carta atual tiver um naipe mais fraco, ela não pode vencer.
     }
 
     return winningTrickCard.playerId;
@@ -132,4 +123,3 @@ export const getGameRules = (): string => {
           - Se um jogador erra sua estimativa, sua pontuação é a diferença entre as vazas ganhas e a estimativa (vazas ganhas - estimativa), podendo ser negativo.
   `;
 };
-

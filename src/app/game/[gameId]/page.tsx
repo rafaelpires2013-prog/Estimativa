@@ -34,13 +34,13 @@ export default function GamePage() {
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
 
+  const gameRef = useMemoFirebase(() => gameId ? doc(firestore, 'gameRooms', gameId) : null, [firestore, gameId]);
+
   const isHost = useMemo(() => {
     if (!user || !gameState || !gameState.players) return false;
     const me = gameState.players.find(p => p.id === user.uid);
     return me?.isHost || false;
   }, [user, gameState?.players]);
-
-  const gameRef = useMemoFirebase(() => gameId ? doc(firestore, 'gameRooms', gameId) : null, [firestore, gameId]);
 
   useEffect(() => {
     if (!gameId || !gameRef) return;
@@ -328,7 +328,7 @@ export default function GamePage() {
     const isTrickComplete = newTrickCards.length === gameState.players.length;
 
     if (isTrickComplete) {
-      const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
+      const winnerId = getTrickWinner(newTrickCards);
       const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
 
       updateDoc(gameRef, {
@@ -357,9 +357,9 @@ export default function GamePage() {
 };
 
 const processTrickEnd = () => {
-  if (!gameRef || !gameState || gameState.status !== 'trick-end' || !gameState.currentTrick.winnerId) return;
+  if (!gameRef || !gameState || !gameState.status !== 'trick-end' || !gameState.currentTrick.winnerId) return;
 
-  const { currentTrick, players, pastTricks } = gameState;
+  const { currentTrick, players, pastTricks, round } = gameState;
   const winnerId = currentTrick.winnerId!;
 
   const winnerIndex = players.findIndex(p => p.id === winnerId);
@@ -373,8 +373,7 @@ const processTrickEnd = () => {
   });
 
   const newPastTricks = [...pastTricks, currentTrick];
-
-  const roundIsOver = newPlayers[0].hand.length === 0;
+  const roundIsOver = newPastTricks.length === round;
 
   if (roundIsOver) {
       const newScores = { ...gameState.scores };
@@ -385,7 +384,6 @@ const processTrickEnd = () => {
         if (!newScores[p.id]) newScores[p.id] = [];
         newScores[p.id][gameState.round - 1] = roundScore;
         newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
-        // Reset player stats for the next round
         return { ...p, tricksWon: 0, bid: null };
       });
 
@@ -395,7 +393,7 @@ const processTrickEnd = () => {
           scores: newScores,
           totalScores: newTotalScores,
           currentTrick: { leadSuit: null, cards: [], winnerId: null },
-          pastTricks: newPastTricks,
+          pastTricks: [], // Past tricks are reset for the new round
           currentTurnPlayerId: null, 
       });
   } else {
@@ -476,4 +474,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
