@@ -13,21 +13,21 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
   const currentRoundScore = bid !== null ? calculateScore(bid, tricksWon) : 0;
 
   return (
-    <div className="text-white bg-black/30 rounded-lg p-1 text-xs w-36 sm:w-48 shadow-lg backdrop-blur-sm">
-        <h3 className="font-bold text-sm sm:text-base text-center pb-1 border-b border-white/20 truncate px-1">{player.name}</h3>
+    <div className="text-white bg-black/30 rounded-lg p-1 text-xs w-28 sm:w-48 shadow-lg backdrop-blur-sm">
+        <h3 className="font-bold text-xs sm:text-base text-center pb-1 border-b border-white/20 truncate px-1">{player.name}</h3>
         <Table>
             <TableBody>
                 <TableRow className="border-none">
-                    <TableCell className="font-semibold p-1 text-xs sm:text-sm">Estimativa</TableCell>
-                    <TableCell className="text-right p-1 text-xs sm:text-sm">{bid ?? '-'}</TableCell>
+                    <TableCell className="font-semibold p-1 text-[10px] sm:text-sm">Estimativa</TableCell>
+                    <TableCell className="text-right p-1 text-[10px] sm:text-sm">{bid ?? '-'}</TableCell>
                 </TableRow>
                 <TableRow className="border-none">
-                    <TableCell className="font-semibold p-1 text-xs sm:text-sm">Vazas Feitas</TableCell>
-                    <TableCell className="text-right p-1 text-xs sm:text-sm">{tricksWon}</TableCell>
+                    <TableCell className="font-semibold p-1 text-[10px] sm:text-sm">Vazas Feitas</TableCell>
+                    <TableCell className="text-right p-1 text-[10px] sm:text-sm">{tricksWon}</TableCell>
                 </TableRow>
                  <TableRow className="border-none">
-                    <TableCell className="font-semibold p-1 text-xs sm:text-sm">Pontos Rodada</TableCell>
-                    <TableCell className="text-right p-1 text-xs sm:text-sm">{bid !== null ? currentRoundScore : '-'}</TableCell>
+                    <TableCell className="font-semibold p-1 text-[10px] sm:text-sm">Pontos Rodada</TableCell>
+                    <TableCell className="text-right p-1 text-[10px] sm:text-sm">{bid !== null ? currentRoundScore : '-'}</TableCell>
                 </TableRow>
             </TableBody>
         </Table>
