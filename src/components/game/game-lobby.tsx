@@ -21,8 +21,8 @@ export function GameLobby({ gameState, onStartGame }: GameLobbyProps) {
 
   useEffect(() => {
     // This ensures window is defined, as it's only available on the client
-    setGameUrl(window.location.href);
-  }, []);
+    setGameUrl(`${window.location.origin}/game/${gameState.id}`);
+  }, [gameState.id]);
 
   const handleCopyLink = () => {
     if (!gameUrl) return;
