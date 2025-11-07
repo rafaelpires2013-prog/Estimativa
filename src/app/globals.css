@@ -86,3 +86,16 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@media (max-width: 600px) {
+  .carta {
+    width: 50% !important;
+    height: 50% !important;
+  }
+  .tabela-turno {
+    transform: scale(0.5);
+  }
+  .tabela-rodada {
+    transform: scale(0.3);
+  }
+}

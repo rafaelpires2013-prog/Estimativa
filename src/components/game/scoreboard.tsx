@@ -15,7 +15,7 @@ export function Scoreboard({ gameState }: ScoreboardProps) {
   const rounds = Array.from({ length: MAX_ROUNDS }, (_, i) => i + 1);
 
   return (
-    <Card className="shadow-lg w-full">
+    <Card className="tabela-rodada shadow-lg w-full">
       <CardHeader className="p-2 sm:p-4">
         <CardTitle className="font-headline text-lg sm:text-xl">Placar do Jogo</CardTitle>
       </CardHeader>

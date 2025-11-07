@@ -44,8 +44,8 @@ export function PlayingCard({ card, isPlayable = true, isDraggingDisabled = fals
       {...cardListeners}
       {...attributes}
       className={cn(
-        'relative h-24 w-[72px] sm:h-36 sm:w-24 cursor-grab rounded-lg border-2 bg-card p-1 shadow-lg transition-all duration-200 ease-out will-change-transform',
-        'h-[96px] w-[68px] sm:h-36 sm:w-24', // Redução para celular
+        'carta relative h-24 w-[72px] sm:h-36 sm:w-24 cursor-grab rounded-lg border-2 bg-card p-1 shadow-lg transition-all duration-200 ease-out will-change-transform',
+        'h-[96px] w-[68px] sm:h-36 sm:w-24',
         isRed ? 'text-destructive' : 'text-foreground',
         isPlayable ? 'hover:-translate-y-2 sm:hover:-translate-y-4 hover:shadow-2xl active:cursor-grabbing' : 'opacity-50 cursor-not-allowed',
         transform && 'z-50 rotate-0 !scale-110 shadow-2xl',
