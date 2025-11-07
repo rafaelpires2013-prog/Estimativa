@@ -261,7 +261,7 @@ export default function OfflineGamePage() {
         const isTrickComplete = newTrickCards.length === prev.players.length;
 
         if (isTrickComplete) {
-            const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
+            const winnerId = getTrickWinner(newTrickCards);
             const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
             return {
                 ...prev,
@@ -343,6 +343,7 @@ const processTrickEnd = () => {
         }
     });
 };
+
 
   const handleDragEnd = (event: DragEndEvent) => {
     if (event.over && event.over.id === 'table-area') {
