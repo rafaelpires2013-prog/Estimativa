@@ -88,10 +88,6 @@ body {
 }
 
 @media (max-width: 600px) {
-  .carta {
-    width: 50% !important;
-    height: 50% !important;
-  }
   .tabela-turno {
     transform: scale(0.5);
   }
