@@ -68,45 +68,48 @@ export function calculateScore(bid: number, made: number): number {
     return made - bid;
 }
 
-export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit | null): string {
-  if (!trickCards || trickCards.length === 0) {
-    throw new Error("Cannot determine winner of an empty trick.");
-  }
-
-  let winningTrickCard = trickCards[0];
-  const effectiveLeadSuit = leadSuit || winningTrickCard.card.suit;
-
-  for (let i = 1; i < trickCards.length; i++) {
-    const currentTrickCard = trickCards[i];
-    const winningCard = winningTrickCard.card;
-    const currentCard = currentTrickCard.card;
-
-    // Se a carta atual for do naipe da vaza e a vencedora não for.
-    if (currentCard.suit === effectiveLeadSuit && winningCard.suit !== effectiveLeadSuit) {
-      winningTrickCard = currentTrickCard;
-      continue;
+export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit): string {
+    if (!trickCards || trickCards.length === 0) {
+        throw new Error("Cannot determine winner of an empty trick.");
     }
 
-    // Se ambas as cartas não forem do naipe da vaza, a de maior naipe vence.
-    if (currentCard.suit !== effectiveLeadSuit && winningCard.suit !== effectiveLeadSuit) {
-      if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
-        winningTrickCard = currentTrickCard;
-      } else if (SUIT_STRENGTH[currentCard.suit] === SUIT_STRENGTH[winningCard.suit] && RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
-        winningTrickCard = currentTrickCard;
-      }
-      continue;
+    // 1. Separate cards by lead suit and other suits
+    const leadSuitCards = trickCards.filter(tc => tc.card.suit === leadSuit);
+    const otherCards = trickCards.filter(tc => tc.card.suit !== leadSuit);
+
+    let winningTrickCard: TrickCard;
+
+    if (leadSuitCards.length > 0) {
+        // 2. If there are cards of the lead suit, the winner is among them.
+        winningTrickCard = leadSuitCards[0];
+        for (let i = 1; i < leadSuitCards.length; i++) {
+            const current = leadSuitCards[i];
+            const winnerRank = RANK_STRENGTH[winningTrickCard.card.rank];
+            const currentRank = RANK_STRENGTH[current.card.rank];
+
+            if (currentRank > winnerRank) {
+                winningTrickCard = current;
+            }
+        }
+    } else {
+        // 3. If no one followed the lead suit, the winner is determined by the strongest off-suit card.
+        winningTrickCard = otherCards[0];
+        for (let i = 1; i < otherCards.length; i++) {
+            const current = otherCards[i];
+            const winnerSuit = SUIT_STRENGTH[winningTrickCard.card.suit];
+            const currentSuit = SUIT_STRENGTH[current.card.suit];
+            const winnerRank = RANK_STRENGTH[winningTrickCard.card.rank];
+            const currentRank = RANK_STRENGTH[current.card.rank];
+
+            if (currentSuit > winnerSuit) {
+                winningTrickCard = current;
+            } else if (currentSuit === winnerSuit && currentRank > winnerRank) {
+                winningTrickCard = current;
+            }
+        }
     }
 
-    // Se ambas as cartas forem do naipe da vaza, a de maior valor vence.
-    if (currentCard.suit === effectiveLeadSuit && winningCard.suit === effectiveLeadSuit) {
-      if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
-        winningTrickCard = currentTrickCard;
-      }
-      continue;
-    }
-  }
-
-  return winningTrickCard.playerId;
+    return winningTrickCard.playerId;
 }
 
 export const getGameRules = (): string => {
@@ -121,10 +124,12 @@ export const getGameRules = (): string => {
       2. **Estimativas**: No início de cada rodada, os jogadores estimam quantos turnos (vazas) eles ganharão.
       3. **Jogando uma Vaza**: O primeiro jogador joga uma carta. Os outros devem seguir o naipe, se possível. Se não tiverem cartas do naipe, podem jogar qualquer carta.
       4. **Vencedor da Vaza**:
-          - A vaza é ganha pela carta mais forte jogada, seguindo a hierarquia de naipes e valores.
-          - Em caso de empate com cartas idênticas, o jogador que jogou a carta primeiro vence a vaza.
+          - Se uma ou mais cartas do naipe principal forem jogadas, a mais alta delas ganha.
+          - Se nenhuma carta do naipe principal for jogada, a carta do naipe mais forte ganha (Ouros > Espadas > Copas > Paus).
+          - Em caso de empate no naipe e no valor, a carta jogada primeiro vence.
       5. **Pontuação**:
           - Se um jogador acerta sua estimativa (ganha o número exato de vazas que estimou), ele marca 10 pontos + o número de sua estimativa.
           - Se um jogador erra sua estimativa, sua pontuação é a diferença entre as vazas ganhas e a estimativa (vazas ganhas - estimativa), podendo ser negativo.
   `;
 };
+

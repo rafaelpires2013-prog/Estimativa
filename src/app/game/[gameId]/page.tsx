@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useMemo, useRef } from 'react';
@@ -171,7 +172,7 @@ export default function GamePage() {
           currentTurnPlayerId: gameState.roundStartPlayerId,
         });
     }
-  }, [gameState, gameRef, isHost]);
+  }, [gameState?.status, gameState?.players, gameRef, isHost]);
 
   useEffect(() => {
      if (!gameState || gameState.status !== 'playing' || !isHost || !gameState.currentTurnPlayerId) return;
@@ -213,7 +214,7 @@ export default function GamePage() {
     const { players, roundStartPlayerId, playerOrder } = gameState;
     
     const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + playerOrder.length - 1) % playerOrder.length;
+    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % playerOrder.length;
     const newRoundStartPlayerId = playerOrder[newRoundStartPlayerIndex];
     
     let deck = gameState.deck;
@@ -340,7 +341,7 @@ export default function GamePage() {
     } else {
         const { playerOrder } = gameState;
         const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
-        const nextPlayerIndex = (currentPlayerOrderIndex + playerOrder.length - 1) % playerOrder.length;
+        const nextPlayerIndex = (currentPlayerOrderIndex + 1) % playerOrder.length;
         const nextPlayerId = playerOrder[nextPlayerIndex];
 
         updateDoc(gameRef, {
@@ -475,3 +476,4 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
