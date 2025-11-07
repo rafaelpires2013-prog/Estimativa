@@ -14,7 +14,7 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
 
     return (
         <Dialog open={true}>
-            <DialogContent className="w-[90vw] max-w-2xl max-h-[90vh] flex flex-col" onInteractOutside={(e) => e.preventDefault()}>
+            <DialogContent className="w-[95vw] max-w-2xl max-h-[80vh] flex flex-col" onInteractOutside={(e) => e.preventDefault()}>
                 <DialogHeader>
                     <DialogTitle className="font-headline text-3xl">Fim da Rodada {gameState.round}</DialogTitle>
                     <DialogDescription>Aqui estão os resultados desta rodada e o placar geral.</DialogDescription>

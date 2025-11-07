@@ -21,17 +21,17 @@ export function Scoreboard({ gameState }: ScoreboardProps) {
       </CardHeader>
       <CardContent className="p-0">
         <ScrollArea>
-          <Table className="min-w-max">
+          <Table className="min-w-max text-xs">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[120px] sticky left-0 bg-card z-10">Jogador</TableHead>
                 <TableHead className="w-[80px] text-xs text-muted-foreground">Info</TableHead>
                 {rounds.map(round => (
-                  <TableHead key={`header-round-${round}`} className={cn("text-center w-[50px]", round === gameState.round && "bg-primary/10")}>
+                  <TableHead key={`header-round-${round}`} className={cn("text-center w-[40px] px-1", round === gameState.round && "bg-primary/10")}>
                     {round}
                   </TableHead>
                 ))}
-                <TableHead className="text-right sticky right-0 bg-card z-10 w-[70px]">Total</TableHead>
+                <TableHead className="text-right sticky right-0 bg-card z-10 w-[70px] pr-2">Total</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -39,19 +39,19 @@ export function Scoreboard({ gameState }: ScoreboardProps) {
                 <React.Fragment key={player.id}>
                   <TableRow className={cn('border-t-2 border-border', player.isMe && "bg-muted/40")}>
                     <TableCell rowSpan={2} className={cn(
-                        "w-[120px] sticky left-0 z-10 font-bold align-middle",
+                        "w-[120px] sticky left-0 z-10 font-bold align-middle py-2",
                         player.isMe ? "bg-muted/40" : "bg-card"
                       )}>
                       {player.name} {player.isMe && '(Você)'}
                     </TableCell>
                     <td className="h-8 text-xs text-muted-foreground p-2 pl-4 w-[80px]">Estimativa</td>
                     {rounds.map(round => (
-                      <TableCell key={`${player.id}-bid-round-${round}`} className={cn("text-center", round === gameState.round && "bg-primary/10")}>
+                      <TableCell key={`${player.id}-bid-round-${round}`} className={cn("text-center px-1 py-2", round === gameState.round && "bg-primary/10")}>
                         {gameState.bids[player.id]?.[round - 1] !== undefined ? gameState.bids[player.id][round - 1] : (round === gameState.round && player.bid !== null ? player.bid : '')}
                       </TableCell>
                     ))}
                     <TableCell rowSpan={2} className={cn(
-                        "text-right font-bold text-lg sticky right-0 z-10 align-middle w-[70px]",
+                        "text-right font-bold text-base sticky right-0 z-10 align-middle w-[70px] pr-2",
                          player.isMe ? "bg-muted/40" : "bg-card"
                         )}>
                         {gameState.totalScores[player.id]}
@@ -62,7 +62,7 @@ export function Scoreboard({ gameState }: ScoreboardProps) {
                     {rounds.map(round => {
                       const score = gameState.scores[player.id]?.[round - 1];
                       return (
-                        <TableCell key={`${player.id}-score-round-${round}`} className={cn("text-center font-semibold", round === gameState.round && "bg-primary/10")}>
+                        <TableCell key={`${player.id}-score-round-${round}`} className={cn("text-center font-semibold px-1 py-2", round === gameState.round && "bg-primary/10")}>
                           {score !== undefined ? (score > 0 ? `+${score}`: score) : ''}
                         </TableCell>
                       );
