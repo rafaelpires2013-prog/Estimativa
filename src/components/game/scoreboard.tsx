@@ -1,30 +1,34 @@
 import React from 'react';
 import { GameState } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 
 interface ScoreboardProps {
   gameState: GameState;
+  showRoundInfo?: boolean;
 }
 
 const MAX_ROUNDS = 12;
 
-export function Scoreboard({ gameState }: ScoreboardProps) {
+export function Scoreboard({ gameState, showRoundInfo = false }: ScoreboardProps) {
   const rounds = Array.from({ length: MAX_ROUNDS }, (_, i) => i + 1);
 
   return (
     <Card className="shadow-lg w-full">
       <CardHeader>
         <CardTitle className="font-headline text-xl">Placar do Jogo</CardTitle>
+        {showRoundInfo && (
+            <CardDescription>Fim da Rodada {gameState.round}</CardDescription>
+        )}
       </CardHeader>
       <CardContent className="p-0">
         <ScrollArea>
           <Table className="min-w-max text-xs">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[120px] sticky left-0 bg-card z-10">Jogador</TableHead>
+                <TableHead className="w-[100px] sticky left-0 bg-card z-10">Jogador</TableHead>
                 <TableHead className="w-[80px] text-xs text-muted-foreground">Info</TableHead>
                 {rounds.map(round => (
                   <TableHead key={`header-round-${round}`} className={cn("text-center w-[40px] px-1", round === gameState.round && "bg-primary/10")}>
@@ -39,7 +43,7 @@ export function Scoreboard({ gameState }: ScoreboardProps) {
                 <React.Fragment key={player.id}>
                   <TableRow className={cn('border-t-2 border-border', player.isMe && "bg-muted/40")}>
                     <TableCell rowSpan={2} className={cn(
-                        "w-[120px] sticky left-0 z-10 font-bold align-middle py-2",
+                        "w-[100px] sticky left-0 z-10 font-bold align-middle py-2",
                         player.isMe ? "bg-muted/40" : "bg-card"
                       )}>
                       {player.name} {player.isMe && '(Você)'}
