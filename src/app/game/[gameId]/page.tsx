@@ -212,9 +212,8 @@ export default function GamePage() {
     const newRound = gameState.round + 1;
     const { players, roundStartPlayerId, playerOrder } = gameState;
     
-    // Determine the next starting player in anti-clockwise order
     const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % playerOrder.length;
+    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + playerOrder.length - 1) % playerOrder.length;
     const newRoundStartPlayerId = playerOrder[newRoundStartPlayerIndex];
     
     let deck = gameState.deck;
@@ -245,7 +244,7 @@ export default function GamePage() {
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
     });
 
-}, [gameState, gameRef, isHost]);
+}, [gameState?.status, gameState?.round, gameRef, isHost]);
 
   const startGame = () => {
     if (!gameRef || !gameState || !isHost || gameState.players.length < 3) return;
@@ -341,7 +340,7 @@ export default function GamePage() {
     } else {
         const { playerOrder } = gameState;
         const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
-        const nextPlayerIndex = (currentPlayerOrderIndex + 1) % playerOrder.length;
+        const nextPlayerIndex = (currentPlayerOrderIndex + playerOrder.length - 1) % playerOrder.length;
         const nextPlayerId = playerOrder[nextPlayerIndex];
 
         updateDoc(gameRef, {
@@ -385,6 +384,7 @@ const processTrickEnd = () => {
         if (!newScores[p.id]) newScores[p.id] = [];
         newScores[p.id][gameState.round - 1] = roundScore;
         newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
+        // Reset player stats for the next round
         return { ...p, tricksWon: 0, bid: null };
       });
 

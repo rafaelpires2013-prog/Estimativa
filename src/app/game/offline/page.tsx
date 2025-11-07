@@ -160,7 +160,7 @@ export default function OfflineGamePage() {
         const { players, roundStartPlayerId, playerOrder } = prev;
         
         const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % playerOrder.length;
+        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + playerOrder.length - 1) % playerOrder.length;
         const newRoundStartPlayerId = playerOrder[newRoundStartPlayerIndex];
         
         let deck = prev.deck;
@@ -193,7 +193,7 @@ export default function OfflineGamePage() {
         };
     });
   
-  }, [gameState?.status]);
+  }, [gameState?.status, gameState?.round]);
 
 
   const handlePlaceBid = (playerId: string, bid: number) => {
@@ -270,7 +270,7 @@ export default function OfflineGamePage() {
         } else {
             const { playerOrder } = prev;
             const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
-            const nextPlayerIndex = (currentPlayerOrderIndex + 1) % playerOrder.length;
+            const nextPlayerIndex = (currentPlayerOrderIndex + playerOrder.length - 1) % playerOrder.length;
             const nextPlayerId = playerOrder[nextPlayerIndex];
             return {
                 ...prev,
@@ -315,6 +315,7 @@ const processTrickEnd = () => {
                 if (!newScores[p.id]) newScores[p.id] = [];
                 newScores[p.id][prev.round - 1] = roundScore;
                 newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
+                // Reset player stats for the next round
                 return { ...p, tricksWon: 0, bid: null };
             });
 
