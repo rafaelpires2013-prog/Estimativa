@@ -70,56 +70,52 @@ export function GameBoard({ gameState }: GameBoardProps) {
           Rodada {gameState.round}
         </h1>
       </header>
-
-      {/* Main game area grid */}
-      <div className="absolute inset-0 grid grid-cols-4 grid-rows-3 md:grid-cols-3 md:grid-rows-3 gap-2">
-        
-        {/* Top Player */}
-        <div className="col-span-4 md:col-start-2 row-start-1 flex justify-center items-start pt-2 md:pt-4">
-            {playerLayout.top && <PlayerAvatar player={playerLayout.top} gameState={gameState} />}
-        </div>
-        
-        {/* Left Player */}
-        <div className="col-start-1 row-start-2 flex justify-start items-center pl-2 md:pl-8">
-            {playerLayout.left && <PlayerAvatar player={playerLayout.left} gameState={gameState} />}
-        </div>
-        
-        {/* Table Area */}
-        <div className="col-span-2 md:col-start-2 row-start-2 flex justify-center items-center">
-            <TableArea gameState={gameState} playerLayout={playerLayout} />
-        </div>
-        
-        {/* Right Player */}
-        <div className="col-start-4 md:col-start-3 row-start-2 flex justify-end items-center pr-2 md:pr-8">
-            {playerLayout.right && <PlayerAvatar player={playerLayout.right} gameState={gameState} />}
-        </div>
-        
-        {/* Bottom Player (me) */}
-        <div className="col-span-4 md:col-start-2 row-start-3 flex justify-center items-end pb-20 sm:pb-24 md:pb-4">
-            {playerLayout.bottom && <PlayerAvatar player={playerLayout.bottom} gameState={gameState} />}
-        </div>
-
+      
+      <div className="absolute inset-0 flex items-center justify-center">
+        <TableArea gameState={gameState} playerLayout={playerLayout} />
       </div>
 
-      {/* Score Summaries - positioned absolutely for flexibility */}
-      <div className="absolute inset-0 pointer-events-none">
+      <div className="absolute inset-2 md:inset-4 pointer-events-none">
+        {/* Player Avatars */}
+        {playerLayout.top && (
+          <div className="absolute top-0 left-1/2 -translate-x-1/2">
+            <PlayerAvatar player={playerLayout.top} gameState={gameState} />
+          </div>
+        )}
+        {playerLayout.left && (
+          <div className="absolute left-0 top-1/2 -translate-y-1/2">
+            <PlayerAvatar player={playerLayout.left} gameState={gameState} />
+          </div>
+        )}
+         {playerLayout.right && (
+          <div className="absolute right-0 top-1/2 -translate-y-1/2">
+            <PlayerAvatar player={playerLayout.right} gameState={gameState} />
+          </div>
+        )}
+        {playerLayout.bottom && (
+          <div className="absolute bottom-20 sm:bottom-32 left-1/2 -translate-x-1/2">
+            <PlayerAvatar player={playerLayout.bottom} gameState={gameState} />
+          </div>
+        )}
+
+        {/* Score Summaries */}
         {playerLayout.top && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
-          <div className="absolute top-[15%] right-1/2 translate-x-1/2 md:top-28 md:right-1/2 md:translate-x-[14rem]">
+          <div className="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2">
             <RoundScoreSummary player={playerLayout.top} gameState={gameState} />
           </div>
         )}
         {playerLayout.left && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
-          <div className="absolute left-2 top-1/2 -translate-y-1/2 md:left-32 md:top-1/2 md:-translate-y-[10rem]">
+          <div className="absolute left-24 top-1/2 -translate-y-1/2">
             <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
           </div>
         )}
         {playerLayout.right && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 md:right-32 md:top-1/2 md:-translate-y-[10rem]">
+          <div className="absolute right-24 top-1/2 -translate-y-1/2">
             <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
           </div>
         )}
         {playerLayout.bottom && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
-            <div className="absolute bottom-[25%] right-2 sm:bottom-48 sm:right-4">
+            <div className="absolute bottom-44 sm:bottom-56 right-1/2 translate-x-1/2">
                 <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
             </div>
         )}

@@ -35,11 +35,11 @@ export default function GamePage() {
 
   const gameRef = useMemoFirebase(() => gameId ? doc(firestore, 'gameRooms', gameId) : null, [firestore, gameId]);
 
-  const isHost = () => {
+  const isHost = useMemo(() => {
       if (!user || !gameState || !gameState.players) return false;
       const me = gameState.players.find(p => p.id === user.uid);
       return me?.isHost || false;
-  }
+  }, [user, gameState?.players]);
 
   useEffect(() => {
     if (!gameId || !gameRef) return;
@@ -49,10 +49,8 @@ export default function GamePage() {
       if (docSnap.exists()) {
         const data = docSnap.data() as GameState;
         
-        // Ensure players is an array, if not, something is wrong, force a reload.
         if (data.players && !Array.isArray(data.players)) {
             console.error("Game state corruption: players is not an array. Reloading state from server.");
-            // This is a recovery mechanism. It's better to find the root cause.
              getDoc(gameRef).then(freshSnap => {
                 if(freshSnap.exists()) {
                     setGameState(freshSnap.data() as GameState);
@@ -61,11 +59,10 @@ export default function GamePage() {
              return;
         }
 
-        // Notify on new player joining
         if (data.status === 'lobby' && Array.isArray(data.players) && data.players.length > previousPlayerCount.current) {
-            if (previousPlayerCount.current > 0) { // Don't notify for the very first player (host)
+            if (previousPlayerCount.current > 0) {
                 const newPlayer = data.players[data.players.length - 1];
-                if (newPlayer && newPlayer.id !== user?.uid) { // Don't notify for myself
+                if (newPlayer && newPlayer.id !== user?.uid) {
                     toast({
                         title: 'Novo Jogador!',
                         description: `${newPlayer.name} entrou na sala.`,
@@ -138,7 +135,7 @@ export default function GamePage() {
 
 
   useEffect(() => {
-    if (!gameState || gameState.status !== 'bidding' || !isHost()) return;
+    if (!gameState || gameState.status !== 'bidding' || !isHost) return;
   
     const botsNeedingToBid = gameState.players.filter(p => p.id.startsWith('bot') && p.bid === null);
     if(botsNeedingToBid.length > 0) {
@@ -155,10 +152,10 @@ export default function GamePage() {
       setTimeout(() => updateDoc(gameRef!, { players: updatedPlayers }), BOT_THINK_TIME / 2);
     }
 
-  }, [gameState?.status, gameState?.players, gameRef, isHost]);
+  }, [gameState, gameRef, isHost]);
 
   useEffect(() => {
-    if (!gameState || gameState.status !== 'bidding' || !isHost()) return;
+    if (!gameState || gameState.status !== 'bidding' || !isHost) return;
     
     const allBidsIn = gameState.players.every(p => p.bid !== null);
     if (allBidsIn) {
@@ -174,10 +171,10 @@ export default function GamePage() {
           currentTurnPlayerId: gameState.roundStartPlayerId,
         });
     }
-  }, [gameState?.status, gameState?.players, gameRef, isHost]);
+  }, [gameState, gameRef, isHost]);
 
   useEffect(() => {
-     if (!gameState || gameState.status !== 'playing' || !isHost() || !gameState.currentTurnPlayerId) return;
+     if (!gameState || gameState.status !== 'playing' || !isHost || !gameState.currentTurnPlayerId) return;
 
     const currentPlayer = gameState.players.find(p => p.id === gameState.currentTurnPlayerId);
     if (!currentPlayer || !currentPlayer.id.startsWith('bot')) return;
@@ -196,21 +193,21 @@ export default function GamePage() {
     }, BOT_THINK_TIME);
 
     return () => clearTimeout(timer);
-  }, [gameState?.status, gameState?.currentTurnPlayerId, gameRef, isHost]);
+  }, [gameState, gameRef, isHost]);
 
 
   useEffect(() => {
-    if (!gameState || gameState.status !== 'trick-end' || !isHost()) return;
+    if (!gameState || gameState.status !== 'trick-end' || !isHost) return;
 
     const timer = setTimeout(() => {
       processTrickEnd();
     }, TRICK_END_PAUSE);
 
     return () => clearTimeout(timer);
-  }, [gameState?.status, gameRef, isHost]);
+  }, [gameState, gameRef, isHost]);
 
   useEffect(() => {
-    if (!gameRef || !gameState || gameState.status !== 'starting-round' || !isHost()) return;
+    if (!gameRef || !gameState || gameState.status !== 'starting-round' || !isHost) return;
 
     const newRound = gameState.round + 1;
     const { players, roundStartPlayerId, playerOrder } = gameState;
@@ -248,10 +245,10 @@ export default function GamePage() {
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
     });
 
-}, [gameState?.status, gameRef, isHost]);
+}, [gameState, gameRef, isHost]);
 
   const startGame = () => {
-    if (!gameRef || !gameState || !isHost() || gameState.players.length < 3) return;
+    if (!gameRef || !gameState || !isHost || gameState.players.length < 3) return;
     
     updateDoc(gameRef, { 
       status: 'starting-round',
@@ -266,16 +263,10 @@ export default function GamePage() {
     const playerIndex = currentPlayers.findIndex(p => p.id === playerId);
     if (playerIndex === -1) return;
 
-    // Create a new array of players with the updated bid
-    const newPlayers = currentPlayers.map((player, index) => {
-        if (index === playerIndex) {
-            const validBid = Math.max(0, Math.min(bid, gameState.round));
-            return { ...player, bid: validBid };
-        }
-        return player;
-    });
+    const newPlayers = [...currentPlayers];
+    const validBid = Math.max(0, Math.min(bid, gameState.round));
+    newPlayers[playerIndex] = { ...newPlayers[playerIndex], bid: validBid };
 
-    // Update the entire players array in Firestore
     updateDoc(gameRef, {
       players: newPlayers
     }).catch(error => {
@@ -337,7 +328,7 @@ export default function GamePage() {
     const isTrickComplete = newTrickCards.length === gameState.players.length;
 
     if (isTrickComplete) {
-      const winnerId = getTrickWinner({ cards: newTrickCards, leadSuit: newLeadSuit });
+      const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
       const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId };
 
       updateDoc(gameRef, {
@@ -350,7 +341,6 @@ export default function GamePage() {
     } else {
         const { playerOrder } = gameState;
         const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
-        // Anti-clockwise turn order
         const nextPlayerIndex = (currentPlayerOrderIndex + 1) % playerOrder.length;
         const nextPlayerId = playerOrder[nextPlayerIndex];
 
@@ -485,5 +475,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
-    

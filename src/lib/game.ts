@@ -68,40 +68,45 @@ export function calculateScore(bid: number, made: number): number {
     return made - bid;
 }
 
-export function getTrickWinner(trick: { cards: TrickCard[] }): string {
-    if (!trick.cards || trick.cards.length === 0) {
-        throw new Error("Não é possível determinar o vencedor de um turno vazio.");
+export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit | null): string {
+  if (!trickCards || trickCards.length === 0) {
+    throw new Error("Cannot determine winner of an empty trick.");
+  }
+
+  let winningTrickCard = trickCards[0];
+  const effectiveLeadSuit = leadSuit || winningTrickCard.card.suit;
+
+  for (let i = 1; i < trickCards.length; i++) {
+    const currentTrickCard = trickCards[i];
+    const winningCard = winningTrickCard.card;
+    const currentCard = currentTrickCard.card;
+
+    // Se a carta atual for do naipe da vaza e a vencedora não for.
+    if (currentCard.suit === effectiveLeadSuit && winningCard.suit !== effectiveLeadSuit) {
+      winningTrickCard = currentTrickCard;
+      continue;
     }
-    
-    // A primeira carta jogada é a vencedora inicial.
-    let winningTrickCard = trick.cards[0];
 
-    // Itera sobre as cartas restantes na vaza, começando da segunda.
-    for (let i = 1; i < trick.cards.length; i++) {
-        const currentTrickCard = trick.cards[i];
-        
-        const winningCard = winningTrickCard.card;
-        const currentCard = currentTrickCard.card;
-
-        const winningSuitStrength = SUIT_STRENGTH[winningCard.suit];
-        const currentSuitStrength = SUIT_STRENGTH[currentCard.suit];
-        
-        const winningRankStrength = RANK_STRENGTH[winningCard.rank];
-        const currentRankStrength = RANK_STRENGTH[currentCard.rank];
-
-        // Regra 1: A carta com o naipe mais forte vence.
-        if (currentSuitStrength > winningSuitStrength) {
-            winningTrickCard = currentTrickCard;
-        } 
-        // Se os naipes são iguais, a carta com o valor mais alto vence.
-        else if (currentSuitStrength === winningSuitStrength && currentRankStrength > winningRankStrength) {
-            winningTrickCard = currentTrickCard;
-        }
-        // Se houver um empate (mesma carta), a primeira jogada vence (a lógica já lida com isso
-        // por não substituir a `winningTrickCard` se a carta atual não for estritamente mais forte).
+    // Se ambas as cartas não forem do naipe da vaza, a de maior naipe vence.
+    if (currentCard.suit !== effectiveLeadSuit && winningCard.suit !== effectiveLeadSuit) {
+      if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
+        winningTrickCard = currentTrickCard;
+      } else if (SUIT_STRENGTH[currentCard.suit] === SUIT_STRENGTH[winningCard.suit] && RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
+        winningTrickCard = currentTrickCard;
+      }
+      continue;
     }
-    
-    return winningTrickCard.playerId;
+
+    // Se ambas as cartas forem do naipe da vaza, a de maior valor vence.
+    if (currentCard.suit === effectiveLeadSuit && winningCard.suit === effectiveLeadSuit) {
+      if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
+        winningTrickCard = currentTrickCard;
+      }
+      continue;
+    }
+  }
+
+  return winningTrickCard.playerId;
 }
 
 export const getGameRules = (): string => {
