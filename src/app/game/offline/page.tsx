@@ -259,7 +259,7 @@ export default function OfflineGamePage() {
         const isTrickComplete = newTrickCards.length === prev.players.length;
 
         if (isTrickComplete) {
-            const winnerId = getTrickWinner(newTrickCards);
+            const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
             const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
             return {
                 ...prev,
@@ -326,7 +326,7 @@ const processTrickEnd = () => {
                 scores: newScores,
                 totalScores: newTotalScores,
                 currentTrick: { leadSuit: null, cards: [], winnerId: null },
-                pastTricks: [], // Past tricks are reset for the new round
+                pastTricks: [],
                 currentTurnPlayerId: null, 
             };
         } else {

@@ -68,7 +68,7 @@ export function calculateScore(bid: number, made: number): number {
     return made - bid;
 }
 
-export function getTrickWinner(trickCards: TrickCard[]): string {
+export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit | null): string {
     if (!trickCards || trickCards.length === 0) {
         throw new Error("Cannot determine winner of an empty trick.");
     }

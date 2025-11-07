@@ -115,7 +115,7 @@ export function GameBoard({ gameState }: GameBoardProps) {
           </div>
         )}
         {playerLayout.bottom && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
-            <div className="absolute bottom-44 sm:bottom-56 right-1/2 translate-x-1/2">
+            <div className="absolute bottom-4 sm:bottom-8 right-4 sm:right-8">
                 <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
             </div>
         )}

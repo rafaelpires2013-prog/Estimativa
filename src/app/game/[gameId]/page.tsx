@@ -328,7 +328,7 @@ export default function GamePage() {
     const isTrickComplete = newTrickCards.length === gameState.players.length;
 
     if (isTrickComplete) {
-      const winnerId = getTrickWinner(newTrickCards);
+      const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
       const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
 
       updateDoc(gameRef, {
@@ -357,7 +357,7 @@ export default function GamePage() {
 };
 
 const processTrickEnd = () => {
-  if (!gameRef || !gameState || !gameState.status !== 'trick-end' || !gameState.currentTrick.winnerId) return;
+  if (!gameRef || !gameState || gameState.status !== 'trick-end' || !gameState.currentTrick.winnerId) return;
 
   const { currentTrick, players, pastTricks, round } = gameState;
   const winnerId = currentTrick.winnerId!;
@@ -393,7 +393,7 @@ const processTrickEnd = () => {
           scores: newScores,
           totalScores: newTotalScores,
           currentTrick: { leadSuit: null, cards: [], winnerId: null },
-          pastTricks: [], // Past tricks are reset for the new round
+          pastTricks: [],
           currentTurnPlayerId: null, 
       });
   } else {
