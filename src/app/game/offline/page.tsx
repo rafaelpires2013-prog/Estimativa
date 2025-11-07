@@ -315,7 +315,6 @@ const processTrickEnd = () => {
                 if (!newScores[p.id]) newScores[p.id] = [];
                 newScores[p.id][prev.round - 1] = roundScore;
                 newTotalScores[p.id] = (newTotalScores[p.id] || 0) + roundScore;
-                // Reset player for next round
                 return { ...p, tricksWon: 0, bid: null };
             });
 
