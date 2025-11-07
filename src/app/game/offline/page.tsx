@@ -15,6 +15,8 @@ import { BiddingModal } from '@/components/game/bidding-modal';
 import { RoundSummary } from '@/components/game/round-summary';
 import { GameOver } from '@/components/game/game-over';
 import { Icons } from '@/components/icons';
+import { OrientationLock } from '@/components/game/orientation-lock';
+
 
 const BOT_THINK_TIME = 1500;
 const TRICK_END_PAUSE = 4000;
@@ -50,7 +52,7 @@ export default function OfflineGamePage() {
     const bot3: Player = { id: 'bot3', name: 'Bot 3', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
     
     const players = [humanPlayer, bot2, bot3];
-    const playerOrder = players.map(p => p.id);
+    const playerOrder = [humanPlayer.id, bot3.id, bot2.id]; // Anti-horário
 
     setGameState({
       id: 'offline-game',
@@ -116,7 +118,7 @@ export default function OfflineGamePage() {
         };
       });
     }
-  }, [gameState?.status, gameState?.players.map(p => p.bid).join(',')]);
+  }, [gameState?.status, gameState?.players]);
 
 
   // Bot playing logic
@@ -259,7 +261,7 @@ export default function OfflineGamePage() {
         const isTrickComplete = newTrickCards.length === prev.players.length;
 
         if (isTrickComplete) {
-            const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
+            const winnerId = getTrickWinner(newTrickCards);
             const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
             return {
                 ...prev,
@@ -381,7 +383,7 @@ const processTrickEnd = () => {
     const bot3: Player = { id: 'bot3', name: 'Bot 3', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
     
     const players = [humanPlayer, bot2, bot3];
-    const playerOrder = players.map(p => p.id);
+    const playerOrder = [humanPlayer.id, bot3.id, bot2.id];
 
     setGameState({
       id: 'offline-game',
@@ -430,8 +432,9 @@ const processTrickEnd = () => {
 
   return (
       <DndContext onDragEnd={handleDragEnd}>
+        <OrientationLock />
         <div className="bg-green-800 min-h-screen">
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && meWithProps && <GameBoard gameState={clientGameState as GameState & { user: {uid: string} }} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && meWithProps && <GameBoard gameState={clientGameState as GameState & { user: {uid: string} }} onCardDoubleClick={handlePlayCard} />}
           {clientGameState.status === 'bidding' && <BiddingModal gameState={clientGameState} onPlaceBid={handlePlaceBid} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={playAgain} />}

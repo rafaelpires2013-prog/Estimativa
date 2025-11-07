@@ -9,6 +9,7 @@ import { RoundScoreSummary } from './round-score-summary';
 
 interface GameBoardProps {
   gameState: GameState & { user?: { uid: string } };
+   onCardDoubleClick: (card: Card) => void;
 }
 
 export type PlayerPosition = 'bottom' | 'left' | 'top' | 'right';
@@ -16,7 +17,7 @@ export type PlayerLayout = {
   [key in PlayerPosition]?: Player & { isMe?: boolean };
 };
 
-export function GameBoard({ gameState }: GameBoardProps) {
+export function GameBoard({ gameState, onCardDoubleClick }: GameBoardProps) {
   const me = useMemo(() => {
     if (!gameState.user || !gameState.players) return null;
     return gameState.players.find(p => p.id === gameState.user!.uid);
@@ -34,7 +35,6 @@ export function GameBoard({ gameState }: GameBoardProps) {
     
     if (myIndex === -1) return { bottom: meWithIsMe };
 
-    // Anti-clockwise order from "me" (bottom): left -> top -> right
     const playerIdsInOrder = gameState.playerOrder;
     
     if (totalPlayers === 2) {
@@ -42,17 +42,17 @@ export function GameBoard({ gameState }: GameBoardProps) {
       layout.top = getPlayerById(topPlayerId);
     }
     if (totalPlayers === 3) {
-      const leftPlayerId = playerIdsInOrder[(myIndex + 1) % totalPlayers];
+      const leftPlayerId = playerIdsInOrder[(myIndex + 2) % totalPlayers];
       layout.left = getPlayerById(leftPlayerId);
-      const rightPlayerId = playerIdsInOrder[(myIndex + 2) % totalPlayers];
+      const rightPlayerId = playerIdsInOrder[(myIndex + 1) % totalPlayers];
       layout.right = getPlayerById(rightPlayerId);
     }
     if (totalPlayers >= 4) {
-      const leftPlayerId = playerIdsInOrder[(myIndex + 1) % totalPlayers];
+      const leftPlayerId = playerIdsInOrder[(myIndex + 3) % totalPlayers];
       layout.left = getPlayerById(leftPlayerId);
       const topPlayerId = playerIdsInOrder[(myIndex + 2) % totalPlayers];
       layout.top = getPlayerById(topPlayerId);
-      const rightPlayerId = playerIdsInOrder[(myIndex + 3) % totalPlayers];
+      const rightPlayerId = playerIdsInOrder[(myIndex + 1) % totalPlayers];
       layout.right = getPlayerById(rightPlayerId);
     }
 
@@ -93,36 +93,40 @@ export function GameBoard({ gameState }: GameBoardProps) {
           </div>
         )}
         {playerLayout.bottom && (
-          <div className="absolute bottom-20 sm:bottom-32 left-1/2 -translate-x-1/2">
+          <div className="absolute bottom-16 sm:bottom-32 left-1/2 -translate-x-1/2">
             <PlayerAvatar player={playerLayout.bottom} gameState={gameState} />
           </div>
         )}
 
         {/* Score Summaries */}
-        {playerLayout.top && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
-          <div className="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2">
-            <RoundScoreSummary player={playerLayout.top} gameState={gameState} />
-          </div>
-        )}
-        {playerLayout.left && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
-          <div className="absolute left-24 top-1/2 -translate-y-1/2">
-            <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
-          </div>
-        )}
-        {playerLayout.right && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
-          <div className="absolute right-24 top-1/2 -translate-y-1/2">
-            <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
-          </div>
-        )}
-        {playerLayout.bottom && (gameState.status === 'playing' || gameState.status === 'trick-end') && (
-            <div className="absolute bottom-4 sm:bottom-8 right-4 sm:right-8">
-                <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
-            </div>
+        {(gameState.status === 'playing' || gameState.status === 'trick-end') && (
+            <>
+              {playerLayout.top && (
+                <div className="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2">
+                  <RoundScoreSummary player={playerLayout.top} gameState={gameState} />
+                </div>
+              )}
+              {playerLayout.left && (
+                <div className="absolute top-1/2 -translate-y-1/2 left-2 sm:left-4">
+                  <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
+                </div>
+              )}
+              {playerLayout.right && (
+                <div className="absolute top-1/2 -translate-y-1/2 right-2 sm:right-4">
+                  <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
+                </div>
+              )}
+              {playerLayout.bottom && (
+                  <div className="absolute bottom-2 sm:bottom-4 right-2 sm:right-4">
+                      <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
+                  </div>
+              )}
+            </>
         )}
       </div>
       
-      <footer className="absolute bottom-0 left-0 right-0 flex justify-center items-center h-[130px] sm:h-[180px]">
-        <PlayerHand cards={me.hand} gameState={gameState} />
+      <footer className="absolute bottom-0 left-0 right-0 flex justify-center items-center h-[110px] sm:h-[180px]">
+        <PlayerHand cards={me.hand} gameState={gameState} onCardDoubleClick={onCardDoubleClick} />
       </footer>
     </div>
   );

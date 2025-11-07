@@ -18,6 +18,7 @@ import { BiddingModal } from '@/components/game/bidding-modal';
 import { RoundSummary } from '@/components/game/round-summary';
 import { GameOver } from '@/components/game/game-over';
 import { Icons } from '@/components/icons';
+import { OrientationLock } from '@/components/game/orientation-lock';
 
 const BOT_THINK_TIME = 1500;
 const TRICK_END_PAUSE = 4000;
@@ -172,7 +173,7 @@ export default function GamePage() {
           currentTurnPlayerId: gameState.roundStartPlayerId,
         });
     }
-  }, [gameState?.status, gameState?.players, gameRef, isHost]);
+  }, [gameState, gameRef, isHost, gameState.players]);
 
   useEffect(() => {
      if (!gameState || gameState.status !== 'playing' || !isHost || !gameState.currentTurnPlayerId) return;
@@ -245,7 +246,7 @@ export default function GamePage() {
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
     });
 
-}, [gameState?.status, gameState?.round, gameRef, isHost]);
+}, [gameState?.status, gameState?.round, gameRef, isHost, gameState.playerOrder]);
 
   const startGame = () => {
     if (!gameRef || !gameState || !isHost || gameState.players.length < 3) return;
@@ -328,7 +329,7 @@ export default function GamePage() {
     const isTrickComplete = newTrickCards.length === gameState.players.length;
 
     if (isTrickComplete) {
-      const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
+      const winnerId = getTrickWinner(newTrickCards);
       const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
 
       updateDoc(gameRef, {
@@ -464,9 +465,10 @@ const processTrickEnd = () => {
   
   return (
       <DndContext onDragEnd={handleDragEnd}>
+        <OrientationLock />
         <div className="bg-green-800 min-h-screen">
           {clientGameState.status === 'lobby' && <GameLobby gameState={clientGameState} onStartGame={startGame} />}
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} onCardDoubleClick={handlePlayCard} />}
           {clientGameState.status === 'bidding' && <BiddingModal gameState={clientGameState} onPlaceBid={handlePlaceBid} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={() => { /* Implement play again for online */}} />}
