@@ -14,7 +14,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
 
   return (
     <div className="text-white bg-black/30 rounded-lg p-1 text-xs w-28 sm:w-48 shadow-lg backdrop-blur-sm">
-        <h3 className="font-bold text-xs sm:text-base text-center pb-1 border-b border-white/20 truncate px-1">{player.name}</h3>
+        <h3 className="font-bold text-[11px] sm:text-base text-center pb-1 border-b border-white/20 truncate px-1">{player.name}</h3>
         <Table>
             <TableBody>
                 <TableRow className="border-none">
