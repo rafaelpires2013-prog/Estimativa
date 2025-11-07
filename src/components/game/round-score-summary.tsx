@@ -1,6 +1,7 @@
+'use client';
+
 import { GameState, Player } from '@/lib/types';
 import { calculateScore } from '@/lib/game';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 
 interface RoundScoreSummaryProps {
@@ -13,24 +14,26 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
   const currentRoundScore = bid !== null ? calculateScore(bid, tricksWon) : 0;
 
   return (
-    <div className="text-white bg-black/30 rounded-lg p-1 text-xs w-36 shadow-lg backdrop-blur-sm origin-top-left sm:origin-top-right transform scale-60 sm:scale-100">
-        <h3 className="font-bold text-sm text-center pb-1 border-b border-white/20 truncate px-1">{player.name}</h3>
-        <Table>
-            <TableBody>
-                <TableRow className="border-none">
-                    <TableCell className="font-semibold p-1">Estimativa</TableCell>
-                    <TableCell className="text-right p-1">{bid ?? '-'}</TableCell>
-                </TableRow>
-                <TableRow className="border-none">
-                    <TableCell className="font-semibold p-1">Vazas Feitas</TableCell>
-                    <TableCell className="text-right p-1">{tricksWon}</TableCell>
-                </TableRow>
-                 <TableRow className="border-none">
-                    <TableCell className="font-semibold p-1">Pontos Rodada</TableCell>
-                    <TableCell className="text-right p-1">{bid !== null ? currentRoundScore : '-'}</TableCell>
-                </TableRow>
-            </TableBody>
-        </Table>
+    <div className="tabela-turno">
+      <div className="text-white bg-black/30 rounded-lg p-1 text-xs w-36 shadow-lg backdrop-blur-sm origin-top-left sm:origin-top-right transform scale-75 sm:scale-100">
+          <h3 className="font-bold text-sm text-center pb-1 border-b border-white/20 truncate px-1">{player.name}</h3>
+          <Table>
+              <TableBody>
+                  <TableRow className="border-none">
+                      <TableCell className="font-semibold p-1">Estimativa</TableCell>
+                      <TableCell className="text-right p-1">{bid ?? '-'}</TableCell>
+                  </TableRow>
+                  <TableRow className="border-none">
+                      <TableCell className="font-semibold p-1">Vazas Feitas</TableCell>
+                      <TableCell className="text-right p-1">{tricksWon}</TableCell>
+                  </TableRow>
+                   <TableRow className="border-none">
+                      <TableCell className="font-semibold p-1">Pontos Rodada</TableCell>
+                      <TableCell className="text-right p-1">{bid !== null ? currentRoundScore : '-'}</TableCell>
+                  </TableRow>
+              </TableBody>
+          </Table>
+      </div>
     </div>
   );
 }
