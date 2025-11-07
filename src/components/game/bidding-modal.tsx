@@ -33,7 +33,7 @@ export function BiddingModal({ gameState, onPlaceBid }: BiddingModalProps) {
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="max-h-60 w-full pr-4">
-          <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 py-4">
+          <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
             {bidOptions.map(bid => (
               <Button
                 key={bid}

@@ -13,7 +13,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
   const currentRoundScore = bid !== null ? calculateScore(bid, tricksWon) : 0;
 
   return (
-    <div className="text-white bg-black/30 rounded-lg p-1 text-xs w-36 shadow-lg backdrop-blur-sm">
+    <div className="text-white bg-black/30 rounded-lg p-1 text-xs w-36 shadow-lg backdrop-blur-sm origin-top-left sm:origin-top-right transform scale-60 sm:scale-100">
         <h3 className="font-bold text-sm text-center pb-1 border-b border-white/20 truncate px-1">{player.name}</h3>
         <Table>
             <TableBody>
