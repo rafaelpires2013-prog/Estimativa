@@ -23,22 +23,22 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
               className="w-[95vw] max-w-3xl max-h-[80vh] flex flex-col p-4 sm:p-6 top-4 translate-y-0" 
               onInteractOutside={(e) => e.preventDefault()}
             >
-                <DialogHeader className="text-center sr-only">
-                    <DialogTitle>Fim de Jogo!</DialogTitle>
-                </DialogHeader>
-                <div className="flex justify-center items-center gap-4 pt-4 text-center">
-                    <Trophy className="h-16 w-16 text-amber-400" />
-                    <div>
-                        <DialogDescription className="text-lg">O vencedor é</DialogDescription>
-                        <p className="text-2xl font-bold font-headline">{winner.name}</p>
+                <DialogHeader className="text-center">
+                    <DialogTitle className="sr-only">Fim de Jogo!</DialogTitle>
+                    <div className="flex justify-center items-center gap-4 pt-4 text-center">
+                        <Trophy className="h-16 w-16 text-amber-400" />
+                        <div>
+                            <DialogDescription className="text-lg">O vencedor é</DialogDescription>
+                            <p className="text-2xl font-bold font-headline">{winner.name}</p>
+                        </div>
                     </div>
-                </div>
+                </DialogHeader>
                 
-                <ScrollArea className="my-2">
+                <ScrollArea>
                     <Scoreboard gameState={gameState} />
                 </ScrollArea>
 
-                <div className="flex justify-end gap-2 mt-auto pt-2">
+                <div className="flex justify-end gap-2 mt-auto pt-4 border-t">
                     <Button onClick={() => router.push('/')} variant="outline">Voltar ao Menu</Button>
                     {me?.isHost && (
                         <Button onClick={onPlayAgain}>Jogar Novamente</Button>
