@@ -100,14 +100,14 @@ export function GameBoard({ gameState, onCardDoubleClick, onPlaceBid }: GameBoar
           </div>
         )}
         {playerLayout.bottom && (
-          <div className="absolute bottom-28 sm:bottom-40 left-1/2 -translate-x-1/2 flex items-center gap-4">
+          <div className="absolute bottom-16 left-4 flex items-center gap-4">
             <PlayerAvatar player={playerLayout.bottom} gameState={gameState} />
             {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />}
           </div>
         )}
       </div>
       
-      <footer className="absolute bottom-0 left-0 right-0 flex justify-center items-center h-[110px] sm:h-[180px]">
+      <footer className="absolute bottom-4 left-0 right-0 flex justify-center items-center h-[110px] sm:h-[180px] pl-32">
         <PlayerHand cards={me.hand} gameState={gameState} onCardDoubleClick={onCardDoubleClick} />
       </footer>
     </div>
