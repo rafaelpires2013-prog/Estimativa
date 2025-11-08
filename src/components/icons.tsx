@@ -18,7 +18,8 @@ export const Icons = {
   ),
   club: (props: SVGProps<SVGSVGElement>) => (
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M12 2C9.486 2 7 4.486 7 7s2.486 5 5 5c.551 0 1 .449 1 1v1h-2c-2.757 0-5 2.243-5 5s2.243 5 5 5h2v1c0 .551.449 1 1 1s1-.449 1-1v-1h2c2.757 0 5-2.243 5-5s-2.243-5-5-5h-2v-1c0-.551.449-1 1-1c2.514 0 5-2.486 5-5S14.514 2 12 2z" />
+      <path d="M15.5 8.5A3.5 3.5 0 1 0 12 12a3.5 3.5 0 0 0 3.5-3.5zm-7 0A3.5 3.5 0 1 0 5 8.5a3.5 3.5 0 0 0 3.5 3.5zM12 5.5A3.5 3.5 0 1 0 8.5 2a3.5 3.5 0 0 0 3.5 3.5zm0 13a3.5 3.5 0 1 0 3.5 3.5A3.5 3.5 0 0 0 12 18.5z" transform="translate(0, 0) rotate(0)" />
+      <path d="M11 11h2v11h-2z" />
     </svg>
   ),
 };
