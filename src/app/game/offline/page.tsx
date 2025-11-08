@@ -55,7 +55,7 @@ export default function OfflineGamePage() {
     const bot3: Player = { id: 'bot3', name: 'Bot 3', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
     
     const players = [humanPlayer, bot2, bot3];
-    const playerOrder = [humanPlayer.id, bot3.id, bot2.id]; // Anti-horário
+    const playerOrder = [humanPlayer.id, bot2.id, bot3.id]; // Counter-clockwise
 
     setGameState({
       id: 'offline-game',
@@ -291,8 +291,9 @@ export default function OfflineGamePage() {
             };
         } else {
             const { playerOrder } = prev;
+            const totalPlayers = playerOrder.length;
             const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
-            const nextPlayerIndex = (currentPlayerOrderIndex + 1) % playerOrder.length;
+            const nextPlayerIndex = (currentPlayerOrderIndex + 1) % totalPlayers;
             const nextPlayerId = playerOrder[nextPlayerIndex];
             return {
                 ...prev,
@@ -403,7 +404,7 @@ const processTrickEnd = () => {
     const bot3: Player = { id: 'bot3', name: 'Bot 3', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
     
     const players = [humanPlayer, bot2, bot3];
-    const playerOrder = [humanPlayer.id, bot3.id, bot2.id];
+    const playerOrder = [humanPlayer.id, bot2.id, bot3.id];
 
     setGameState({
       id: 'offline-game',
@@ -465,3 +466,4 @@ const processTrickEnd = () => {
     
 
     
+

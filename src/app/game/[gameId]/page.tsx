@@ -360,8 +360,9 @@ export default function GamePage() {
 
     } else {
         const { playerOrder } = gameState;
+        const totalPlayers = playerOrder.length;
         const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
-        const nextPlayerIndex = (currentPlayerOrderIndex + 1) % playerOrder.length;
+        const nextPlayerIndex = (currentPlayerOrderIndex + 1) % totalPlayers;
         const nextPlayerId = playerOrder[nextPlayerIndex];
 
         updateDoc(gameRef, {
@@ -498,3 +499,4 @@ const processTrickEnd = () => {
     
 
     
+

@@ -25,35 +25,34 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
   }, [gameState.players, gameState.user]);
 
   const playerLayout: PlayerLayout = useMemo(() => {
-    if (!me) return {};
+    if (!me || !gameState.playerOrder.length) return {};
     
     const meWithIsMe = { ...me, isMe: true };
     const layout: PlayerLayout = { bottom: meWithIsMe };
-    const myIndex = gameState.playerOrder.findIndex(pId => pId === me.id);
+    const myIndex = gameState.playerOrder.indexOf(me.id);
     const totalPlayers = gameState.playerOrder.length;
     
     const getPlayerById = (id: string) => gameState.players.find(p => p.id === id);
     
     if (myIndex === -1) return { bottom: meWithIsMe };
 
-    const playerIdsInOrder = gameState.playerOrder;
-    
+    // Anti-horário
     if (totalPlayers === 2) {
-      const topPlayerId = playerIdsInOrder[(myIndex + 1) % totalPlayers];
+      const topPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
       layout.top = getPlayerById(topPlayerId);
     }
     if (totalPlayers === 3) {
-      const leftPlayerId = playerIdsInOrder[(myIndex + 2) % totalPlayers];
+      const leftPlayerId = gameState.playerOrder[(totalPlayers + myIndex - 1) % totalPlayers];
       layout.left = getPlayerById(leftPlayerId);
-      const rightPlayerId = playerIdsInOrder[(myIndex + 1) % totalPlayers];
+      const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
       layout.right = getPlayerById(rightPlayerId);
     }
     if (totalPlayers >= 4) {
-      const leftPlayerId = playerIdsInOrder[(myIndex + 3) % totalPlayers];
+      const leftPlayerId = gameState.playerOrder[(totalPlayers + myIndex - 1) % totalPlayers];
       layout.left = getPlayerById(leftPlayerId);
-      const topPlayerId = playerIdsInOrder[(myIndex + 2) % totalPlayers];
+      const topPlayerId = gameState.playerOrder[(totalPlayers + myIndex - 2) % totalPlayers];
       layout.top = getPlayerById(topPlayerId);
-      const rightPlayerId = playerIdsInOrder[(myIndex + 1) % totalPlayers];
+      const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
       layout.right = getPlayerById(rightPlayerId);
     }
 
@@ -96,7 +95,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
           </div>
         )}
         {playerLayout.bottom && (
-          <div className="absolute bottom-4 left-4">
+          <div className="absolute bottom-16 left-4">
             <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
           </div>
         )}
