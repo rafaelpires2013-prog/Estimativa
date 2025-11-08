@@ -4,6 +4,8 @@ import { GameState, Player } from '@/lib/types';
 import { calculateScore } from '@/lib/game';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
+import { Timer } from 'lucide-react';
+
 
 interface RoundScoreSummaryProps {
   player: Player;
@@ -24,9 +26,21 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
   const currentRoundScore = bid !== null ? calculateScore(bid, tricksWon) : 0;
   const playerIndex = gameState.playerOrder.findIndex(pId => pId === player.id);
   const playerColor = PLAYER_COLORS[playerIndex % PLAYER_COLORS.length];
+  const isCurrentTurn = gameState.currentTurnPlayerId === player.id && gameState.status === 'playing';
 
   return (
-      <div className="text-white bg-black/30 rounded-md p-1 text-[10px] w-28 shadow-lg backdrop-blur-sm tabela-turno overflow-hidden">
+      <div className={cn(
+        "relative text-white bg-black/30 rounded-md p-1 text-[10px] w-28 shadow-lg backdrop-blur-sm tabela-turno overflow-hidden transition-all duration-300",
+        isCurrentTurn && "ring-2 ring-yellow-400 ring-offset-2 ring-offset-green-800 scale-110"
+      )}>
+        {isCurrentTurn && (
+             <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+                <div className="flex items-center gap-1.5 bg-yellow-400/20 text-yellow-100 px-2 py-0.5 rounded-full border border-yellow-500/50">
+                    <Timer className="h-3 w-3 animate-pulse" />
+                    <span className="text-xs font-bold">Sua vez</span>
+                </div>
+            </div>
+        )}
           <h3 className={cn(
             "font-bold text-xs text-center p-1 truncate text-white",
             playerColor
