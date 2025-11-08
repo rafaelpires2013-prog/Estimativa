@@ -70,7 +70,7 @@ export function calculateScore(bid: number, made: number): number {
 
 export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit | null): string {
     if (!trickCards || trickCards.length === 0) {
-        throw new Error("Cannot determine winner of an empty trick.");
+        throw new Error("Não é possível determinar o vencedor de uma vaza vazia.");
     }
 
     const effectiveLeadSuit = leadSuit || trickCards[0].card.suit;
@@ -79,8 +79,8 @@ export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit | null): 
     const competingCards = trickCards.filter(
         (trickCard) => trickCard.card.suit === effectiveLeadSuit
     );
-
-    // Se ninguém jogou o naipe da vaza (o que é impossível se a regra isCardPlayable for seguida),
+    
+    // Se, por algum motivo, não houver cartas do naipe principal (não deve acontecer com as regras),
     // o primeiro jogador vence por padrão.
     if (competingCards.length === 0) {
         return trickCards[0].playerId;
