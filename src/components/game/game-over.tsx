@@ -22,7 +22,7 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
     return (
         <Dialog open={true}>
             <DialogContent 
-              className="w-[95vw] max-w-3xl max-h-[80vh] flex flex-col p-4 sm:p-6 top-4 translate-y-0" 
+              className="w-[95vw] max-w-3xl h-auto top-4 bottom-4 translate-y-0 flex flex-col p-4 sm:p-6" 
               onInteractOutside={(e) => e.preventDefault()}
             >
                 <DialogHeader className="sr-only">
