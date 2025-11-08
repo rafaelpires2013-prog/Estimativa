@@ -32,7 +32,7 @@ export function PlayerHand({ cards, gameState, onCardDoubleClick }: PlayerHandPr
           return (
             <div
               key={card.id}
-              className="inline-block transition-transform duration-300 mx-[-20px] sm:mx-[-28px] hover:z-10"
+              className="inline-block transition-transform duration-300 mx-[-24px] hover:z-10"
               onDoubleClick={() => isPlayableCard && onCardDoubleClick(card)}
             >
               <PlayingCard 
