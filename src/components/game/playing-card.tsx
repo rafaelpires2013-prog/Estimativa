@@ -9,11 +9,12 @@ import { useIsMobile } from '@/hooks/use-mobile';
 interface PlayingCardProps {
   card: CardType;
   isPlayable?: boolean;
+  isSelected?: boolean;
   isDraggingDisabled?: boolean;
   style?: React.CSSProperties;
 }
 
-export function PlayingCard({ card, isPlayable = true, isDraggingDisabled = false, style }: PlayingCardProps) {
+export function PlayingCard({ card, isPlayable = true, isSelected = false, isDraggingDisabled = false, style }: PlayingCardProps) {
   const isMobile = useIsMobile();
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id: `card-${card.id}`,
@@ -44,9 +45,10 @@ export function PlayingCard({ card, isPlayable = true, isDraggingDisabled = fals
       {...cardListeners}
       {...attributes}
       className={cn(
-        'relative h-[72px] w-12 sm:h-24 sm:w-16 cursor-grab rounded-md border bg-card p-1 shadow-md transition-all duration-200 ease-out will-change-transform',
+        'relative h-[72px] w-12 sm:h-24 sm:w-16 cursor-pointer rounded-md border bg-card p-1 shadow-md transition-all duration-200 ease-out will-change-transform',
         isRed ? 'text-destructive' : 'text-foreground',
-        isPlayable ? 'hover:-translate-y-2 sm:hover:-translate-y-2 hover:shadow-xl active:cursor-grabbing' : 'opacity-50 cursor-not-allowed',
+        isPlayable ? 'hover:-translate-y-2 sm:hover:-translate-y-2' : 'opacity-50 cursor-not-allowed',
+        isSelected && 'ring-2 ring-yellow-400 ring-offset-2 scale-105 -translate-y-2',
         transform && 'z-50 rotate-0 !scale-110 shadow-2xl',
         isMobile && 'active:scale-105'
       )}

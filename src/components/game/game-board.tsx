@@ -8,8 +8,9 @@ import { BiddingModal } from './bidding-modal';
 
 interface GameBoardProps {
   gameState: GameState & { user?: { uid: string } };
-  onCardDoubleClick: (card: Card) => void;
+  onCardClick: (card: Card) => void;
   onPlaceBid: (playerId: string, bid: number) => void;
+  selectedCardId?: string | null;
 }
 
 export type PlayerPosition = 'bottom' | 'left' | 'top' | 'right';
@@ -17,7 +18,7 @@ export type PlayerLayout = {
   [key in PlayerPosition]?: Player & { isMe?: boolean };
 };
 
-export function GameBoard({ gameState, onCardDoubleClick, onPlaceBid }: GameBoardProps) {
+export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }: GameBoardProps) {
   const me = useMemo(() => {
     if (!gameState.user || !gameState.players) return null;
     return gameState.players.find(p => p.id === gameState.user!.uid);
@@ -102,7 +103,7 @@ export function GameBoard({ gameState, onCardDoubleClick, onPlaceBid }: GameBoar
       </div>
       
       <footer className="absolute bottom-4 left-0 right-0 flex justify-center items-center h-[72px] sm:h-[96px] pl-32">
-        <PlayerHand cards={me.hand} gameState={gameState} onCardDoubleClick={onCardDoubleClick} />
+        <PlayerHand cards={me.hand} gameState={gameState} onCardClick={onCardClick} selectedCardId={selectedCardId} />
       </footer>
     </div>
   );

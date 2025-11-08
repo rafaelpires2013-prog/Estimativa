@@ -11,6 +11,7 @@ import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, get
 import { useToast } from '@/hooks/use-toast';
 import { useFirebase, useUser, useMemoFirebase } from '@/firebase';
 import { validateMove } from '@/app/actions';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 import { GameBoard } from '@/components/game/game-board';
 import { GameLobby } from '@/components/game/game-lobby';
@@ -26,6 +27,8 @@ const TRICK_END_PAUSE = 4000;
 export default function GamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const isMobile = useIsMobile();
   const router = useRouter();
   const params = useParams();
   const { toast } = useToast();
@@ -276,6 +279,20 @@ export default function GamePage() {
     });
   };
 
+  const handleCardClick = (card: CardType) => {
+    if (isMobile) {
+      if (selectedCardId === card.id) {
+        handlePlayCard(card);
+        setSelectedCardId(null);
+      } else {
+        setSelectedCardId(card.id);
+      }
+    } else {
+      handlePlayCard(card);
+    }
+  };
+
+
   const handlePlayCard = async (card: CardType) => {
     if (!gameState || gameState.status !== 'playing') return;
     const me = gameState.players.find(p => p.id === user?.uid);
@@ -314,6 +331,7 @@ export default function GamePage() {
   
  const playCard = (playerId: string, card: CardType) => {
     if (!gameRef || !gameState || gameState.status !== 'playing') return;
+    setSelectedCardId(null);
 
     const playerIndex = gameState.players.findIndex(p => p.id === playerId);
     const player = gameState.players[playerIndex];
@@ -468,7 +486,7 @@ const processTrickEnd = () => {
         <OrientationLock />
         <div className="bg-green-800 min-h-screen">
           {clientGameState.status === 'lobby' && <GameLobby gameState={clientGameState} onStartGame={startGame} />}
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} onCardDoubleClick={handlePlayCard} onPlaceBid={handlePlaceBid} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} selectedCardId={selectedCardId} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={() => { /* Implement play again for online */}} />}
         </div>

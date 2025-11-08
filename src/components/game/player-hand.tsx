@@ -8,10 +8,11 @@ import { ScrollArea, ScrollBar } from '../ui/scroll-area';
 interface PlayerHandProps {
   cards: Card[];
   gameState: GameState;
-  onCardDoubleClick: (card: Card) => void;
+  onCardClick: (card: Card) => void;
+  selectedCardId?: string | null;
 }
 
-export function PlayerHand({ cards, gameState, onCardDoubleClick }: PlayerHandProps) {
+export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: PlayerHandProps) {
   const me = gameState.players.find(p => p.isMe);
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
@@ -33,11 +34,12 @@ export function PlayerHand({ cards, gameState, onCardDoubleClick }: PlayerHandPr
             <div
               key={card.id}
               className="inline-block transition-transform duration-300 mx-[-12px] hover:z-10"
-              onDoubleClick={() => isPlayableCard && onCardDoubleClick(card)}
+              onClick={() => isPlayableCard && onCardClick(card)}
             >
               <PlayingCard 
                 card={card}
                 isPlayable={isPlayableCard}
+                isSelected={card.id === selectedCardId}
                 isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
               />
             </div>
