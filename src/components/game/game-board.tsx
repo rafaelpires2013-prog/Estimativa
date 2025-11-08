@@ -67,7 +67,7 @@ export function GameBoard({ gameState, onCardDoubleClick, onPlaceBid }: GameBoar
   
   return (
     <div className="relative flex h-screen w-full flex-col overflow-hidden bg-green-800 p-2 md:p-4">
-      <header className="absolute left-0 right-0 top-2 z-20 text-center">
+      <header className="absolute left-0 right-0 top-2 z-20 text-left pl-4">
         <h1 className="font-headline text-3xl font-bold text-white drop-shadow-lg">
             Rodada {gameState.round}
         </h1>
@@ -113,5 +113,3 @@ export function GameBoard({ gameState, onCardDoubleClick, onPlaceBid }: GameBoar
     </div>
   );
 }
-
-    
