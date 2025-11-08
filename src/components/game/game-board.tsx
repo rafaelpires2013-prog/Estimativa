@@ -95,7 +95,7 @@ export function GameBoard({ gameState, onCardDoubleClick, onPlaceBid }: GameBoar
           </div>
         )}
         {playerLayout.bottom && (
-          <div className="absolute bottom-16 left-4">
+          <div className="absolute bottom-20 left-4">
             {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />}
           </div>
         )}
