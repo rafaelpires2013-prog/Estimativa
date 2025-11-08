@@ -68,27 +68,17 @@ export function calculateScore(bid: number, made: number): number {
     return made - bid;
 }
 
-export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit | null): string {
+export function getTrickWinner(trickCards: TrickCard[]): string {
     if (!trickCards || trickCards.length === 0) {
         throw new Error("Não é possível determinar o vencedor de uma vaza vazia.");
     }
 
-    const effectiveLeadSuit = leadSuit || trickCards[0].card.suit;
+    // A carta mais forte é determinada pela combinação da força do naipe e do rank.
+    const winningTrickCard = trickCards.reduce((winner, current) => {
+        const winnerStrength = SUIT_STRENGTH[winner.card.suit] * 100 + RANK_STRENGTH[winner.card.rank];
+        const currentStrength = SUIT_STRENGTH[current.card.suit] * 100 + RANK_STRENGTH[current.card.rank];
 
-    // Filtra as cartas para considerar apenas as do naipe que iniciou a vaza.
-    const competingCards = trickCards.filter(
-        (trickCard) => trickCard.card.suit === effectiveLeadSuit
-    );
-    
-    // Se, por algum motivo, não houver cartas do naipe principal (não deve acontecer com as regras),
-    // o primeiro jogador vence por padrão.
-    if (competingCards.length === 0) {
-        return trickCards[0].playerId;
-    }
-
-    // Usa 'reduce' para encontrar a carta com a maior força (rank) dentro do naipe da vaza.
-    const winningTrickCard = competingCards.reduce((winner, current) => {
-        if (RANK_STRENGTH[current.card.rank] > RANK_STRENGTH[winner.card.rank]) {
+        if (currentStrength > winnerStrength) {
             return current;
         }
         return winner;
@@ -117,5 +107,3 @@ export const getGameRules = (): string => {
           - Se um jogador erra sua estimativa, sua pontuação é a diferença entre as vazas ganhas e a estimativa (vazas ganhas - estimativa), podendo ser negativo.
   `;
 };
-
-    

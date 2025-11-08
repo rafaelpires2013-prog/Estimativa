@@ -348,7 +348,7 @@ export default function GamePage() {
     const isTrickComplete = newTrickCards.length === gameState.players.length;
 
     if (isTrickComplete) {
-      const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
+      const winnerId = getTrickWinner(newTrickCards);
       const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
 
       updateDoc(gameRef, {
@@ -495,8 +495,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
-    
-
-    
-
