@@ -12,7 +12,7 @@ interface TableAreaProps {
 }
 
 const positionStyles: Record<PlayerPosition, string> = {
-  bottom: "bottom-[-4rem] sm:bottom-[-5rem]",
+  bottom: "bottom-[-1rem] sm:bottom-[-2rem]",
   left: "left-[-2rem] sm:left-[-2rem] rotate-90",
   top: "top-[-2rem] sm:top-[-2rem] rotate-180",
   right: "right-[-2rem] sm:right-[-2rem] -rotate-90",
