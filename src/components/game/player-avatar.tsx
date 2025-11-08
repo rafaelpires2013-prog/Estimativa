@@ -18,19 +18,19 @@ export function PlayerAvatar({ player, gameState }: PlayerAvatarProps) {
   return (
     <div className={cn("relative flex flex-col items-center gap-2 transition-all duration-300", isCurrentTurn && gameState.status === 'playing' && "scale-110")}>
        {isCurrentTurn && gameState.status === 'playing' && (
-         <div className="absolute -top-6">
+         <div className="absolute -top-3 sm:-top-6">
             <Badge variant="secondary" className="flex items-center gap-1.5 bg-yellow-400/20 border-yellow-500/50 text-yellow-100">
-                <Timer className="h-4 w-4 animate-pulse" />
-                Pensando...
+                <Timer className="h-3 w-3 sm:h-4 sm:w-4 animate-pulse" />
+                <span className="text-xs sm:text-sm">Pensando...</span>
             </Badge>
          </div>
       )}
-      <Avatar className={cn("h-20 w-20 border-4", isCurrentTurn && gameState.status === 'playing' ? "border-yellow-400" : "border-transparent")}>
+      <Avatar className={cn("h-16 w-16 sm:h-20 sm:w-20 border-4", isCurrentTurn && gameState.status === 'playing' ? "border-yellow-400" : "border-transparent")}>
         <AvatarImage src={avatarUrl} alt={player.name} data-ai-hint="person portrait" />
         <AvatarFallback>{player.name.charAt(0)}</AvatarFallback>
       </Avatar>
       <div className="text-center text-white">
-        <p className="font-bold font-headline text-lg">{player.name}</p>
+        <p className="font-bold font-headline text-base sm:text-lg">{player.name}</p>
       </div>
     </div>
   );

@@ -82,7 +82,7 @@ export function GameBoard({ gameState, onCardDoubleClick, onPlaceBid }: GameBoar
       <div className="absolute inset-2 md:inset-4 pointer-events-none">
         {/* Player Avatars & Summaries */}
         {playerLayout.top && (
-          <div className="absolute top-20 sm:top-24 left-1/2 -translate-x-1/2 flex items-center gap-4">
+          <div className="absolute top-8 sm:top-24 left-1/2 -translate-x-1/2 flex items-center gap-4">
             <PlayerAvatar player={playerLayout.top} gameState={gameState} />
             {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.top} gameState={gameState} />}
           </div>
@@ -107,7 +107,7 @@ export function GameBoard({ gameState, onCardDoubleClick, onPlaceBid }: GameBoar
         )}
       </div>
       
-      <footer className="absolute bottom-4 left-0 right-0 flex justify-center items-center h-[110px] sm:h-[180px] pl-32">
+      <footer className="absolute bottom-4 left-0 right-0 flex justify-center items-center h-[72px] sm:h-[96px] pl-32">
         <PlayerHand cards={me.hand} gameState={gameState} onCardDoubleClick={onCardDoubleClick} />
       </footer>
     </div>
