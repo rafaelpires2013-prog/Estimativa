@@ -12,10 +12,10 @@ interface TableAreaProps {
 }
 
 const positionStyles: Record<PlayerPosition, string> = {
-  bottom: "bottom-[-3rem] sm:bottom-[-4rem]",
-  left: "left-[-3rem] sm:left-[-4rem] rotate-90",
-  top: "top-[-3rem] sm:top-[-4rem] rotate-180",
-  right: "right-[-3rem] sm:right-[-4rem] -rotate-90",
+  bottom: "bottom-[-4rem] sm:bottom-[-4rem]",
+  left: "left-[-4rem] sm:left-[-4rem] rotate-90",
+  top: "top-[-4rem] sm:top-[-4rem] rotate-180",
+  right: "right-[-4rem] sm:right-[-4rem] -rotate-90",
 };
 
 // Encontra a posição de um jogador no layout
