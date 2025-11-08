@@ -37,24 +37,24 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
     
     if (myIndex === -1) return { bottom: meWithIsMe };
 
-    // Anti-horário
+    // Horário (Clockwise)
     if (totalPlayers === 2) {
       const topPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
       layout.top = getPlayerById(topPlayerId);
     }
     if (totalPlayers === 3) {
-      const rightPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
-      layout.right = getPlayerById(rightPlayerId);
-      const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+      const leftPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
       layout.left = getPlayerById(leftPlayerId);
+      const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+      layout.right = getPlayerById(rightPlayerId);
     }
     if (totalPlayers >= 4) {
-      const rightPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
-      layout.right = getPlayerById(rightPlayerId);
+      const leftPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
+      layout.left = getPlayerById(leftPlayerId);
       const topPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
       layout.top = getPlayerById(topPlayerId);
-      const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-      layout.left = getPlayerById(leftPlayerId);
+      const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+      layout.right = getPlayerById(rightPlayerId);
     }
 
     return layout;
@@ -108,5 +108,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
     </div>
   );
 }
+
+    
 
     

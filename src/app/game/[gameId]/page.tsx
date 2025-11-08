@@ -219,7 +219,7 @@ export default function GamePage() {
     const { players, roundStartPlayerId, playerOrder } = gameState;
     
     const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex - 1 + playerOrder.length) % playerOrder.length;
+    const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % playerOrder.length;
     const newRoundStartPlayerId = playerOrder[newRoundStartPlayerIndex];
     
     let deck = gameState.deck;
@@ -362,7 +362,7 @@ export default function GamePage() {
         const { playerOrder } = gameState;
         const totalPlayers = playerOrder.length;
         const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
-        const nextPlayerIndex = (currentPlayerOrderIndex - 1 + totalPlayers) % totalPlayers;
+        const nextPlayerIndex = (currentPlayerOrderIndex + 1) % totalPlayers;
         const nextPlayerId = playerOrder[nextPlayerIndex];
 
         updateDoc(gameRef, {
@@ -497,4 +497,6 @@ const processTrickEnd = () => {
 }
 
     
+    
+
     
