@@ -435,11 +435,12 @@ const processTrickEnd = () => {
       <DndContext onDragEnd={handleDragEnd}>
         <OrientationLock />
         <div className="bg-green-800 min-h-screen">
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && meWithProps && <GameBoard gameState={clientGameState as GameState & { user: {uid: string} }} onCardDoubleClick={handlePlayCard} />}
-          {clientGameState.status === 'bidding' && <BiddingModal gameState={clientGameState} onPlaceBid={handlePlaceBid} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && meWithProps && <GameBoard gameState={clientGameState as GameState & { user: {uid: string} }} onCardDoubleClick={handlePlayCard} onPlaceBid={handlePlaceBid} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={playAgain} />}
         </div>
       </DndContext>
   );
 }
+
+    
