@@ -73,28 +73,26 @@ export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit | null): 
         throw new Error("Cannot determine winner of an empty trick.");
     }
 
-    // O naipe da vaza é o da primeira carta jogada.
     const effectiveLeadSuit = leadSuit || trickCards[0].card.suit;
 
-    // Filtra apenas as cartas que são do naipe da vaza.
+    // Filtra as cartas para considerar apenas as do naipe que iniciou a vaza.
     const competingCards = trickCards.filter(
         (trickCard) => trickCard.card.suit === effectiveLeadSuit
     );
 
-    // Se por algum motivo ninguém jogou o naipe da vaza (o que só aconteceria se o primeiro jogador jogasse e os outros não),
-    // o vencedor é o primeiro jogador. Mas com a lógica de `isCardPlayable`, isso não deve ocorrer.
+    // Se ninguém jogou o naipe da vaza (o que é impossível se a regra isCardPlayable for seguida),
+    // o primeiro jogador vence por padrão.
     if (competingCards.length === 0) {
         return trickCards[0].playerId;
     }
 
-    // Encontra a carta mais forte entre as que competem.
-    let winningTrickCard = competingCards.reduce((winner, current) => {
+    // Usa 'reduce' para encontrar a carta com a maior força (rank) dentro do naipe da vaza.
+    const winningTrickCard = competingCards.reduce((winner, current) => {
         if (RANK_STRENGTH[current.card.rank] > RANK_STRENGTH[winner.card.rank]) {
             return current;
         }
         return winner;
-    }, competingCards[0]);
-
+    });
 
     return winningTrickCard.playerId;
 }
