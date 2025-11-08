@@ -86,3 +86,13 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@media (max-width: 600px) {
+  .tabela-turno {
+    /* A escala é aplicada aqui para afetar a tabela de turno em telas pequenas */
+  }
+  .tabela-rodada {
+    transform: scale(0.7);
+    transform-origin: top left;
+  }
+}
