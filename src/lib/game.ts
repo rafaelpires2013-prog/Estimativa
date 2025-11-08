@@ -73,15 +73,20 @@ export function getTrickWinner(trickCards: TrickCard[]): string {
     throw new Error("Não é possível determinar o vencedor de uma vaza vazia.");
   }
 
+  // Encontra a carta mais forte na mesa com base na hierarquia de naipes e, em seguida, de ranks.
   const winningCard = trickCards.reduce((winner, current) => {
-    const winnerStrength =
-      SUIT_STRENGTH[winner.card.suit] * 100 +
-      RANK_STRENGTH[winner.card.rank];
-    const currentStrength =
-      SUIT_STRENGTH[current.card.suit] * 100 +
-      RANK_STRENGTH[current.card.rank];
-
-    return currentStrength > winnerStrength ? current : winner;
+    const winnerSuitStrength = SUIT_STRENGTH[winner.card.suit];
+    const currentSuitStrength = SUIT_STRENGTH[current.card.suit];
+    
+    // Se os naipes são diferentes, a carta com o naipe mais forte vence.
+    if (winnerSuitStrength !== currentSuitStrength) {
+        return currentSuitStrength > winnerSuitStrength ? current : winner;
+    }
+    
+    // Se os naipes são iguais, a carta com o rank mais forte vence.
+    const winnerRankStrength = RANK_STRENGTH[winner.card.rank];
+    const currentRankStrength = RANK_STRENGTH[current.card.rank];
+    return currentRankStrength > winnerRankStrength ? current : winner;
   });
 
   return winningCard.playerId;
