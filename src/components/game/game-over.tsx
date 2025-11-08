@@ -1,4 +1,6 @@
-import { GameState, Player } from '@/lib/types';
+'use client';
+
+import { GameState } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Trophy } from 'lucide-react';
@@ -34,7 +36,7 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
                     </div>
                 </DialogHeader>
                 
-                <ScrollArea>
+                <ScrollArea className="flex-grow min-h-0">
                     <Scoreboard gameState={gameState} />
                 </ScrollArea>
 
