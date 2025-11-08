@@ -462,7 +462,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
-    
-
-    
