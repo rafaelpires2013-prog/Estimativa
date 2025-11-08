@@ -25,7 +25,7 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
               className="w-[95vw] max-w-3xl max-h-[80vh] flex flex-col p-4 sm:p-6 top-4 translate-y-0" 
               onInteractOutside={(e) => e.preventDefault()}
             >
-                <DialogHeader className="text-center">
+                <DialogHeader className="text-center sr-only">
                      <DialogTitle className="text-2xl font-bold font-headline flex justify-center items-center gap-2">
                         <Trophy className="h-8 w-8 text-amber-400" />
                         Fim de Jogo!
@@ -33,11 +33,9 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
                     <DialogDescription className="text-lg">O vencedor é <span className="font-bold">{winner.name}</span></DialogDescription>
                 </DialogHeader>
                 
-                <div className="flex-grow min-h-0">
-                    <ScrollArea className="h-full">
-                        <Scoreboard gameState={gameState} />
-                    </ScrollArea>
-                </div>
+                <ScrollArea className="flex-grow min-h-0">
+                    <Scoreboard gameState={gameState} />
+                </ScrollArea>
 
                 <DialogFooter className="flex-row justify-end gap-2 mt-auto pt-4 border-t">
                     <Button onClick={() => router.push('/')} variant="outline">Voltar ao Menu</Button>

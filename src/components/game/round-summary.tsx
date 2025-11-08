@@ -23,11 +23,9 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
                 <DialogHeader className="sr-only">
                     <DialogTitle>Resumo da Rodada</DialogTitle>
                 </DialogHeader>
-                <div className="flex-grow min-h-0">
-                    <ScrollArea className="h-full">
-                        <Scoreboard gameState={gameState} />
-                    </ScrollArea>
-                </div>
+                <ScrollArea className="flex-grow min-h-0">
+                    <Scoreboard gameState={gameState} />
+                </ScrollArea>
                 <DialogFooter className="pt-4 mt-auto border-t">
                     {me?.isHost ? (
                         <Button onClick={onNextRound}>
