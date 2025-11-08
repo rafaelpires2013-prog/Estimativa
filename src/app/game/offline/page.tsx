@@ -55,7 +55,7 @@ export default function OfflineGamePage() {
     const bot3: Player = { id: 'bot3', name: 'Bot 3', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
     
     const players = [humanPlayer, bot2, bot3];
-    const playerOrder = [humanPlayer.id, bot2.id, bot3.id]; // Clockwise
+    const playerOrder = [humanPlayer.id, bot2.id, bot3.id]; // Anti-Clockwise from player
 
     setGameState({
       id: 'offline-game',
@@ -166,7 +166,7 @@ export default function OfflineGamePage() {
         const { players, roundStartPlayerId, playerOrder } = prev;
         
         const lastRoundStartPlayerIndex = playerOrder.indexOf(roundStartPlayerId);
-        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex + 1) % playerOrder.length;
+        const newRoundStartPlayerIndex = (lastRoundStartPlayerIndex - 1 + playerOrder.length) % playerOrder.length;
         const newRoundStartPlayerId = playerOrder[newRoundStartPlayerIndex];
         
         let deck = prev.deck;
@@ -293,7 +293,7 @@ export default function OfflineGamePage() {
             const { playerOrder } = prev;
             const totalPlayers = playerOrder.length;
             const currentPlayerOrderIndex = playerOrder.indexOf(playerId);
-            const nextPlayerIndex = (currentPlayerOrderIndex + 1) % totalPlayers;
+            const nextPlayerIndex = (currentPlayerOrderIndex - 1 + totalPlayers) % totalPlayers;
             const nextPlayerId = playerOrder[nextPlayerIndex];
             return {
                 ...prev,
