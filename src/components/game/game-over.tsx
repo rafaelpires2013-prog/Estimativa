@@ -31,7 +31,7 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
                     </div>
                 </DialogHeader>
                 
-                <ScrollArea className="my-4">
+                <ScrollArea className="my-2">
                     <Scoreboard gameState={gameState} />
                 </ScrollArea>
 
