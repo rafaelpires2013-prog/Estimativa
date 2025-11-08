@@ -67,3 +67,5 @@ export function PlayingCard({ card, isPlayable = true, isSelected = false, isDra
     </div>
   );
 }
+
+    

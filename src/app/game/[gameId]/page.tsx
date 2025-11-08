@@ -118,7 +118,8 @@ export default function GamePage() {
         bid: null,
         tricksWon: 0,
         isDisconnected: false,
-        isHost: (gameState.players || []).length === 0, // First player is the host
+        isHost: (gameState.players || []).length === 0, // First player is the host,
+        isMe: true,
       };
       
       const currentScores = gameState.scores || {};
@@ -347,7 +348,7 @@ export default function GamePage() {
     const isTrickComplete = newTrickCards.length === gameState.players.length;
 
     if (isTrickComplete) {
-      const winnerId = getTrickWinner(newTrickCards);
+      const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
       const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
 
       updateDoc(gameRef, {
@@ -493,5 +494,7 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    
 
     

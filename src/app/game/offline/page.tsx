@@ -280,7 +280,7 @@ export default function OfflineGamePage() {
         const isTrickComplete = newTrickCards.length === prev.players.length;
 
         if (isTrickComplete) {
-            const winnerId = getTrickWinner(newTrickCards);
+            const winnerId = getTrickWinner(newTrickCards, newLeadSuit);
             const updatedTrick = { cards: newTrickCards, leadSuit: newLeadSuit, winnerId: winnerId };
             return {
                 ...prev,
@@ -461,5 +461,7 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    
 
     

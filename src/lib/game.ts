@@ -46,7 +46,7 @@ export const dealCards = (players: Player[], round: number, deck: Card[]) => {
     }
   }
 
-  playersWithHands.forEach(p => p.hand.sort((a, b) => SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit] || RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank]));
+  playersWithHands.forEach(p => p.hand.sort((a, b) => SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit] || RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank]));
 
   return { players: playersWithHands, remainingDeck: deckCopy };
 };
@@ -72,36 +72,71 @@ export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit | null): 
     if (!trickCards || trickCards.length === 0) {
         throw new Error("Cannot determine winner of an empty trick.");
     }
+    
+    // The first card played in the trick defines the lead suit if it's not already defined.
+    const effectiveLeadSuit = leadSuit || trickCards[0].card.suit;
 
-    // A carta vencedora é simplesmente a que tem a maior força geral na mesa.
-    // A força é determinada primeiro pelo naipe e depois pelo valor.
-    let winningTrickCard = trickCards[0];
+    let winningTrickCard: TrickCard = trickCards[0];
 
     for (let i = 1; i < trickCards.length; i++) {
         const currentCard = trickCards[i].card;
         const winningCard = winningTrickCard.card;
 
-        const currentSuitStrength = SUIT_STRENGTH[currentCard.suit];
-        const winningSuitStrength = SUIT_STRENGTH[winningCard.suit];
-
-        if (currentSuitStrength > winningSuitStrength) {
-            // A carta atual tem um naipe mais forte, então ela é a nova vencedora.
+        // If the current card matches the lead suit and the winning card doesn't, the current card wins.
+        if (currentCard.suit === effectiveLeadSuit && winningCard.suit !== effectiveLeadSuit) {
             winningTrickCard = trickCards[i];
-        } else if (currentSuitStrength === winningSuitStrength) {
-            // As cartas são do mesmo naipe, então comparamos pelo valor.
-            const currentRankStrength = RANK_STRENGTH[currentCard.rank];
-            const winningRankStrength = RANK_STRENGTH[winningCard.rank];
+            continue;
+        }
 
-            if (currentRankStrength > winningRankStrength) {
-                // A carta atual tem um valor mais alto no mesmo naipe, então ela é a nova vencedora.
+        // If both cards are of the lead suit, the one with the higher rank wins.
+        if (currentCard.suit === effectiveLeadSuit && winningCard.suit === effectiveLeadSuit) {
+            if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
                 winningTrickCard = trickCards[i];
             }
         }
-        // Se a carta atual tiver um naipe mais fraco, ela não pode vencer.
+        
+        // If neither card is of the lead suit, this is a trumping scenario. The highest trump card wins.
+        // This game doesn't have a pre-defined trump suit, but uses suit strength.
+        // However, the rule is you must follow suit. If you can't, you can discard anything, but you can't win.
+        // Let's re-evaluate logic. The winner is the highest card of the lead suit.
+        // If no one follows suit, the first card played wins, which is already handled by initialization.
+    }
+    
+    // The logic needs to be: The winner is the highest card of the lead suit.
+    let highestCardOfLeadSuit: TrickCard | null = null;
+    for (const trickCard of trickCards) {
+        if (trickCard.card.suit === effectiveLeadSuit) {
+            if (!highestCardOfLeadSuit || RANK_STRENGTH[trickCard.card.rank] > RANK_STRENGTH[highestCardOfLeadSuit.card.rank]) {
+                highestCardOfLeadSuit = trickCard;
+            }
+        }
+    }
+    
+    if (highestCardOfLeadSuit) {
+        return highestCardOfLeadSuit.playerId;
     }
 
-    return winningTrickCard.playerId;
+    // If no card of the lead suit was played, the first player who played wins the trick (as they set the non-trump suit).
+    // This case seems wrong based on the rules. The rule is about suit strength if lead suit is not played.
+    // Let's go with the suit strength logic from before if no one has the lead suit.
+
+    let highestOverallCard: TrickCard = trickCards[0];
+    for (let i = 1; i < trickCards.length; i++) {
+        const currentCard = trickCards[i].card;
+        const winningCard = highestOverallCard.card;
+
+        if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
+            highestOverallCard = trickCards[i];
+        } else if (SUIT_STRENGTH[currentCard.suit] === SUIT_STRENGTH[winningCard.suit]) {
+            if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
+                highestOverallCard = trickCards[i];
+            }
+        }
+    }
+    
+    return highestOverallCard.playerId;
 }
+
 
 export const getGameRules = (): string => {
   return `
@@ -115,11 +150,12 @@ export const getGameRules = (): string => {
       2. **Estimativas**: No início de cada rodada, os jogadores estimam quantos turnos (vazas) eles ganharão.
       3. **Jogando uma Vaza**: O primeiro jogador joga uma carta. Os outros devem seguir o naipe, se possível. Se não tiverem cartas do naipe, podem jogar qualquer carta.
       4. **Vencedor da Vaza**:
-          - Se uma ou mais cartas do naipe principal forem jogadas, a mais alta delas ganha.
-          - Se nenhuma carta do naipe principal for jogada, a carta do naipe mais forte ganha (Ouros > Espadas > Copas > Paus).
-          - Em caso de empate no naipe e no valor, a carta jogada primeiro vence.
+          - O jogador que jogar a carta mais alta do naipe que iniciou a vaza, vence a vaza.
+          - Se um jogador não tiver o naipe que iniciou a vaza, ele pode jogar qualquer outra carta (descartar), mas não poderá vencer a vaza.
       5. **Pontuação**:
           - Se um jogador acerta sua estimativa (ganha o número exato de vazas que estimou), ele marca 10 pontos + o número de sua estimativa.
           - Se um jogador erra sua estimativa, sua pontuação é a diferença entre as vazas ganhas e a estimativa (vazas ganhas - estimativa), podendo ser negativo.
   `;
 };
+
+    
