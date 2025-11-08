@@ -2,7 +2,7 @@
 
 import { GameState } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Trophy } from 'lucide-react';
 import { Scoreboard } from './scoreboard';
 import { useRouter } from 'next/navigation';
@@ -26,13 +26,11 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
               onInteractOutside={(e) => e.preventDefault()}
             >
                 <DialogHeader className="text-center">
-                    <div className="flex justify-center items-center gap-4 text-center">
-                        <Trophy className="h-16 w-16 text-amber-400" />
-                        <div>
-                            <DialogTitle className="text-2xl font-bold font-headline">Fim de Jogo!</DialogTitle>
-                            <DialogDescription className="text-lg">O vencedor é <span className="font-bold">{winner.name}</span></DialogDescription>
-                        </div>
-                    </div>
+                     <DialogTitle className="text-2xl font-bold font-headline flex justify-center items-center gap-2">
+                        <Trophy className="h-8 w-8 text-amber-400" />
+                        Fim de Jogo!
+                    </DialogTitle>
+                    <DialogDescription className="text-lg">O vencedor é <span className="font-bold">{winner.name}</span></DialogDescription>
                 </DialogHeader>
                 
                 <div className="flex-grow min-h-0">
@@ -41,12 +39,12 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
                     </ScrollArea>
                 </div>
 
-                <div className="flex justify-end gap-2 mt-auto pt-4 border-t">
+                <DialogFooter className="flex-row justify-end gap-2 mt-auto pt-4 border-t">
                     <Button onClick={() => router.push('/')} variant="outline">Voltar ao Menu</Button>
                     {me?.isHost && (
                         <Button onClick={onPlayAgain}>Jogar Novamente</Button>
                     )}
-                </div>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     );

@@ -16,15 +16,7 @@ export function Scoreboard({ gameState, showRoundInfo = false }: ScoreboardProps
   const rounds = Array.from({ length: MAX_ROUNDS }, (_, i) => i + 1);
 
   return (
-    <Card className="shadow-lg w-full">
-      <CardHeader className="p-4">
-        <div className="flex justify-between items-center">
-            <CardTitle className="font-headline text-xl">Placar do Jogo</CardTitle>
-            {showRoundInfo && (
-                <CardDescription>Fim da Rodada {gameState.round}</CardDescription>
-            )}
-        </div>
-      </CardHeader>
+    <Card className="shadow-lg w-full border-none shadow-none">
       <CardContent className="p-0">
         <ScrollArea>
           <Table className="min-w-max text-xs">
