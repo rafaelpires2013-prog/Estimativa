@@ -81,22 +81,22 @@ export function GameBoard({ gameState, onCardDoubleClick, onPlaceBid }: GameBoar
         {/* Player Summaries */}
         {playerLayout.top && (
           <div className="absolute top-2 sm:top-4 left-1/2 -translate-x-1/2">
-            {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.top} gameState={gameState} />}
+            <RoundScoreSummary player={playerLayout.top} gameState={gameState} />
           </div>
         )}
         {playerLayout.left && (
           <div className="absolute left-4 top-1/3 -translate-y-1/2">
-            {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.left} gameState={gameState} />}
+            <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
           </div>
         )}
          {playerLayout.right && (
           <div className="absolute right-4 top-1/3 -translate-y-1/2">
-            {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.right} gameState={gameState} />}
+            <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
           </div>
         )}
         {playerLayout.bottom && (
-          <div className="absolute bottom-16 left-4">
-            {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />}
+          <div className="absolute bottom-4 left-4">
+            <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
           </div>
         )}
       </div>
