@@ -44,23 +44,23 @@ export function PlayingCard({ card, isPlayable = true, isDraggingDisabled = fals
       {...cardListeners}
       {...attributes}
       className={cn(
-        'relative h-24 w-[72px] sm:h-36 sm:w-24 cursor-grab rounded-lg border-2 bg-card p-1 shadow-lg transition-all duration-200 ease-out will-change-transform',
+        'relative h-[72px] w-12 sm:h-24 sm:w-16 cursor-grab rounded-md border bg-card p-1 shadow-md transition-all duration-200 ease-out will-change-transform',
         isRed ? 'text-destructive' : 'text-foreground',
-        isPlayable ? 'hover:-translate-y-2 sm:hover:-translate-y-4 hover:shadow-2xl active:cursor-grabbing' : 'opacity-50 cursor-not-allowed',
+        isPlayable ? 'hover:-translate-y-2 sm:hover:-translate-y-2 hover:shadow-xl active:cursor-grabbing' : 'opacity-50 cursor-not-allowed',
         transform && 'z-50 rotate-0 !scale-110 shadow-2xl',
         isMobile && 'active:scale-105'
       )}
     >
-      <div className="absolute top-0.5 left-1 text-sm sm:text-xl font-bold font-headline">{card.rank}</div>
-      <div className="absolute top-1 right-1 sm:top-2 sm:right-2">
-        <SuitIcon className="h-2 w-2 sm:h-4 sm:w-4" />
+      <div className="absolute top-0 left-0.5 text-xs sm:text-base font-bold font-headline">{card.rank}</div>
+      <div className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1">
+        <SuitIcon className="h-1.5 w-1.5 sm:h-2 sm:w-2" />
       </div>
-      <div className="absolute bottom-0.5 right-1 text-sm sm:text-xl font-bold font-headline transform rotate-180">{card.rank}</div>
-      <div className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2 transform rotate-180">
-        <SuitIcon className="h-2 w-2 sm:h-4 sm:w-4" />
+      <div className="absolute bottom-0 right-0.5 text-xs sm:text-base font-bold font-headline transform rotate-180">{card.rank}</div>
+      <div className="absolute bottom-0.5 left-0.5 sm:bottom-1 sm:left-1 transform rotate-180">
+        <SuitIcon className="h-1.5 w-1.5 sm:h-2 sm:w-2" />
       </div>
       <div className="flex h-full w-full items-center justify-center">
-        <SuitIcon className="h-5 w-5 sm:h-10 sm:w-10" />
+        <SuitIcon className="h-4 w-4 sm:h-5 sm:w-5" />
       </div>
     </div>
   );

@@ -12,10 +12,10 @@ interface TableAreaProps {
 }
 
 const positionStyles: Record<PlayerPosition, string> = {
-  bottom: "bottom-[-2rem] sm:bottom-[-4rem]",
-  left: "left-[-2rem] sm:left-[-4rem] rotate-90",
-  top: "top-[-2rem] sm:top-[-4rem] rotate-180",
-  right: "right-[-2rem] sm:right-[-4rem] -rotate-90",
+  bottom: "bottom-[-1rem] sm:bottom-[-2rem]",
+  left: "left-[-1rem] sm:left-[-2rem] rotate-90",
+  top: "top-[-1rem] sm:top-[-2rem] rotate-180",
+  right: "right-[-1rem] sm:right-[-2rem] -rotate-90",
 };
 
 // Encontra a posição de um jogador no layout
@@ -37,21 +37,21 @@ export function TableArea({ gameState, playerLayout }: TableAreaProps) {
     <div
       ref={setNodeRef}
       className={cn(
-        "relative flex h-48 w-48 sm:h-64 sm:w-64 md:h-80 md:w-80 items-center justify-center rounded-full border-4 border-dashed bg-blue-500/20 transition-all duration-300",
+        "relative flex h-32 w-32 sm:h-48 sm:w-48 items-center justify-center rounded-full border-4 border-dashed bg-blue-500/20 transition-all duration-300",
         isOver ? "border-primary bg-primary/10" : "border-blue-400"
       )}
     >
       {gameState.currentTrick.cards.length === 0 && (
          <div className="text-center text-gray-300 px-4">
-           <p className="font-bold font-headline">Arraste a carta aqui</p>
+           <p className="font-bold font-headline text-sm">Arraste a carta aqui</p>
            {leadSuit && (
             <div className="flex items-center justify-center gap-2 mt-1">
-                <p>Naipe do turno:</p>
-                <div className={cn("flex items-center justify-center h-6 w-6 rounded-full", leadSuit === 'hearts' || leadSuit === 'diamonds' ? 'bg-destructive/20 text-destructive' : 'bg-primary/20 text-primary')}>
-                    {leadSuit === 'spades' && <Icons.spade className="h-4 w-4" />}
-                    {leadSuit === 'hearts' && <Icons.heart className="h-4 w-4" />}
-                    {leadSuit === 'diamonds' && <Icons.diamond className="h-4 w-4" />}
-                    {leadSuit === 'clubs' && <Icons.club className="h-4 w-4" />}
+                <p className="text-xs">Naipe:</p>
+                <div className={cn("flex items-center justify-center h-5 w-5 rounded-full", leadSuit === 'hearts' || leadSuit === 'diamonds' ? 'bg-destructive/20 text-destructive' : 'bg-primary/20 text-primary')}>
+                    {leadSuit === 'spades' && <Icons.spade className="h-3 w-3" />}
+                    {leadSuit === 'hearts' && <Icons.heart className="h-3 w-3" />}
+                    {leadSuit === 'diamonds' && <Icons.diamond className="h-3 w-3" />}
+                    {leadSuit === 'clubs' && <Icons.club className="h-3 w-3" />}
                 </div>
             </div>
            )}
