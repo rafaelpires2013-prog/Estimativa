@@ -14,8 +14,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
   const currentRoundScore = bid !== null ? calculateScore(bid, tricksWon) : 0;
 
   return (
-    <div className="tabela-turno origin-top-left sm:origin-top-right">
-      <div className="text-white bg-black/30 rounded-md p-1 text-[10px] w-28 shadow-lg backdrop-blur-sm">
+      <div className="text-white bg-black/30 rounded-md p-1 text-[10px] w-28 shadow-lg backdrop-blur-sm tabela-turno">
           <h3 className="font-bold text-xs text-center pb-0.5 border-b border-white/20 truncate px-1">{player.name}</h3>
           <Table>
               <TableBody>
@@ -34,6 +33,5 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
               </TableBody>
           </Table>
       </div>
-    </div>
   );
 }
