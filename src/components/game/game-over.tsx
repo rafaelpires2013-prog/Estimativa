@@ -23,16 +23,16 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
               className="w-[95vw] max-w-3xl max-h-[80vh] flex flex-col p-4 sm:p-6 top-4 translate-y-0" 
               onInteractOutside={(e) => e.preventDefault()}
             >
-                <DialogHeader className="text-center">
-                    <DialogTitle className="font-headline text-4xl">Fim de Jogo!</DialogTitle>
-                    <div className="flex justify-center items-center gap-4 pt-4">
-                        <Trophy className="h-16 w-16 text-amber-400" />
-                        <div>
-                            <DialogDescription className="text-lg">O vencedor é</DialogDescription>
-                            <p className="text-2xl font-bold font-headline">{winner.name}</p>
-                        </div>
-                    </div>
+                <DialogHeader className="text-center sr-only">
+                    <DialogTitle>Fim de Jogo!</DialogTitle>
                 </DialogHeader>
+                <div className="flex justify-center items-center gap-4 pt-4 text-center">
+                    <Trophy className="h-16 w-16 text-amber-400" />
+                    <div>
+                        <DialogDescription className="text-lg">O vencedor é</DialogDescription>
+                        <p className="text-2xl font-bold font-headline">{winner.name}</p>
+                    </div>
+                </div>
                 
                 <ScrollArea className="my-2">
                     <Scoreboard gameState={gameState} />
