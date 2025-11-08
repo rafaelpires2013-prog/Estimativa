@@ -69,22 +69,22 @@ export function calculateScore(bid: number, made: number): number {
 }
 
 export function getTrickWinner(trickCards: TrickCard[]): string {
-    if (!trickCards || trickCards.length === 0) {
-        throw new Error("Não é possível determinar o vencedor de uma vaza vazia.");
-    }
+  if (!trickCards || trickCards.length === 0) {
+    throw new Error("Não é possível determinar o vencedor de uma vaza vazia.");
+  }
 
-    // A carta mais forte é determinada pela combinação da força do naipe e do rank.
-    const winningTrickCard = trickCards.reduce((winner, current) => {
-        const winnerStrength = SUIT_STRENGTH[winner.card.suit] * 100 + RANK_STRENGTH[winner.card.rank];
-        const currentStrength = SUIT_STRENGTH[current.card.suit] * 100 + RANK_STRENGTH[current.card.rank];
+  const winningCard = trickCards.reduce((winner, current) => {
+    const winnerStrength =
+      SUIT_STRENGTH[winner.card.suit] * 100 +
+      RANK_STRENGTH[winner.card.rank];
+    const currentStrength =
+      SUIT_STRENGTH[current.card.suit] * 100 +
+      RANK_STRENGTH[current.card.rank];
 
-        if (currentStrength > winnerStrength) {
-            return current;
-        }
-        return winner;
-    });
+    return currentStrength > winnerStrength ? current : winner;
+  });
 
-    return winningTrickCard.playerId;
+  return winningCard.playerId;
 }
 
 
@@ -100,8 +100,8 @@ export const getGameRules = (): string => {
       2. **Estimativas**: No início de cada rodada, os jogadores estimam quantos turnos (vazas) eles ganharão.
       3. **Jogando uma Vaza**: O primeiro jogador joga uma carta. Os outros devem seguir o naipe, se possível. Se não tiverem cartas do naipe, podem jogar qualquer carta.
       4. **Vencedor da Vaza**:
-          - O jogador que jogar a carta mais alta do naipe que iniciou a vaza, vence a vaza.
-          - Se um jogador não tiver o naipe que iniciou a vaza, ele pode jogar qualquer outra carta (descartar), mas não poderá vencer a vaza.
+          - A carta mais forte jogada na mesa vence a vaza, seguindo a hierarquia de naipes e ranks.
+          - Exemplo: Se o naipe mais forte na mesa for Espadas, a carta de Espadas de maior rank vence. Se um 7 de Ouros for jogado e as outras cartas forem de naipes inferiores (Espadas, Copas, Paus), o 7 de Ouros vence.
       5. **Pontuação**:
           - Se um jogador acerta sua estimativa (ganha o número exato de vazas que estimou), ele marca 10 pontos + o número de sua estimativa.
           - Se um jogador erra sua estimativa, sua pontuação é a diferença entre as vazas ganhas e a estimativa (vazas ganhas - estimativa), podendo ser negativo.

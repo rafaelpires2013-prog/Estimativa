@@ -17,11 +17,11 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
 
+  // A ordenação aqui foi removida. As cartas agora mantêm sua ordem natural.
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
-      isCardPlayable(b, cards, leadSuit) ? 1 : -1
-    ), [cards, leadSuit]);
-
+      (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank])
+    ), [cards]);
 
   return (
     <ScrollArea className="w-full whitespace-nowrap">
