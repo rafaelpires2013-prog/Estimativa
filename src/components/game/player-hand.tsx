@@ -1,7 +1,7 @@
 'use client';
 import { Card, GameState } from '@/lib/types';
 import { PlayingCard } from './playing-card';
-import { isCardPlayable } from '@/lib/game';
+import { isCardPlayable, SUIT_STRENGTH, RANK_STRENGTH } from '@/lib/game';
 import { useMemo } from 'react';
 import { ScrollArea, ScrollBar } from '../ui/scroll-area';
 
@@ -17,10 +17,9 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
 
-  // A ordenação aqui foi removida. As cartas agora mantêm sua ordem natural.
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
-      (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank])
+      (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
     ), [cards]);
 
   return (
