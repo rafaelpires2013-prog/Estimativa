@@ -72,69 +72,33 @@ export function getTrickWinner(trickCards: TrickCard[], leadSuit: Suit | null): 
     if (!trickCards || trickCards.length === 0) {
         throw new Error("Cannot determine winner of an empty trick.");
     }
-    
-    // The first card played in the trick defines the lead suit if it's not already defined.
+
     const effectiveLeadSuit = leadSuit || trickCards[0].card.suit;
 
-    let winningTrickCard: TrickCard = trickCards[0];
+    // Filter for cards that match the lead suit. These are the only ones that can win.
+    const competingCards = trickCards.filter(
+        (trickCard) => trickCard.card.suit === effectiveLeadSuit
+    );
 
-    for (let i = 1; i < trickCards.length; i++) {
-        const currentCard = trickCards[i].card;
+    // If no one followed the lead suit, the first person who played wins.
+    // This shouldn't happen based on the rules if the first card sets the suit,
+    // but it's a safe fallback.
+    if (competingCards.length === 0) {
+        return trickCards[0].playerId;
+    }
+
+    // From the competing cards, find the one with the highest rank.
+    let winningTrickCard = competingCards[0];
+    for (let i = 1; i < competingCards.length; i++) {
+        const currentCard = competingCards[i].card;
         const winningCard = winningTrickCard.card;
 
-        // If the current card matches the lead suit and the winning card doesn't, the current card wins.
-        if (currentCard.suit === effectiveLeadSuit && winningCard.suit !== effectiveLeadSuit) {
-            winningTrickCard = trickCards[i];
-            continue;
-        }
-
-        // If both cards are of the lead suit, the one with the higher rank wins.
-        if (currentCard.suit === effectiveLeadSuit && winningCard.suit === effectiveLeadSuit) {
-            if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
-                winningTrickCard = trickCards[i];
-            }
-        }
-        
-        // If neither card is of the lead suit, this is a trumping scenario. The highest trump card wins.
-        // This game doesn't have a pre-defined trump suit, but uses suit strength.
-        // However, the rule is you must follow suit. If you can't, you can discard anything, but you can't win.
-        // Let's re-evaluate logic. The winner is the highest card of the lead suit.
-        // If no one follows suit, the first card played wins, which is already handled by initialization.
-    }
-    
-    // The logic needs to be: The winner is the highest card of the lead suit.
-    let highestCardOfLeadSuit: TrickCard | null = null;
-    for (const trickCard of trickCards) {
-        if (trickCard.card.suit === effectiveLeadSuit) {
-            if (!highestCardOfLeadSuit || RANK_STRENGTH[trickCard.card.rank] > RANK_STRENGTH[highestCardOfLeadSuit.card.rank]) {
-                highestCardOfLeadSuit = trickCard;
-            }
+        if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
+            winningTrickCard = competingCards[i];
         }
     }
-    
-    if (highestCardOfLeadSuit) {
-        return highestCardOfLeadSuit.playerId;
-    }
 
-    // If no card of the lead suit was played, the first player who played wins the trick (as they set the non-trump suit).
-    // This case seems wrong based on the rules. The rule is about suit strength if lead suit is not played.
-    // Let's go with the suit strength logic from before if no one has the lead suit.
-
-    let highestOverallCard: TrickCard = trickCards[0];
-    for (let i = 1; i < trickCards.length; i++) {
-        const currentCard = trickCards[i].card;
-        const winningCard = highestOverallCard.card;
-
-        if (SUIT_STRENGTH[currentCard.suit] > SUIT_STRENGTH[winningCard.suit]) {
-            highestOverallCard = trickCards[i];
-        } else if (SUIT_STRENGTH[currentCard.suit] === SUIT_STRENGTH[winningCard.suit]) {
-            if (RANK_STRENGTH[currentCard.rank] > RANK_STRENGTH[winningCard.rank]) {
-                highestOverallCard = trickCards[i];
-            }
-        }
-    }
-    
-    return highestOverallCard.playerId;
+    return winningTrickCard.playerId;
 }
 
 
