@@ -12,7 +12,6 @@ interface PlayerAvatarProps {
 }
 
 export function PlayerAvatar({ player, gameState }: PlayerAvatarProps) {
-  const avatarUrl = PlaceHolderImages.find(img => img.id === player.id.replace('player', 'player'))?.imageUrl || "https://picsum.photos/seed/default/100/100";
   const isCurrentTurn = gameState.currentTurnPlayerId === player.id;
   
   return (
@@ -25,12 +24,11 @@ export function PlayerAvatar({ player, gameState }: PlayerAvatarProps) {
             </Badge>
          </div>
       )}
-      <Avatar className={cn("h-16 w-16 sm:h-20 sm:w-20 border-4", isCurrentTurn && gameState.status === 'playing' ? "border-yellow-400" : "border-transparent")}>
-        <AvatarImage src={avatarUrl} alt={player.name} data-ai-hint="person portrait" />
+      <Avatar className={cn("h-12 w-12 sm:h-20 sm:w-20 border-4", isCurrentTurn && gameState.status === 'playing' ? "border-yellow-400" : "border-transparent")}>
         <AvatarFallback>{player.name.charAt(0)}</AvatarFallback>
       </Avatar>
       <div className="text-center text-white">
-        <p className="font-bold font-headline text-base sm:text-lg">{player.name}</p>
+        <p className="font-bold font-headline text-xs sm:text-lg">{player.name}</p>
       </div>
     </div>
   );
