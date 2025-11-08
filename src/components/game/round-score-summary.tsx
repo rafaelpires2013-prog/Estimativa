@@ -3,19 +3,36 @@
 import { GameState, Player } from '@/lib/types';
 import { calculateScore } from '@/lib/game';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
 
 interface RoundScoreSummaryProps {
   player: Player;
   gameState: GameState;
 }
 
+const PLAYER_COLORS = [
+  'bg-blue-500',
+  'bg-red-500',
+  'bg-yellow-500',
+  'bg-purple-500',
+  'bg-orange-500',
+  'bg-pink-500',
+];
+
 export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps) {
   const { bid, tricksWon } = player;
   const currentRoundScore = bid !== null ? calculateScore(bid, tricksWon) : 0;
+  const playerIndex = gameState.playerOrder.findIndex(pId => pId === player.id);
+  const playerColor = PLAYER_COLORS[playerIndex % PLAYER_COLORS.length];
 
   return (
-      <div className="text-white bg-black/30 rounded-md p-1 text-[10px] w-28 shadow-lg backdrop-blur-sm tabela-turno">
-          <h3 className="font-bold text-xs text-center pb-0.5 border-b border-white/20 truncate px-1">{player.name}</h3>
+      <div className="text-white bg-black/30 rounded-md p-1 text-[10px] w-28 shadow-lg backdrop-blur-sm tabela-turno overflow-hidden">
+          <h3 className={cn(
+            "font-bold text-xs text-center p-1 truncate text-white",
+            playerColor
+          )}>
+            {player.name}
+          </h3>
           <Table>
               <TableBody>
                   <TableRow className="border-none">
