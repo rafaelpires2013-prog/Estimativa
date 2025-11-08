@@ -1,10 +1,9 @@
 'use client';
 import { GameState, Player } from '@/lib/types';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
-import { Swords, Star, Timer } from 'lucide-react';
+import { Timer } from 'lucide-react';
 
 interface PlayerAvatarProps {
   player: Player;
