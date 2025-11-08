@@ -2,7 +2,7 @@
 
 import { GameState } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Scoreboard } from './scoreboard';
 import { ScrollArea } from '../ui/scroll-area';
 
@@ -20,6 +20,9 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
               className="w-[95vw] max-w-3xl max-h-[80vh] flex flex-col p-4 sm:p-6 top-4 translate-y-0" 
               onInteractOutside={(e) => e.preventDefault()}
             >
+                <DialogHeader className="sr-only">
+                    <DialogTitle>Resumo da Rodada</DialogTitle>
+                </DialogHeader>
                 <div className="flex-grow min-h-0">
                     <ScrollArea className="h-full">
                         <Scoreboard gameState={gameState} />
