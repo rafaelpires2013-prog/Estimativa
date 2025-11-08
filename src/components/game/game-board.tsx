@@ -80,22 +80,22 @@ export function GameBoard({ gameState, onCardDoubleClick, onPlaceBid }: GameBoar
       <div className="absolute inset-2 md:inset-4 pointer-events-none">
         {/* Player Summaries */}
         {playerLayout.top && (
-          <div className="absolute top-8 sm:top-24 left-1/2 -translate-x-1/2 flex items-center justify-center gap-4">
+          <div className="absolute top-2 sm:top-4 left-1/2 -translate-x-1/2">
             {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.top} gameState={gameState} />}
           </div>
         )}
         {playerLayout.left && (
-          <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center gap-4">
+          <div className="absolute left-4 top-1/3 -translate-y-1/2">
             {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.left} gameState={gameState} />}
           </div>
         )}
          {playerLayout.right && (
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center gap-4">
+          <div className="absolute right-4 top-1/3 -translate-y-1/2">
             {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.right} gameState={gameState} />}
           </div>
         )}
         {playerLayout.bottom && (
-          <div className="absolute bottom-16 left-4 flex items-center justify-center gap-4">
+          <div className="absolute bottom-16 left-4">
             {(gameState.status === 'playing' || gameState.status === 'trick-end' || gameState.status === 'round-end') && <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />}
           </div>
         )}
