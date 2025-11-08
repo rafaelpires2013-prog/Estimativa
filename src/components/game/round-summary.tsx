@@ -26,7 +26,7 @@ export function RoundSummary({ gameState, onNextRound }: RoundSummaryProps) {
                 <ScrollArea className="flex-grow min-h-0">
                     <Scoreboard gameState={gameState} />
                 </ScrollArea>
-                <DialogFooter className="pt-4 mt-auto border-t">
+                <DialogFooter className="pt-4 border-t shrink-0">
                     {me?.isHost ? (
                         <Button onClick={onNextRound}>
                            {gameState.round === 12 ? 'Finalizar Jogo' : 'Próxima Rodada'}

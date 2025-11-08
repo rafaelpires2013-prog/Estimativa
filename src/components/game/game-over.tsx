@@ -25,7 +25,7 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
               className="w-[95vw] max-w-3xl max-h-[80vh] flex flex-col p-4 sm:p-6 top-4 translate-y-0" 
               onInteractOutside={(e) => e.preventDefault()}
             >
-                <DialogHeader className="text-center sr-only">
+                <DialogHeader className="sr-only">
                      <DialogTitle className="text-2xl font-bold font-headline flex justify-center items-center gap-2">
                         <Trophy className="h-8 w-8 text-amber-400" />
                         Fim de Jogo!
@@ -37,7 +37,7 @@ export function GameOver({ gameState, onPlayAgain }: GameOverProps) {
                     <Scoreboard gameState={gameState} />
                 </ScrollArea>
 
-                <DialogFooter className="flex-row justify-end gap-2 mt-auto pt-4 border-t">
+                <DialogFooter className="flex-row justify-end gap-2 shrink-0 pt-4 border-t">
                     <Button onClick={() => router.push('/')} variant="outline">Voltar ao Menu</Button>
                     {me?.isHost && (
                         <Button onClick={onPlayAgain}>Jogar Novamente</Button>
