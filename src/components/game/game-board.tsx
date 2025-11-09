@@ -81,22 +81,22 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
       <div className="absolute inset-2 md:inset-4 pointer-events-none">
         {/* Player Summaries */}
         {playerLayout.top && (
-          <div className="absolute top-1 left-1/2 -translate-x-1/2">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2">
             <RoundScoreSummary player={playerLayout.top} gameState={gameState} />
           </div>
         )}
         {playerLayout.left && (
-          <div className="absolute left-2 top-1/3 -translate-y-1/2">
+          <div className="absolute left-1 top-1/3 -translate-y-1/2">
             <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
           </div>
         )}
          {playerLayout.right && (
-          <div className="absolute right-2 top-1/3 -translate-y-1/2">
+          <div className="absolute right-1 top-1/3 -translate-y-1/2">
             <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
           </div>
         )}
         {playerLayout.bottom && (
-          <div className="absolute bottom-2 left-2">
+          <div className="absolute bottom-1 left-1">
             <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
           </div>
         )}
