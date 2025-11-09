@@ -66,7 +66,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
     }
   
   return (
-    <div className="relative flex h-screen w-full flex-col overflow-hidden bg-green-800 p-2 md:p-4 z-10">
+    <div className="relative flex h-screen w-full flex-col overflow-hidden bg-green-800 p-2 md:p-4">
       <header className="absolute right-4 top-1 z-20">
         <h1 className="font-headline text-3xl font-bold text-white drop-shadow-lg">
             Rodada {gameState.round}
@@ -103,7 +103,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
         )}
       </div>
       
-      <footer className="absolute bottom-0 left-0 right-0 flex justify-center items-center h-[82px] sm:h-[106px]">
+      <footer className="relative z-50 absolute bottom-0 left-0 right-0 flex justify-center items-center h-[82px] sm:h-[106px]">
         <PlayerHand cards={me.hand} gameState={gameState} onCardClick={onCardClick} selectedCardId={selectedCardId} />
       </footer>
     </div>
