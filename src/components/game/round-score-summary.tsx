@@ -31,8 +31,8 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
 
   return (
       <div className={cn(
-        "relative text-white bg-black/30 rounded-md p-1.5 text-xs w-32 shadow-lg backdrop-blur-sm tabela-turno overflow-hidden transition-all duration-300",
-        isCurrentTurn && "ring-2 ring-yellow-400 ring-offset-2 ring-offset-green-800 scale-110"
+        "relative text-white bg-black/30 rounded-md p-1.5 text-xs w-32 shadow-lg backdrop-blur-sm tabela-turno overflow-hidden transition-all duration-300 transform scale-90",
+        isCurrentTurn && "ring-2 ring-yellow-400 ring-offset-2 ring-offset-green-800 scale-100"
       )}>
         {isCurrentTurn && (
              <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
