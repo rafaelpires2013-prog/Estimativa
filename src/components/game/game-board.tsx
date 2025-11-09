@@ -37,26 +37,24 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
     
     if (myIndex === -1) return { bottom: meWithIsMe };
 
-    // Horário (Clockwise)
+    // Layout para sentido HORÁRIO
     if (totalPlayers === 2) {
       const topPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
       layout.top = getPlayerById(topPlayerId);
     }
     if (totalPlayers === 3) {
-      // Sentido Horário: Direita -> Topo -> Esquerda
-      const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-      layout.right = getPlayerById(rightPlayerId);
-      const leftPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers]; // Este é o jogador do "topo" no layout de 3
+      const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
       layout.left = getPlayerById(leftPlayerId);
+      const rightPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
+      layout.right = getPlayerById(rightPlayerId);
     }
     if (totalPlayers >= 4) {
-       // Sentido Horário: Direita -> Topo -> Esquerda
-      const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-      layout.right = getPlayerById(rightPlayerId);
+      const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+      layout.left = getPlayerById(leftPlayerId);
       const topPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
       layout.top = getPlayerById(topPlayerId);
-      const leftPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
-      layout.left = getPlayerById(leftPlayerId);
+      const rightPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
+      layout.right = getPlayerById(rightPlayerId);
     }
 
     return layout;
