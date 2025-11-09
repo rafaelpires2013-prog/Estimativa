@@ -27,30 +27,28 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
   return (
     <ScrollArea className="w-full whitespace-nowrap">
       <div
-        className="relative flex items-end justify-center h-[82px] sm:h-[106px] w-full"
+        className="relative flex items-end justify-center h-[82px] sm:h-[106px] w-full px-6"
       >
-        <div className="flex items-end px-6">
-          {sortedCards.map((card, index) => {
-            const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
-            return (
-              <div
-                key={card.id}
-                className={cn(
-                  "transition-transform duration-300 hover:z-10",
-                  "mx-[-20px] px-2"
-                )}
-                onClick={() => isPlayableCard && onCardClick(card)}
-              >
-                <PlayingCard 
-                  card={card}
-                  isPlayable={isPlayableCard}
-                  isSelected={card.id === selectedCardId}
-                  isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
-                />
-              </div>
-            );
-          })}
-        </div>
+        {sortedCards.map((card, index) => {
+          const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
+          return (
+            <div
+              key={card.id}
+              className={cn(
+                "transition-transform duration-300 hover:z-10",
+                "mx-[-20px] px-2"
+              )}
+              onClick={() => isPlayableCard && onCardClick(card)}
+            >
+              <PlayingCard 
+                card={card}
+                isPlayable={isPlayableCard}
+                isSelected={card.id === selectedCardId}
+                isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
+              />
+            </div>
+          );
+        })}
       </div>
       <ScrollBar orientation="horizontal" />
     </ScrollArea>
