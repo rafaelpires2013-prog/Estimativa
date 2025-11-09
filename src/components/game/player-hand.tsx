@@ -27,13 +27,13 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
       <div
         className="relative flex items-end justify-center h-[82px] sm:h-[106px]"
       >
-        <div className="flex justify-center items-end px-20">
+        <div className="flex justify-center items-end px-24">
           {sortedCards.map((card, index) => {
             const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
             return (
               <div
                 key={card.id}
-                className="inline-block transition-transform duration-300 mx-[-12px] sm:mx-[-16px] hover:z-10"
+                className="inline-block transition-transform duration-300 mx-[-18px] sm:mx-[-16px] hover:z-10"
                 onClick={() => isPlayableCard && onCardClick(card)}
               >
                 <PlayingCard 
