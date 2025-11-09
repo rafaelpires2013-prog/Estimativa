@@ -1,3 +1,4 @@
+
 'use client';
 import { Card, GameState } from '@/lib/types';
 import { PlayingCard } from './playing-card';
@@ -36,8 +37,7 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
                 key={card.id}
                 className={cn(
                   "inline-block transition-transform duration-300 hover:z-10",
-                  "mx-[-24px] sm:mx-[-22px]",
-                  "border border-red-500 px-2" // Debug border and hitbox padding
+                  "mx-[-24px] sm:mx-[-22px] px-2"
                 )}
                 onClick={() => isPlayableCard && onCardClick(card)}
               >
