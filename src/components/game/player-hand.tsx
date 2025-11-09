@@ -24,15 +24,9 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
       (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
     ), [cards]);
   
-  const cardWidth = '48px'; // approx w-12
-  const overlap = '2.5rem'; // approx ml-10
-
   return (
-    <ScrollArea className="w-full whitespace-nowrap z-50">
-      <div 
-        className="relative h-[82px] sm:h-[106px] px-4"
-        style={{ width: `calc(${sortedCards.length} * (${cardWidth} - ${overlap}) + ${overlap} + 2 * 1rem)` }}
-      >
+    <ScrollArea className="w-full whitespace-nowrap">
+      <div className="relative flex items-end justify-center h-[82px] sm:h-[106px] px-4">
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           return (
@@ -40,9 +34,9 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
               key={card.id}
               onClick={() => isPlayableCard && onCardClick(card)}
               className={cn(
-                "absolute top-0 cursor-pointer transition-transform duration-200 ease-out h-full flex items-end",
+                "cursor-pointer transition-transform duration-200 ease-out h-full flex items-end",
+                index > 0 && "-ml-10" // Aplica margem negativa para sobrepor
               )}
-              style={{ left: `calc(${index} * (${cardWidth} - ${overlap}) + 1rem)` }}
             >
               <PlayingCard 
                 card={card}
