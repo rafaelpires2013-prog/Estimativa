@@ -36,8 +36,8 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
               <div
                 key={card.id}
                 className={cn(
-                  "transition-transform duration-300 hover:z-10 border border-red-500",
-                  "mx-[-24px] px-2"
+                  "transition-transform duration-300 hover:z-10",
+                  "mx-[-24px] px-2 border border-red-500"
                 )}
                 onClick={() => isPlayableCard && onCardClick(card)}
               >
