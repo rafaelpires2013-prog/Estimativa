@@ -1,3 +1,4 @@
+
 'use client';
 
 import { GameState, Player } from '@/lib/types';
@@ -30,9 +31,8 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
 
   return (
       <div className={cn(
-        "relative text-white bg-black/30 rounded-md p-1 text-[10px] w-28 shadow-lg backdrop-blur-sm tabela-turno overflow-hidden transition-all duration-300",
-        isCurrentTurn && "ring-2 ring-yellow-400 ring-offset-2 ring-offset-green-800 scale-110",
-        player.isMe && "scale-90"
+        "relative text-white bg-black/30 rounded-md p-1.5 text-xs w-32 shadow-lg backdrop-blur-sm tabela-turno overflow-hidden transition-all duration-300",
+        isCurrentTurn && "ring-2 ring-yellow-400 ring-offset-2 ring-offset-green-800 scale-110"
       )}>
         {isCurrentTurn && (
              <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
@@ -43,7 +43,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
             </div>
         )}
           <h3 className={cn(
-            "font-bold text-xs text-center p-1 truncate text-white",
+            "font-bold text-center p-1 truncate text-white",
             playerColor
           )}>
             {player.name}
@@ -51,16 +51,16 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
           <Table>
               <TableBody>
                   <TableRow className="border-none">
-                      <TableCell className="font-semibold p-0.5">Estimativa</TableCell>
-                      <TableCell className="text-right p-0.5">{bid ?? '-'}</TableCell>
+                      <TableCell className="font-semibold p-1">Estimativa</TableCell>
+                      <TableCell className="text-right p-1">{bid ?? '-'}</TableCell>
                   </TableRow>
                   <TableRow className="border-none">
-                      <TableCell className="font-semibold p-0.5">Vazas Feitas</TableCell>
-                      <TableCell className="text-right p-0.5">{tricksWon}</TableCell>
+                      <TableCell className="font-semibold p-1">Vazas Feitas</TableCell>
+                      <TableCell className="text-right p-1">{tricksWon}</TableCell>
                   </TableRow>
                    <TableRow className="border-none">
-                      <TableCell className="font-semibold p-0.5">Pontos</TableCell>
-                      <TableCell className="text-right p-0.5">{bid !== null ? currentRoundScore : '-'}</TableCell>
+                      <TableCell className="font-semibold p-1">Pontos</TableCell>
+                      <TableCell className="text-right p-1">{bid !== null ? currentRoundScore : '-'}</TableCell>
                   </TableRow>
               </TableBody>
           </Table>

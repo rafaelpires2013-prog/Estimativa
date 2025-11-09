@@ -44,17 +44,17 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
     }
     if (totalPlayers === 3) {
       const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-      layout.right = getPlayerById(rightPlayerId);
+      layout.left = getPlayerById(rightPlayerId);
       const leftPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
-      layout.left = getPlayerById(leftPlayerId);
+      layout.right = getPlayerById(leftPlayerId);
     }
     if (totalPlayers >= 4) {
       const rightPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-      layout.right = getPlayerById(rightPlayerId);
+      layout.left = getPlayerById(rightPlayerId);
       const topPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
       layout.top = getPlayerById(topPlayerId);
       const leftPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
-      layout.left = getPlayerById(leftPlayerId);
+      layout.right = getPlayerById(leftPlayerId);
     }
 
     return layout;
@@ -96,7 +96,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
           </div>
         )}
         {playerLayout.bottom && (
-          <div className="absolute bottom-2 left-2">
+          <div className="absolute bottom-4 left-4">
             <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
           </div>
         )}
