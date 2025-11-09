@@ -66,7 +66,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
   
   return (
     <div className="relative flex h-screen w-full flex-col overflow-hidden bg-green-800 p-2 md:p-4">
-      <header className="absolute left-4 top-1 z-20">
+      <header className="absolute right-4 top-1 z-20">
         <h1 className="font-headline text-3xl font-bold text-white drop-shadow-lg">
             Rodada {gameState.round}
         </h1>
@@ -86,17 +86,17 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
           </div>
         )}
         {playerLayout.left && (
-          <div className="absolute left-1 top-1/3 -translate-y-1/2">
+          <div className="absolute left-1 top-1/4 -translate-y-1/2">
             <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
           </div>
         )}
          {playerLayout.right && (
-          <div className="absolute right-1 top-1/3 -translate-y-1/2">
+          <div className="absolute right-1 top-1/4 -translate-y-1/2">
             <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
           </div>
         )}
         {playerLayout.bottom && (
-          <div className="absolute bottom-1 left-1">
+          <div className="absolute top-1 left-1">
             <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
           </div>
         )}
