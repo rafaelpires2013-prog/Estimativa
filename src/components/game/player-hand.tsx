@@ -21,12 +21,12 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
 
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
-      (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
+      (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank])
     ), [cards]);
   
   return (
     <ScrollArea className="w-full whitespace-nowrap">
-      <div className="relative flex justify-center items-end h-[82px] sm:h-[106px] px-16">
+      <div className="relative flex justify-center items-end h-[82px] sm:h-[106px] px-4">
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           return (
