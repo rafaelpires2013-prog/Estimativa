@@ -23,14 +23,12 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
       (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
     ), [cards]);
   
-  const shouldShrinkCards = gameState.round >= 9;
-
   return (
     <ScrollArea className="w-full whitespace-nowrap">
       <div
         className="relative flex justify-center items-end h-[82px] sm:h-[106px]"
       >
-        <div className="flex items-end px-24">
+        <div className="flex items-end px-20">
           {sortedCards.map((card, index) => {
             const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
             return (
@@ -38,7 +36,9 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
                 key={card.id}
                 className={cn(
                   "inline-block transition-transform duration-300 hover:z-10",
-                  shouldShrinkCards ? "mx-[-24px] sm:mx-[-20px]" : "mx-[-18px] sm:mx-[-16px]",
+                  "mx-[-18px] sm:mx-[-16px]",
+                   index === 0 ? "-ml-4" : "", 
+                   index === sortedCards.length-1 ? "-mr-4" : ""
                 )}
                 onClick={() => isPlayableCard && onCardClick(card)}
               >
@@ -47,7 +47,6 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
                   isPlayable={isPlayableCard}
                   isSelected={card.id === selectedCardId}
                   isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
-                  className={shouldShrinkCards ? 'scale-80' : ''}
                 />
               </div>
             );
