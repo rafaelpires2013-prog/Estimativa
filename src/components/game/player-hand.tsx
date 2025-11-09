@@ -26,17 +26,18 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
   return (
     <ScrollArea className="w-full whitespace-nowrap">
       <div
-        className="relative flex items-end h-[82px] sm:h-[106px] justify-center"
+        className="relative flex items-end h-[82px] sm:h-[106px] justify-center w-full px-4"
       >
-        <div className="flex items-end px-4">
+        <div className="flex items-end">
           {sortedCards.map((card, index) => {
             const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
             return (
               <div
                 key={card.id}
                 className={cn(
-                  "inline-block transition-transform duration-300 hover:z-10 px-2", // Added px-2 to create a hitbox
-                  "mx-[-24px] sm:mx-[-22px]", // Adjusted margin to compensate for padding
+                  "inline-block transition-transform duration-300 hover:z-10",
+                  "mx-[-24px] sm:mx-[-22px]",
+                  "border border-red-500 px-2" // Debug border and hitbox padding
                 )}
                 onClick={() => isPlayableCard && onCardClick(card)}
               >
