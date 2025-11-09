@@ -27,7 +27,7 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
       <div
         className="relative flex items-end h-[82px] sm:h-[106px]"
       >
-        <div className="flex w-full justify-center items-end px-24">
+        <div className="flex w-full items-end px-24">
           {sortedCards.map((card, index) => {
             const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
             return (
