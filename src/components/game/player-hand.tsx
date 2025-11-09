@@ -25,26 +25,26 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
     ), [cards]);
   
   return (
-    <ScrollArea className="w-full whitespace-nowrap">
+    <ScrollArea className="w-full whitespace-nowrap z-50">
       <div
-        className="relative flex items-end justify-center h-[82px] sm:h-[106px] w-full px-6"
+        className="relative grid h-[82px] sm:h-[106px] w-full px-8"
+        style={{ gridTemplateColumns: `repeat(${sortedCards.length}, 32px)` }}
       >
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           return (
             <div
               key={card.id}
-              className={cn(
-                "transition-transform duration-300 hover:z-10",
-                "mx-[-20px] px-2"
-              )}
               onClick={() => isPlayableCard && onCardClick(card)}
+              className="relative cursor-pointer"
+              style={{ gridColumn: `${index + 1} / span 2` }}
             >
               <PlayingCard 
                 card={card}
                 isPlayable={isPlayableCard}
                 isSelected={card.id === selectedCardId}
                 isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
+                className="absolute inset-0"
               />
             </div>
           );
