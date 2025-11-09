@@ -25,7 +25,7 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
     ), [cards]);
   
   return (
-    <ScrollArea className="w-full whitespace-nowrap">
+    <ScrollArea className="w-full whitespace-nowrap z-50">
       <div
         className="relative flex items-end justify-center h-[82px] sm:h-[106px] w-full"
       >
@@ -37,7 +37,7 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
                 key={card.id}
                 className={cn(
                   "transition-transform duration-300 hover:z-10",
-                  "mx-[-24px] px-2 border border-red-500"
+                  "mx-[-24px] px-2"
                 )}
                 onClick={() => isPlayableCard && onCardClick(card)}
               >
