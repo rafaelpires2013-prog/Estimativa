@@ -12,9 +12,10 @@ interface PlayingCardProps {
   isSelected?: boolean;
   isDraggingDisabled?: boolean;
   style?: React.CSSProperties;
+  className?: string;
 }
 
-export function PlayingCard({ card, isPlayable = true, isSelected = false, isDraggingDisabled = false, style }: PlayingCardProps) {
+export function PlayingCard({ card, isPlayable = true, isSelected = false, isDraggingDisabled = false, style, className }: PlayingCardProps) {
   const isMobile = useIsMobile();
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id: `card-${card.id}`,
@@ -50,7 +51,8 @@ export function PlayingCard({ card, isPlayable = true, isSelected = false, isDra
         isPlayable ? 'hover:-translate-y-2 sm:hover:-translate-y-2' : 'opacity-50 cursor-not-allowed',
         isSelected && 'ring-2 ring-yellow-400 ring-offset-2 scale-105 -translate-y-2',
         transform && 'z-50 rotate-0 !scale-110 shadow-2xl',
-        isMobile && 'active:scale-105'
+        isMobile && 'active:scale-105',
+        className
       )}
     >
       <div className="absolute top-0 left-0.5 text-xs sm:text-base font-bold font-headline">{card.rank}</div>
@@ -67,5 +69,3 @@ export function PlayingCard({ card, isPlayable = true, isSelected = false, isDra
     </div>
   );
 }
-
-    

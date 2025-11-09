@@ -4,6 +4,7 @@ import { PlayingCard } from './playing-card';
 import { isCardPlayable, SUIT_STRENGTH, RANK_STRENGTH } from '@/lib/game';
 import { useMemo } from 'react';
 import { ScrollArea, ScrollBar } from '../ui/scroll-area';
+import { cn } from '@/lib/utils';
 
 interface PlayerHandProps {
   cards: Card[];
@@ -21,19 +22,24 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
     [...cards].sort((a, b) => 
       (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
     ), [cards]);
+  
+  const shouldShrinkCards = gameState.round >= 9;
 
   return (
     <ScrollArea className="w-full whitespace-nowrap">
       <div
-        className="relative flex items-end h-[82px] sm:h-[106px]"
+        className="relative flex justify-center items-end h-[82px] sm:h-[106px]"
       >
-        <div className="flex w-full items-end px-24">
+        <div className="flex items-end px-24">
           {sortedCards.map((card, index) => {
             const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
             return (
               <div
                 key={card.id}
-                className="inline-block transition-transform duration-300 mx-[-18px] sm:mx-[-16px] hover:z-10"
+                className={cn(
+                  "inline-block transition-transform duration-300 hover:z-10",
+                  shouldShrinkCards ? "mx-[-24px] sm:mx-[-20px]" : "mx-[-18px] sm:mx-[-16px]",
+                )}
                 onClick={() => isPlayableCard && onCardClick(card)}
               >
                 <PlayingCard 
@@ -41,6 +47,7 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
                   isPlayable={isPlayableCard}
                   isSelected={card.id === selectedCardId}
                   isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
+                  className={shouldShrinkCards ? 'scale-80' : ''}
                 />
               </div>
             );
