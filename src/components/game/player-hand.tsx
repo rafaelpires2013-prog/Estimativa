@@ -25,7 +25,7 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
   return (
     <ScrollArea className="w-full whitespace-nowrap">
       <div
-        className="relative flex items-center justify-center h-[72px] sm:h-[96px] px-8"
+        className="relative flex items-center justify-center h-[72px] sm:h-[96px] px-16"
       >
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
