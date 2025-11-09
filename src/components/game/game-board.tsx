@@ -97,7 +97,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
           </div>
         )}
         {playerLayout.bottom && (
-          <div className={cn("absolute bottom-1", "left-1 -translate-x-4")}>
+          <div className={cn("absolute bottom-1", "left-1 -translate-x-8")}>
             <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
           </div>
         )}
