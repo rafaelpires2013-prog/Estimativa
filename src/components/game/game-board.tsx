@@ -6,6 +6,7 @@ import { TableArea } from './table-area';
 import { useMemo } from 'react';
 import { RoundScoreSummary } from './round-score-summary';
 import { BiddingModal } from './bidding-modal';
+import { cn } from '@/lib/utils';
 
 interface GameBoardProps {
   gameState: GameState & { user?: { uid: string } };
@@ -86,17 +87,17 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
           </div>
         )}
         {playerLayout.left && (
-          <div className="absolute left-0 top-1/3 -translate-y-1/2">
+          <div className={cn("absolute top-1/3 -translate-y-1/2", "left-0 -translate-x-8")}>
             <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
           </div>
         )}
          {playerLayout.right && (
-          <div className="absolute right-0 top-1/3 -translate-y-1/2">
+          <div className={cn("absolute top-1/3 -translate-y-1/2", "right-0 translate-x-8")}>
             <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
           </div>
         )}
         {playerLayout.bottom && (
-          <div className="absolute bottom-1 left-1">
+          <div className={cn("absolute bottom-1", "left-1 -translate-x-4")}>
             <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
           </div>
         )}
