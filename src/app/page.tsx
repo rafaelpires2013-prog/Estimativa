@@ -15,6 +15,7 @@ import { doc, setDoc, getDoc, serverTimestamp, arrayUnion } from 'firebase/fires
 import { createDeck, shuffleDeck } from '@/lib/game';
 import { GameState, Player } from '@/lib/types';
 import { RulesModal } from '@/components/game/rules-modal';
+import { Loader2 } from 'lucide-react';
 
 export default function HomePage() {
   const [playerName, setPlayerName] = useState('');
@@ -210,7 +211,12 @@ export default function HomePage() {
           {!showOnlineSection ? (
              <div className="space-y-3 pt-2">
                 <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={isUserLoading}>
-                  Jogar Online
+                  {isUserLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Carregando...
+                    </>
+                  ): 'Jogar Online'}
                 </Button>
                  <Button className="w-full" size="lg" variant="secondary" onClick={handleOfflineGame}>
                   Treinar Sozinho
@@ -222,7 +228,9 @@ export default function HomePage() {
           ) : (
             <>
               <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isUserLoading || isCreating || isJoining}>
-                {isCreating ? 'Criando...' : 'Criar Novo Jogo Online'}
+                {isCreating ? (
+                  <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
+                ) : 'Criar Novo Jogo Online'}
               </Button>
               <div className="relative my-4">
                 <Separator />
@@ -239,7 +247,9 @@ export default function HomePage() {
                 />
               </div>
               <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isUserLoading || isJoining || isCreating}>
-                {isJoining ? 'Entrando...' : 'Entrar no Jogo'}
+                 {isJoining ? (
+                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
+                 ) : 'Entrar no Jogo'}
               </Button>
                <Button className="w-full mt-4" variant="link" size="sm" onClick={() => setShowOnlineSection(false)}>
                 Voltar
@@ -258,5 +268,3 @@ export default function HomePage() {
     </main>
   );
 }
-
-    
