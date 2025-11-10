@@ -57,11 +57,11 @@ export function PlayingCard({ card, isPlayable = true, isSelected = false, isDra
     >
       <div className="absolute top-0 left-0.5 text-xs sm:text-base font-bold font-headline">{card.rank}</div>
       <div className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1">
-        <SuitIcon className="h-1.5 w-1.5 sm:h-2 sm:w-2" />
+        <SuitIcon className="h-3 w-3 sm:h-4 sm:w-4" />
       </div>
       <div className="absolute bottom-0 right-0.5 text-xs sm:text-base font-bold font-headline transform rotate-180">{card.rank}</div>
       <div className="absolute bottom-0.5 left-0.5 sm:bottom-1 sm:left-1 transform rotate-180">
-        <SuitIcon className="h-1.5 w-1.5 sm:h-2 sm:w-2" />
+        <SuitIcon className="h-3 w-3 sm:h-4 sm:w-4" />
       </div>
       <div className="flex h-full w-full items-center justify-center">
         <SuitIcon className="h-4 w-4 sm:h-5 sm:w-5" />
