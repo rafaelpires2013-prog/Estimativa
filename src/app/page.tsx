@@ -227,7 +227,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isUserLoading || isCreating || isJoining}>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining}>
                 {isCreating ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
                 ) : 'Criar Novo Jogo Online'}
@@ -243,10 +243,10 @@ export default function HomePage() {
                   placeholder="Digite o código do jogo"
                   value={gameId}
                   onChange={(e) => setGameId(e.target.value)}
-                  disabled={isUserLoading || isCreating || isJoining}
+                  disabled={isCreating || isJoining}
                 />
               </div>
-              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isUserLoading || isJoining || isCreating}>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isJoining || isCreating}>
                  {isJoining ? (
                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
                  ) : 'Entrar no Jogo'}
