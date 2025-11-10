@@ -63,6 +63,14 @@ export default function GamePage() {
     const me = gameState.players.find(p => p.id === user.uid);
     return me?.isHost || false;
   }, [user, gameState?.players]);
+  
+  const me = useMemo(() => {
+    if (!user || !gameState || !Array.isArray(gameState.players)) return null;
+    const player = gameState.players.find(p => p.id === user.uid);
+    if (!player) return null;
+    return { ...player, isMe: true };
+  }, [user, gameState?.players]);
+
 
   useEffect(() => {
     if (!gameId || !gameRef) return;
@@ -81,6 +89,41 @@ export default function GamePage() {
              });
              return;
         }
+        
+        // This effect handles adding the player to the game
+        // It's inside the onSnapshot to react to the most recent game state
+        if (user && data.status === 'lobby') {
+            const playerExists = data.players?.some(p => p.id === user.uid);
+            if (!playerExists) {
+                const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
+                const newPlayer: Player = {
+                    id: user.uid,
+                    name: playerName,
+                    hand: [],
+                    bid: null,
+                    tricksWon: 0,
+                    isDisconnected: false,
+                    isHost: (data.players || []).length === 0, // First player is host
+                    isMe: true,
+                };
+                
+                const currentScores = data.scores || {};
+                const currentBids = data.bids || {};
+                const currentTotalScores = data.totalScores || {};
+
+                updateDoc(gameRef, {
+                    players: arrayUnion(newPlayer),
+                    playerOrder: arrayUnion(user.uid),
+                    scores: { ...currentScores, [user.uid]: [] },
+                    bids: { ...currentBids, [user.uid]: [] },
+                    totalScores: { ...currentTotalScores, [user.uid]: 0 },
+                }).catch(error => {
+                    console.error("Error adding player to game:", error);
+                    toast({ title: "Erro", description: "Não foi possível entrar na sala.", variant: "destructive" });
+                });
+            }
+        }
+
 
         if (data.status === 'lobby' && Array.isArray(data.players) && data.players.length > previousPlayerCount.current) {
             if (previousPlayerCount.current > 0) {
@@ -96,7 +139,6 @@ export default function GamePage() {
         if (Array.isArray(data.players)) {
             previousPlayerCount.current = data.players.length;
         }
-
 
         setGameState(data);
       } else {
@@ -120,42 +162,7 @@ export default function GamePage() {
     });
 
     return () => unsubscribe();
-  }, [gameId, gameRef, router, toast, user?.uid]);
-
-  useEffect(() => {
-    if (isUserLoading || !gameRef || !user || !gameState) return;
-  
-    const playerExists = gameState.players?.some(p => p.id === user.uid);
-  
-    if (gameState.status === 'lobby' && !playerExists) {
-      const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
-      const newPlayer: Player = {
-        id: user.uid,
-        name: playerName,
-        hand: [],
-        bid: null,
-        tricksWon: 0,
-        isDisconnected: false,
-        isHost: (gameState.players || []).length === 0, // First player is the host,
-        isMe: true,
-      };
-      
-      const currentScores = gameState.scores || {};
-      const currentBids = gameState.bids || {};
-      const currentTotalScores = gameState.totalScores || {};
-
-      updateDoc(gameRef, {
-        players: arrayUnion(newPlayer),
-        playerOrder: arrayUnion(user.uid),
-        scores: { ...currentScores, [user.uid]: [] },
-        bids: { ...currentBids, [user.uid]: [] },
-        totalScores: { ...currentTotalScores, [user.uid]: 0 },
-      }).catch(error => {
-        console.error("Error adding player to game:", error);
-        toast({ title: "Erro", description: "Não foi possível entrar na sala.", variant: "destructive" });
-      });
-    }
-  }, [isUserLoading, user, gameState, gameRef, toast]);
+  }, [gameId, gameRef, router, toast, user]);
 
 
   useEffect(() => {
@@ -517,7 +524,7 @@ const processTrickEnd = () => {
     return players.map(p => ({...p, isMe: p.id === user.uid}));
   }
 
-  if (isLoading || !gameState || isUserLoading) {
+  if (isLoading || isUserLoading || !gameState) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -533,9 +540,6 @@ const processTrickEnd = () => {
     );
   }
 
-  const playersWithMe = getPlayerWithMeProp(gameState.players);
-  const me = playersWithMe.find(p => p.isMe);
-
   if (!me) {
      return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -546,7 +550,7 @@ const processTrickEnd = () => {
     );
   }
   
-  const clientGameState = { ...gameState, players: playersWithMe, user };
+  const clientGameState = { ...gameState, players: getPlayerWithMeProp(gameState.players), user };
   
   return (
       <DndContext onDragEnd={handleDragEnd}>
