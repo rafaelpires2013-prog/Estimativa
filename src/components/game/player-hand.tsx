@@ -25,8 +25,8 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
     ), [cards]);
   
   return (
-    <ScrollArea className="w-full whitespace-nowrap">
-      <div className="relative flex justify-center items-end h-[82px] sm:h-[106px] px-4">
+    <ScrollArea className="w-full whitespace-nowrap px-8">
+      <div className="relative flex justify-center items-end h-[82px] sm:h-[106px]">
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           return (
@@ -35,7 +35,7 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
               onClick={() => isPlayableCard && onCardClick(card)}
               className={cn(
                 "cursor-pointer transition-transform duration-200 ease-out h-full flex items-end",
-                index > 0 && "-ml-10" // The overlap logic remains simple
+                index > 0 && "-ml-10"
               )}
             >
               <PlayingCard 
