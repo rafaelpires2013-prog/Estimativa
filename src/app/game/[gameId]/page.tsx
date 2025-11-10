@@ -203,7 +203,7 @@ export default function GamePage() {
           currentTurnPlayerId: gameState.roundStartPlayerId,
         });
     }
-  }, [gameState, gameRef, isHost, gameState.players]);
+  }, [gameState, gameRef, isHost, gameState?.players]);
 
   useEffect(() => {
      if (!gameState || gameState.status !== 'playing' || !isHost || !gameState.currentTurnPlayerId) return;
@@ -560,5 +560,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
-    
