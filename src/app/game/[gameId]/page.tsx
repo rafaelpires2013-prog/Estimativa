@@ -315,7 +315,7 @@ export default function GamePage() {
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
     });
 
-}, [gameState?.status, gameState?.round, gameRef, isHost, gameState.playerOrder]);
+}, [gameState?.status, gameState?.round, gameRef, isHost, gameState?.playerOrder]);
 
   const startGame = () => {
     if (!gameRef || !gameState || !isHost || gameState.players.length < 3) return;
