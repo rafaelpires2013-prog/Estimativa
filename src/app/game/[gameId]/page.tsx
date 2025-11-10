@@ -6,8 +6,8 @@ import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
 import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc } from 'firebase/firestore';
 
-import { type GameState, type Card as CardType, type Player } from '@/lib/types';
-import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH } from '@/lib/game';
+import { type GameState, type Card as CardType, type Player, Trick } from '@/lib/types';
+import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH, SUIT_STRENGTH } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
 import { useFirebase, useUser, useMemoFirebase } from '@/firebase';
 import { validateMove } from '@/app/actions';
@@ -23,6 +23,24 @@ import { OrientationLock } from '@/components/game/orientation-lock';
 
 const BOT_THINK_TIME = 1500;
 const TRICK_END_PAUSE = 4000;
+
+// Helper function to determine the current winning card on the table
+const getCurrentWinningCard = (trick: Trick): { playerId: string, card: CardType } | null => {
+    if (!trick || trick.cards.length === 0) {
+        return null;
+    }
+    return trick.cards.reduce((winner, current) => {
+        const winnerSuitStrength = SUIT_STRENGTH[winner.card.suit];
+        const currentSuitStrength = SUIT_STRENGTH[current.card.suit];
+        if (winnerSuitStrength !== currentSuitStrength) {
+            return currentSuitStrength > winnerSuitStrength ? current : winner;
+        }
+        const winnerRankStrength = RANK_STRENGTH[winner.card.rank];
+        const currentRankStrength = RANK_STRENGTH[current.card.rank];
+        return currentRankStrength > winnerRankStrength ? current : winner;
+    });
+};
+
 
 export default function GamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
@@ -148,12 +166,17 @@ export default function GamePage() {
       const currentPlayers = gameState.players;
       const updatedPlayers = currentPlayers.map(p => {
           if (p.id.startsWith('bot') && p.bid === null) {
-              // Smarter bot bidding
-              const highCards = p.hand.filter(c => RANK_STRENGTH[c.rank] >= 10).length;
+              const highCards = p.hand.filter(c => RANK_STRENGTH[c.rank] >= 11).length;
+              const mediumCards = p.hand.filter(c => RANK_STRENGTH[c.rank] >= 8 && RANK_STRENGTH[c.rank] < 11).length;
               const maxBid = gameState.round;
-              let botBid = Math.floor(highCards * 0.75); // Base bid on high cards
-              botBid += Math.floor(Math.random() * 2); // Add a bit of randomness
-              return {...p, bid: Math.min(botBid, maxBid)}; // Ensure bid is not over max
+
+              let botBid = Math.round(highCards * 0.8 + mediumCards * 0.3);
+
+              if (Math.random() > 0.8) {
+                botBid += Math.random() > 0.5 ? 1 : -1;
+              }
+
+              return {...p, bid: Math.max(0, Math.min(botBid, maxBid)) };
           }
           return p;
       });
@@ -196,13 +219,48 @@ export default function GamePage() {
         isCardPlayable(card, currentPlayer.hand, gameState.currentTrick.leadSuit)
       );
 
-      // Smarter card play: play the highest playable card
-      playableCards.sort((a, b) => RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank]);
-      const cardToPlay = playableCards[0];
+      // Sort playable cards from weakest to strongest
+      playableCards.sort((a, b) => (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank]));
+
+      let cardToPlay: CardType | undefined;
+      const needsToWin = currentPlayer.bid! > currentPlayer.tricksWon;
+      
+      if (needsToWin) {
+        // Strategy: Win the trick with the weakest possible winning card
+        const winningCardOnTable = getCurrentWinningCard(gameState.currentTrick);
+        
+        let possibleWinningCards = playableCards.filter(myCard => {
+            if (!winningCardOnTable) return true; // If I'm first, any card is a "winning" card
+            
+            // Can I beat the current winner?
+            const mySuitStrength = SUIT_STRENGTH[myCard.suit];
+            const winnerSuitStrength = SUIT_STRENGTH[winningCardOnTable.card.suit];
+
+            if (mySuitStrength > winnerSuitStrength) return true;
+            if (mySuitStrength === winnerSuitStrength) {
+                return RANK_STRENGTH[myCard.rank] > RANK_STRENGTH[winningCardOnTable.card.rank];
+            }
+            return false;
+        });
+
+        if (possibleWinningCards.length > 0) {
+          cardToPlay = possibleWinningCards[0]; // Play the weakest of my winning cards
+        } else {
+          cardToPlay = playableCards[0]; // Can't win, so discard my weakest card
+        }
+        
+      } else {
+        // Strategy: Lose the trick if possible
+        cardToPlay = playableCards[0]; // Play the absolute weakest card
+      }
 
       if (cardToPlay) {
         playCard(currentPlayer.id, cardToPlay);
+      } else {
+        // Fallback in case logic fails
+        playCard(currentPlayer.id, playableCards[0]);
       }
+
     }, BOT_THINK_TIME);
 
     return () => clearTimeout(timer);
@@ -493,7 +551,7 @@ const processTrickEnd = () => {
   return (
       <DndContext onDragEnd={handleDragEnd}>
         <OrientationLock />
-        <div className="bg-green-800 min-h-screen">
+        <div className="bg-green-800 min-h-screen overflow-hidden">
           {clientGameState.status === 'lobby' && <GameLobby gameState={clientGameState} onStartGame={startGame} />}
           {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} selectedCardId={selectedCardId} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
@@ -502,3 +560,5 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    
