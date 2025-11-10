@@ -72,6 +72,7 @@ export default function GamePage() {
   }, [user, gameState?.players]);
 
 
+  // Effect for listening to game state changes
   useEffect(() => {
     if (!gameId || !gameRef) return;
 
@@ -80,53 +81,9 @@ export default function GamePage() {
       if (docSnap.exists()) {
         const data = docSnap.data() as GameState;
         
-        if (data.players && !Array.isArray(data.players)) {
-            console.error("Game state corruption: players is not an array. Reloading state from server.");
-             getDoc(gameRef).then(freshSnap => {
-                if(freshSnap.exists()) {
-                    setGameState(freshSnap.data() as GameState);
-                }
-             });
-             return;
-        }
-        
-        // This effect handles adding the player to the game
-        // It's inside the onSnapshot to react to the most recent game state
-        if (user && data.status === 'lobby') {
-            const playerExists = data.players?.some(p => p.id === user.uid);
-            if (!playerExists) {
-                const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
-                const newPlayer: Player = {
-                    id: user.uid,
-                    name: playerName,
-                    hand: [],
-                    bid: null,
-                    tricksWon: 0,
-                    isDisconnected: false,
-                    isHost: (data.players || []).length === 0, // First player is host
-                    isMe: true,
-                };
-                
-                const currentScores = data.scores || {};
-                const currentBids = data.bids || {};
-                const currentTotalScores = data.totalScores || {};
-
-                updateDoc(gameRef, {
-                    players: arrayUnion(newPlayer),
-                    playerOrder: arrayUnion(user.uid),
-                    scores: { ...currentScores, [user.uid]: [] },
-                    bids: { ...currentBids, [user.uid]: [] },
-                    totalScores: { ...currentTotalScores, [user.uid]: 0 },
-                }).catch(error => {
-                    console.error("Error adding player to game:", error);
-                    toast({ title: "Erro", description: "Não foi possível entrar na sala.", variant: "destructive" });
-                });
-            }
-        }
-
-
+        // --- Player joined notification ---
         if (data.status === 'lobby' && Array.isArray(data.players) && data.players.length > previousPlayerCount.current) {
-            if (previousPlayerCount.current > 0) {
+            if (previousPlayerCount.current > 0) { // Avoid toast for the very first player
                 const newPlayer = data.players[data.players.length - 1];
                 if (newPlayer && newPlayer.id !== user?.uid) {
                     toast({
@@ -139,6 +96,7 @@ export default function GamePage() {
         if (Array.isArray(data.players)) {
             previousPlayerCount.current = data.players.length;
         }
+        // --- End notification ---
 
         setGameState(data);
       } else {
@@ -162,7 +120,48 @@ export default function GamePage() {
     });
 
     return () => unsubscribe();
-  }, [gameId, gameRef, router, toast, user]);
+  }, [gameId, gameRef, router, toast, user?.uid]);
+
+
+  // Effect for a new player to join the game
+  useEffect(() => {
+    // Wait for all required data to be loaded
+    if (!gameRef || !user || !gameState || gameState.status !== 'lobby') {
+      return;
+    }
+
+    const playerExists = gameState.players?.some(p => p.id === user.uid);
+    
+    // If player does not exist in the list, add them
+    if (!playerExists) {
+        const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
+        const newPlayer: Player = {
+            id: user.uid,
+            name: playerName,
+            hand: [],
+            bid: null,
+            tricksWon: 0,
+            isDisconnected: false,
+            isHost: (gameState.players || []).length === 0, // First player is host
+            isMe: true,
+        };
+
+        const currentScores = gameState.scores || {};
+        const currentBids = gameState.bids || {};
+        const currentTotalScores = gameState.totalScores || {};
+
+        updateDoc(gameRef, {
+            players: arrayUnion(newPlayer),
+            playerOrder: arrayUnion(user.uid),
+            scores: { ...currentScores, [user.uid]: [] },
+            bids: { ...currentBids, [user.uid]: [] },
+            totalScores: { ...currentTotalScores, [user.uid]: 0 },
+        }).catch(error => {
+            console.error("Error adding player to game:", error);
+            toast({ title: "Erro", description: "Não foi possível entrar na sala.", variant: "destructive" });
+        });
+    }
+  }, [gameRef, user, gameState, toast]);
 
 
   useEffect(() => {
