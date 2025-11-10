@@ -7,7 +7,7 @@ import { DndContext, type DragEndEvent } from '@dnd-kit/core';
 import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc } from 'firebase/firestore';
 
 import { type GameState, type Card as CardType, type Player } from '@/lib/types';
-import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner } from '@/lib/game';
+import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
 import { useFirebase, useUser, useMemoFirebase } from '@/firebase';
 import { validateMove } from '@/app/actions';
@@ -148,9 +148,12 @@ export default function GamePage() {
       const currentPlayers = gameState.players;
       const updatedPlayers = currentPlayers.map(p => {
           if (p.id.startsWith('bot') && p.bid === null) {
+              // Smarter bot bidding
+              const highCards = p.hand.filter(c => RANK_STRENGTH[c.rank] >= 10).length;
               const maxBid = gameState.round;
-              const botBid = Math.floor(Math.random() * (maxBid + 1));
-              return {...p, bid: botBid};
+              let botBid = Math.floor(highCards * 0.75); // Base bid on high cards
+              botBid += Math.floor(Math.random() * 2); // Add a bit of randomness
+              return {...p, bid: Math.min(botBid, maxBid)}; // Ensure bid is not over max
           }
           return p;
       });
@@ -189,10 +192,14 @@ export default function GamePage() {
     if (isTrickComplete) return;
 
     const timer = setTimeout(() => {
-      const playableCards = currentPlayer.hand.filter(card =>
+      let playableCards = currentPlayer.hand.filter(card =>
         isCardPlayable(card, currentPlayer.hand, gameState.currentTrick.leadSuit)
       );
-      const cardToPlay = playableCards[Math.floor(Math.random() * playableCards.length)];
+
+      // Smarter card play: play the highest playable card
+      playableCards.sort((a, b) => RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank]);
+      const cardToPlay = playableCards[0];
+
       if (cardToPlay) {
         playCard(currentPlayer.id, cardToPlay);
       }

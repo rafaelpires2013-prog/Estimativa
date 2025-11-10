@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
 
 import { type GameState, type Card as CardType, type Player } from '@/lib/types';
-import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner } from '@/lib/game';
+import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
 import { validateMove } from '@/app/actions';
 
@@ -89,8 +89,12 @@ export default function OfflineGamePage() {
           botsNeedingToBid.forEach(bot => {
             const botIndex = newPlayers.findIndex(p => p.id === bot.id);
             if (botIndex !== -1) {
+              // Smarter bot bidding
+              const highCards = bot.hand.filter(c => RANK_STRENGTH[c.rank] >= 10).length;
               const maxBid = prev.round;
-              newPlayers[botIndex] = {...newPlayers[botIndex], bid: Math.floor(Math.random() * (maxBid + 1))};
+              let botBid = Math.floor(highCards * 0.75); // Base bid on high cards
+              botBid += Math.floor(Math.random() * 2); // Add a bit of randomness
+              newPlayers[botIndex] = {...newPlayers[botIndex], bid: Math.min(botBid, maxBid)}; // Ensure bid is not over max
             }
           });
           return { ...prev, players: newPlayers };
@@ -132,10 +136,14 @@ export default function OfflineGamePage() {
     if (!currentPlayer) return;
 
     const timer = setTimeout(() => {
-      const playableCards = currentPlayer.hand.filter(card =>
+      let playableCards = currentPlayer.hand.filter(card =>
         isCardPlayable(card, currentPlayer.hand, gameState.currentTrick.leadSuit)
       );
-      const cardToPlay = playableCards[Math.floor(Math.random() * playableCards.length)];
+
+      // Smarter card play: play the highest playable card
+      playableCards.sort((a, b) => RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank]);
+      const cardToPlay = playableCards[0];
+
       if (cardToPlay) {
         playCard(currentPlayer.id, cardToPlay);
       }
