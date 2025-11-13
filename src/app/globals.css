@@ -87,6 +87,35 @@ body {
   }
 }
 
+.card-fan-item {
+  position: absolute;
+  bottom: 0;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center 400px; /* Pivot point below the cards */
+}
+
+.card-fan-item.playable:hover,
+.card-fan-item.selected {
+  transform: translateY(-30px) scale(1.1) !important;
+  z-index: 100 !important;
+}
+
+@media (max-width: 768px) {
+  .card-fan-item {
+     transform-origin: center 350px;
+  }
+  .card-fan-item.playable:hover,
+  .card-fan-item.selected {
+     transform: translateY(-25px) scale(1.15) !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .card-fan-item {
+     transform-origin: center 300px;
+  }
+}
+
 @media (max-width: 600px) {
   .tabela-turno {
     transform: scale(0.6);

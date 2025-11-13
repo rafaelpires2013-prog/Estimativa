@@ -9,13 +9,12 @@ import { useIsMobile } from '@/hooks/use-mobile';
 interface PlayingCardProps {
   card: CardType;
   isPlayable?: boolean;
-  isSelected?: boolean;
   isDraggingDisabled?: boolean;
   style?: React.CSSProperties;
   className?: string;
 }
 
-export function PlayingCard({ card, isPlayable = true, isSelected = false, isDraggingDisabled = false, style, className }: PlayingCardProps) {
+export function PlayingCard({ card, isPlayable = true, isDraggingDisabled = false, style, className }: PlayingCardProps) {
   const isMobile = useIsMobile();
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id: `card-${card.id}`,
@@ -46,10 +45,9 @@ export function PlayingCard({ card, isPlayable = true, isSelected = false, isDra
       {...cardListeners}
       {...attributes}
       className={cn(
-        'relative h-[72px] w-12 sm:h-24 sm:w-16 cursor-pointer rounded-md border bg-card p-1 shadow-md transition-all duration-200 ease-out will-change-transform',
+        'relative h-[72px] w-12 sm:h-24 sm:w-16 cursor-pointer rounded-md border bg-card p-1 shadow-md will-change-transform',
         isRed ? 'text-destructive' : 'text-foreground',
-        isPlayable ? 'hover:-translate-y-2 sm:hover:-translate-y-2' : 'opacity-50 cursor-not-allowed',
-        isSelected && 'ring-2 ring-yellow-400 ring-offset-2 scale-105 -translate-y-2',
+        !isPlayable && 'opacity-50 cursor-not-allowed',
         transform && 'z-50 rotate-0 !scale-110 shadow-2xl',
         isMobile && 'active:scale-105',
         className
@@ -57,11 +55,11 @@ export function PlayingCard({ card, isPlayable = true, isSelected = false, isDra
     >
       <div className="absolute top-0 left-0.5 text-xs sm:text-base font-bold font-headline">{card.rank}</div>
       <div className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1">
-        <SuitIcon className="h-3 w-3 sm:h-4 sm:w-4" />
+        <SuitIcon className="h-4 w-4 sm:h-5 sm:w-5" />
       </div>
       <div className="absolute bottom-0 right-0.5 text-xs sm:text-base font-bold font-headline transform rotate-180">{card.rank}</div>
       <div className="absolute bottom-0.5 left-0.5 sm:bottom-1 sm:left-1 transform rotate-180">
-        <SuitIcon className="h-3 w-3 sm:h-4 sm:w-4" />
+        <SuitIcon className="h-4 w-4 sm:h-5 sm:w-5" />
       </div>
       <div className="flex h-full w-full items-center justify-center">
         <SuitIcon className="h-4 w-4 sm:h-5 sm:w-5" />
