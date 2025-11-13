@@ -1,6 +1,6 @@
 {
-  "name": "versao-final-offline",
-  "version": "0.12.0",
+  "name": "versao-1",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -p 9002",
