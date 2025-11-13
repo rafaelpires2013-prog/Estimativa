@@ -15,16 +15,16 @@ interface PlayerHandProps {
 
 const calculateFanParameters = (numCards: number) => {
     if (numCards <= 5) {
-        return { maxAngle: 30, horizontalSpacing: 30, arcHeight: 5 };
+        return { maxAngle: 30, horizontalSpacing: 20, arcHeight: 5 };
     }
     if (numCards <= 8) {
-        return { maxAngle: 50, horizontalSpacing: 25, arcHeight: 10 };
+        return { maxAngle: 50, horizontalSpacing: 15, arcHeight: 10 };
     }
     if (numCards <= 10) {
-        return { maxAngle: 60, horizontalSpacing: 20, arcHeight: 12 };
+        return { maxAngle: 60, horizontalSpacing: 12, arcHeight: 12 };
     }
     // 11+ cards
-    return { maxAngle: 70, horizontalSpacing: 18, arcHeight: 15 };
+    return { maxAngle: 70, horizontalSpacing: 10, arcHeight: 15 };
 };
 
 
@@ -35,7 +35,7 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
 
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
-      (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
+      (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank])
     ), [cards]);
     
   const numCards = sortedCards.length;
