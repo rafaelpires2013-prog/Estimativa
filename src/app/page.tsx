@@ -11,9 +11,9 @@ import { Icons } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, useFirebase, useUser } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
-import { doc, setDoc, getDoc, serverTimestamp, arrayUnion } from 'firebase/firestore';
+import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { createDeck, shuffleDeck } from '@/lib/game';
-import { GameState, Player } from '@/lib/types';
+import { type GameState } from '@/lib/types';
 import { RulesModal } from '@/components/game/rules-modal';
 import { Loader2 } from 'lucide-react';
 
@@ -24,6 +24,7 @@ export default function HomePage() {
   const [isJoining, setIsJoining] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [showOnlineSection, setShowOnlineSection] = useState(false);
+  const [authAttempted, setAuthAttempted] = useState(false); // New state to track auth attempt
 
   const router = useRouter();
   const { toast } = useToast();
@@ -31,8 +32,14 @@ export default function HomePage() {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    // If the auth service is ready and there's no user, sign in.
-    if (auth && !user) {
+    // This effect handles the anonymous sign-in logic.
+    // It will only attempt to sign in if:
+    // 1. Auth service is ready (`auth` is available).
+    // 2. We are not currently in the middle of an auth state change (`!isUserLoading`).
+    // 3. There is no user object (`!user`).
+    // 4. We haven't already attempted to sign in (`!authAttempted`).
+    if (auth && !isUserLoading && !user && !authAttempted) {
+      setAuthAttempted(true); // Mark that we are attempting to sign in.
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
         toast({
@@ -40,9 +47,11 @@ export default function HomePage() {
           description: 'Could not connect to the game service.',
           variant: 'destructive',
         });
+        setAuthAttempted(false); // Reset on failure to allow retry if needed.
       });
     }
-  }, [auth, user, toast]);
+  }, [auth, user, isUserLoading, authAttempted, toast]);
+
 
   useEffect(() => {
     const storedPlayerName = localStorage.getItem('playerName');
@@ -94,7 +103,7 @@ export default function HomePage() {
         deck: shuffleDeck(createDeck()),
         round: 0,
         currentTurnPlayerId: null,
-        roundStartPlayerId: user.uid,
+        roundStartPlayerId: '', // Will be set by the first player joining
         status: 'lobby',
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
         pastTricks: [],
@@ -175,6 +184,8 @@ export default function HomePage() {
        setIsJoining(false);
     }
   };
+  
+  const isLoading = isUserLoading && !user;
 
   return (
     <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
@@ -205,17 +216,17 @@ export default function HomePage() {
               placeholder="Ex: Alex"
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
-              disabled={isUserLoading}
+              disabled={isLoading}
             />
           </div>
           
           {!showOnlineSection ? (
              <div className="space-y-3 pt-2">
-                <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={isUserLoading}>
-                  {isUserLoading ? (
+                <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={isLoading}>
+                  {isLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Carregando...
+                      Autenticando...
                     </>
                   ): 'Jogar Online'}
                 </Button>
@@ -228,7 +239,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining || isUserLoading}>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining || isLoading}>
                 {isCreating ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
                 ) : 'Criar Novo Jogo Online'}
@@ -244,10 +255,10 @@ export default function HomePage() {
                   placeholder="Digite o código do jogo"
                   value={gameId}
                   onChange={(e) => setGameId(e.target.value)}
-                  disabled={isCreating || isJoining || isUserLoading}
+                  disabled={isCreating || isJoining || isLoading}
                 />
               </div>
-              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isJoining || isCreating || isUserLoading}>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isJoining || isCreating || isLoading}>
                  {isJoining ? (
                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
                  ) : 'Entrar no Jogo'}
