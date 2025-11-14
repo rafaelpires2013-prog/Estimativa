@@ -35,8 +35,8 @@ export default function HomePage() {
       signInAnonymously(auth).catch((error) => {
         console.error("Manual anonymous sign-in failed:", error);
         toast({
-          title: 'Authentication Failed',
-          description: 'Could not connect to the game service. Please check your connection and try again.',
+          title: 'Falha na Autenticação',
+          description: 'Não foi possível conectar ao serviço de jogo. Verifique sua conexão e tente novamente.',
           variant: 'destructive',
         });
       });
@@ -52,8 +52,8 @@ export default function HomePage() {
         // The userError from the useUser hook will be handled by the UI,
         // but we can still toast for immediate feedback if needed.
         toast({
-          title: 'Authentication Failed',
-          description: 'Could not connect to the game service.',
+          title: 'Falha na Autenticação',
+          description: 'Não foi possível conectar ao serviço de jogo.',
           variant: 'destructive',
         });
       });
@@ -193,7 +193,7 @@ export default function HomePage() {
     }
   };
   
-  const isLoading = isUserLoading;
+  const canPlayOnline = !!user && !!playerName.trim();
 
   const renderOnlineSection = () => {
     if (userError) {
@@ -204,7 +204,7 @@ export default function HomePage() {
        )
     }
 
-    if (isLoading) {
+    if (isUserLoading) {
       return (
         <Button className="w-full" size="lg" disabled>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -250,7 +250,7 @@ export default function HomePage() {
               placeholder="Ex: Alex"
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
-              disabled={isLoading}
+              disabled={isUserLoading}
             />
           </div>
           
@@ -266,7 +266,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining || !user || !playerName.trim()}>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining || !canPlayOnline}>
                 {isCreating ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
                 ) : 'Criar Novo Jogo Online'}
@@ -285,7 +285,7 @@ export default function HomePage() {
                   disabled={isCreating || isJoining || !user}
                 />
               </div>
-              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isJoining || isCreating || !user || !playerName.trim()}>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isJoining || isCreating || !canPlayOnline}>
                  {isJoining ? (
                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
                  ) : 'Entrar no Jogo'}
