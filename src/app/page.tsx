@@ -30,13 +30,13 @@ export default function HomePage() {
   const { auth, firestore } = useFirebase();
   const { user, isUserLoading, userError } = useUser();
 
-  const handleAnonymousSignIn = () => {
+  const handleManualSignIn = () => {
     if (auth) {
       signInAnonymously(auth).catch((error) => {
-        console.error("Anonymous sign-in failed:", error);
+        console.error("Manual anonymous sign-in failed:", error);
         toast({
           title: 'Authentication Failed',
-          description: 'Could not connect to the game service.',
+          description: 'Could not connect to the game service. Please check your connection and try again.',
           variant: 'destructive',
         });
       });
@@ -46,10 +46,19 @@ export default function HomePage() {
   useEffect(() => {
     // This effect handles the initial anonymous sign-in logic.
     // It runs only when the necessary Firebase services are loaded.
-    if (auth && !user && !isUserLoading && !userError) {
-      handleAnonymousSignIn();
+    if (auth && !user && !isUserLoading) {
+      signInAnonymously(auth).catch((error) => {
+        console.error("Automatic anonymous sign-in failed:", error);
+        // The userError from the useUser hook will be handled by the UI,
+        // but we can still toast for immediate feedback if needed.
+        toast({
+          title: 'Authentication Failed',
+          description: 'Could not connect to the game service.',
+          variant: 'destructive',
+        });
+      });
     }
-  }, [auth, user, isUserLoading, userError]);
+  }, [auth, user, isUserLoading]);
 
 
   useEffect(() => {
@@ -189,7 +198,7 @@ export default function HomePage() {
   const renderOnlineSection = () => {
     if (userError) {
        return (
-        <Button className="w-full" size="lg" onClick={handleAnonymousSignIn} variant="destructive">
+        <Button className="w-full" size="lg" onClick={handleManualSignIn} variant="destructive">
           Tentar Autenticação Novamente
         </Button>
        )
@@ -205,7 +214,7 @@ export default function HomePage() {
     }
 
     return (
-      <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)}>
+      <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={!user}>
         Jogar Online
       </Button>
     )
