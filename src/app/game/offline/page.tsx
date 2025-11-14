@@ -68,8 +68,8 @@ export default function OfflineGamePage() {
       isHost: true, // In offline, player is always host,
       isMe: true,
     };
-    const bot2: Player = { id: 'bot2', name: 'Bot 2', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
-    const bot3: Player = { id: 'bot3', name: 'Bot 3', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
+    const bot2: Player = { id: 'bot2', name: 'Velma', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
+    const bot3: Player = { id: 'bot3', name: 'John Wick', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
     
     const players = [humanPlayer, bot2, bot3];
     const playerOrder = [humanPlayer.id, bot2.id, bot3.id]; // Clockwise from player
@@ -465,8 +465,8 @@ const processTrickEnd = () => {
       isHost: true, // In offline, player is always host,
       isMe: true,
     };
-    const bot2: Player = { id: 'bot2', name: 'Bot 2', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
-    const bot3: Player = { id: 'bot3', name: 'Bot 3', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
+    const bot2: Player = { id: 'bot2', name: 'Velma', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
+    const bot3: Player = { id: 'bot3', name: 'John Wick', hand: [], bid: null, tricksWon: 0, isDisconnected: false, isHost: false, isMe: false };
     
     const players = [humanPlayer, bot2, bot3];
     const playerOrder = [humanPlayer.id, bot2.id, bot3.id];
@@ -527,5 +527,7 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    
 
     
