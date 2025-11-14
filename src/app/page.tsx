@@ -31,7 +31,8 @@ export default function HomePage() {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    if (!user && !isUserLoading) {
+    // If the auth service is ready and there's no user, sign in.
+    if (auth && !user) {
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
         toast({
@@ -41,7 +42,7 @@ export default function HomePage() {
         });
       });
     }
-  }, [user, isUserLoading, auth, toast]);
+  }, [auth, user, toast]);
 
   useEffect(() => {
     const storedPlayerName = localStorage.getItem('playerName');
