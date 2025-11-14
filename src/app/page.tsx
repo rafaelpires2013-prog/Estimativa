@@ -30,27 +30,17 @@ export default function HomePage() {
   const { auth, firestore } = useFirebase();
   const { user, isUserLoading, userError } = useUser();
 
-  const handleManualSignIn = () => {
-    if (auth) {
-      signInAnonymously(auth).catch((error) => {
-        console.error("Manual anonymous sign-in failed:", error);
-        toast({
-          title: 'Falha na Autenticação',
-          description: 'Não foi possível conectar ao serviço de jogo. Verifique sua conexão e tente novamente.',
-          variant: 'destructive',
-        });
-      });
-    }
-  };
-
+  // Effect to automatically sign in the user anonymously if not already logged in
   useEffect(() => {
+    // We only attempt to sign in if the auth service is ready, there's no user, and it's not already loading
     if (auth && !user && !isUserLoading) {
       signInAnonymously(auth).catch((error) => {
+        // The useUser hook will catch this error and set userError,
+        // which will then be displayed in the UI.
         console.error("Automatic anonymous sign-in failed:", error);
-        // Error is handled by the useUser hook and displayed in the UI
       });
     }
-  }, [auth, user, isUserLoading]);
+  }, [auth, user, isUserLoading]); // This effect runs whenever the auth state might have changed
 
 
   useEffect(() => {
@@ -82,19 +72,20 @@ export default function HomePage() {
       });
       return;
     }
+     if (!user) {
+      toast({
+        title: 'Aguardando autenticação',
+        description: 'Por favor, aguarde a conexão com o servidor de jogos.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
 
     setIsCreating(true);
     localStorage.setItem('playerName', playerName);
 
     try {
-      // Ensure user is signed in before proceeding
-      if (!auth) {
-        throw new Error("Firebase Auth not initialized.");
-      }
-      if (!auth.currentUser) {
-        await signInAnonymously(auth);
-      }
-      
       const newGameId = Math.random().toString(36).substring(2, 9);
 
       const initialGameState: Partial<GameState> = {
@@ -104,7 +95,7 @@ export default function HomePage() {
         deck: shuffleDeck(createDeck()),
         round: 0,
         currentTurnPlayerId: null,
-        roundStartPlayerId: '', // Will be set by the first player joining
+        roundStartPlayerId: '',
         status: 'lobby',
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
         pastTricks: [],
@@ -147,19 +138,19 @@ export default function HomePage() {
       });
       return;
     }
+    if (!user) {
+       toast({
+        title: 'Aguardando autenticação',
+        description: 'Por favor, aguarde a conexão com o servidor de jogos.',
+        variant: 'destructive',
+      });
+      return;
+    }
 
     setIsJoining(true);
     localStorage.setItem('playerName', playerName);
 
     try {
-       // Ensure user is signed in before proceeding
-       if (!auth) {
-        throw new Error("Firebase Auth not initialized.");
-      }
-       if (!auth.currentUser) {
-        await signInAnonymously(auth);
-      }
-
       const gameRef = doc(firestore, 'gameRooms', gameId);
       const gameSnap = await getDoc(gameRef);
 
@@ -186,18 +177,19 @@ export default function HomePage() {
     }
   };
   
-  const canPlayOnline = !!playerName.trim() && !isCreating && !isJoining;
+  const canPlayOnline = !!playerName.trim() && !isCreating && !isJoining && !!user;
+  const isAuthBusy = isUserLoading || (!user && !userError);
 
   const renderOnlineSection = () => {
     if (userError) {
        return (
-        <Button className="w-full" size="lg" onClick={handleManualSignIn} variant="destructive">
+         <Button className="w-full" size="lg" onClick={() => signInAnonymously(auth!)} variant="destructive">
           Tentar Autenticação Novamente
         </Button>
        )
     }
 
-    if (isUserLoading) {
+    if (isAuthBusy) {
       return (
         <Button className="w-full" size="lg" disabled>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -258,7 +250,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={!canPlayOnline || isUserLoading}>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={!canPlayOnline}>
                 {isCreating ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
                 ) : 'Criar Novo Jogo Online'}
@@ -274,10 +266,10 @@ export default function HomePage() {
                   placeholder="Digite o código do jogo"
                   value={gameId}
                   onChange={(e) => setGameId(e.target.value)}
-                  disabled={isCreating || isJoining || isUserLoading}
+                  disabled={isCreating || isJoining || !user}
                 />
               </div>
-              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!canPlayOnline || !gameId.trim() || isUserLoading}>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!canPlayOnline || !gameId.trim()}>
                  {isJoining ? (
                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
                  ) : 'Entrar no Jogo'}

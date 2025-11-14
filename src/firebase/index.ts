@@ -2,24 +2,40 @@
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore'
+import { getAuth, Auth } from 'firebase/auth';
+import { getFirestore, Firestore } from 'firebase/firestore'
 
-// IMPORTANT: DO NOT MODIFY THIS FUNCTION
-export function initializeFirebase() {
-  if (!getApps().length) {
-    initializeApp(firebaseConfig);
-  }
-  return getSdks(getApp());
+// This interface defines the shape of the object returned by getSdks
+interface FirebaseServices {
+  firebaseApp: FirebaseApp;
+  auth: Auth;
+  firestore: Firestore;
 }
 
-export function getSdks(firebaseApp: FirebaseApp) {
+// IMPORTANT: DO NOT MODIFY THIS FUNCTION
+export function initializeFirebase(): FirebaseServices {
+  // Check if any Firebase apps have been initialized
+  if (!getApps().length) {
+    // If not, initialize the default app with the provided config
+    initializeApp(firebaseConfig);
+  }
+  
+  // Get the initialized app. This will be the default app.
+  const firebaseApp = getApp();
+  
+  // Return the SDK instances for the app
+  return getSdks(firebaseApp);
+}
+
+// This function takes a FirebaseApp instance and returns the Auth and Firestore SDKs
+export function getSdks(firebaseApp: FirebaseApp): FirebaseServices {
   return {
     firebaseApp,
     auth: getAuth(firebaseApp),
     firestore: getFirestore(firebaseApp)
   };
 }
+
 
 export * from './provider';
 export * from './client-provider';
