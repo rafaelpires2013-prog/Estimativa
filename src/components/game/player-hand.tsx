@@ -13,21 +13,6 @@ interface PlayerHandProps {
   selectedCardId?: string | null;
 }
 
-const calculateFanParameters = (numCards: number) => {
-    if (numCards <= 5) {
-        return { maxAngle: 30, horizontalSpacing: 10, arcHeight: 5 };
-    }
-    if (numCards <= 8) {
-        return { maxAngle: 50, horizontalSpacing: 8, arcHeight: 10 };
-    }
-    if (numCards <= 10) {
-        return { maxAngle: 60, horizontalSpacing: 6, arcHeight: 12 };
-    }
-    // 11+ cards
-    return { maxAngle: 70, horizontalSpacing: 5, arcHeight: 15 };
-};
-
-
 export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: PlayerHandProps) {
   const me = gameState.players.find(p => p.isMe);
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
@@ -39,44 +24,45 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
     ), [cards]);
     
   const numCards = sortedCards.length;
-  const { maxAngle, horizontalSpacing, arcHeight } = calculateFanParameters(numCards);
 
   return (
-    <div className="relative w-full h-[150px] sm:h-[200px]">
-        <div className="relative w-full h-full flex justify-center items-end">
-            {sortedCards.map((card, index) => {
-                const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
+    <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
+      <div className="relative h-full">
+        {sortedCards.map((card, index) => {
+          const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
+          
+          // Overlapping logic:
+          const cardWidth = 50; // Approximate card width in pixels for calculation
+          const overlap = numCards > 8 ? - (cardWidth * 0.6) : - (cardWidth * 0.4);
+          const totalWidth = numCards * cardWidth + (numCards - 1) * overlap;
+          const startOffset = -totalWidth / 2;
+          const xOffset = startOffset + index * (cardWidth + overlap) + cardWidth/2;
 
-                const position = index - (numCards - 1) / 2; // e.g., -5, -4, ..., 0, ..., 4, 5 for 11 cards
-                const angle = (numCards > 1) ? (position / ((numCards - 1) / 2)) * (maxAngle / 2) : 0;
-                const horizontalOffset = position * horizontalSpacing;
-                const verticalOffset = Math.abs(position) * -arcHeight;
+          const style = {
+            transform: `translateX(${xOffset}px)`,
+            zIndex: index,
+          };
 
-                const style = {
-                    transform: `translateX(${horizontalOffset}px) translateY(${verticalOffset}px) rotate(${angle}deg)`,
-                    zIndex: numCards - Math.abs(position),
-                };
-
-                return (
-                    <div
-                        key={card.id}
-                        style={style}
-                        className={cn(
-                          "card-fan-item",
-                           isPlayableCard && "playable",
-                           card.id === selectedCardId && "selected"
-                        )}
-                        onClick={() => isPlayableCard && onCardClick(card)}
-                    >
-                        <PlayingCard 
-                            card={card}
-                            isPlayable={isPlayableCard}
-                            isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
-                        />
-                    </div>
-                );
-            })}
-        </div>
+          return (
+            <div
+              key={card.id}
+              style={style}
+              className={cn(
+                "card-container",
+                isPlayableCard && "playable",
+                card.id === selectedCardId && "selected"
+              )}
+              onClick={() => isPlayableCard && onCardClick(card)}
+            >
+              <PlayingCard 
+                card={card}
+                isPlayable={isPlayableCard}
+                isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
+              />
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
