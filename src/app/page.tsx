@@ -214,7 +214,7 @@ export default function HomePage() {
     }
 
     return (
-      <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={!user}>
+      <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={!playerName.trim()}>
         Jogar Online
       </Button>
     )
@@ -257,7 +257,7 @@ export default function HomePage() {
           {!showOnlineSection ? (
              <div className="space-y-3 pt-2">
                 {renderOnlineSection()}
-                 <Button className="w-full" size="lg" variant="secondary" onClick={handleOfflineGame}>
+                 <Button className="w-full" size="lg" variant="secondary" onClick={handleOfflineGame} disabled={!playerName.trim()}>
                   Treinar Sozinho
                 </Button>
                 <Button className="w-full" size="lg" variant="outline" onClick={() => setShowRules(true)}>
@@ -266,7 +266,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining || !user}>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining || !user || !playerName.trim()}>
                 {isCreating ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
                 ) : 'Criar Novo Jogo Online'}
@@ -285,7 +285,7 @@ export default function HomePage() {
                   disabled={isCreating || isJoining || !user}
                 />
               </div>
-              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isJoining || isCreating || !user}>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isJoining || isCreating || !user || !playerName.trim()}>
                  {isJoining ? (
                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
                  ) : 'Entrar no Jogo'}
