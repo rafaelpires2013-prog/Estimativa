@@ -193,7 +193,7 @@ export default function HomePage() {
     }
   };
   
-  const canPlayOnline = !!user && !!playerName.trim();
+  const canPlayOnline = !!user && !!playerName.trim() && !isCreating && !isJoining;
 
   const renderOnlineSection = () => {
     if (userError) {
@@ -250,7 +250,6 @@ export default function HomePage() {
               placeholder="Ex: Alex"
               value={playerName}
               onChange={(e) => setPlayerName(e.target.value)}
-              disabled={isUserLoading}
             />
           </div>
           
@@ -266,7 +265,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining || !canPlayOnline}>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={!canPlayOnline}>
                 {isCreating ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
                 ) : 'Criar Novo Jogo Online'}
@@ -285,7 +284,7 @@ export default function HomePage() {
                   disabled={isCreating || isJoining || !user}
                 />
               </div>
-              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={isJoining || isCreating || !canPlayOnline}>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!canPlayOnline || !gameId.trim()}>
                  {isJoining ? (
                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
                  ) : 'Entrar no Jogo'}
