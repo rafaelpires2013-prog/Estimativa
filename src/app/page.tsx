@@ -232,7 +232,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining}>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining || !playerName.trim()}>
                 {isCreating ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
                 ) : 'Criar Novo Jogo Online'}
@@ -251,7 +251,7 @@ export default function HomePage() {
                   disabled={isCreating || isJoining}
                 />
               </div>
-              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!gameId.trim() || isJoining || isCreating}>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!gameId.trim() || isJoining || isCreating || !playerName.trim()}>
                  {isJoining ? (
                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
                  ) : 'Entrar no Jogo'}
