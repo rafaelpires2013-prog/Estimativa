@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -12,9 +11,9 @@ import { Icons } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, useFirebase, useUser } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
-import { doc, setDoc, getDoc, serverTimestamp, arrayUnion } from 'firebase/firestore';
+import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { createDeck, shuffleDeck } from '@/lib/game';
-import { GameState, Player } from '@/lib/types';
+import { GameState } from '@/lib/types';
 import { RulesModal } from '@/components/game/rules-modal';
 import { Loader2 } from 'lucide-react';
 
@@ -32,6 +31,7 @@ export default function HomePage() {
   const { user, isUserLoading, userError } = useUser();
 
   useEffect(() => {
+    // Attempt anonymous sign-in only if not already signed in and not currently loading.
     if (auth && !user && !isUserLoading) {
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
@@ -39,7 +39,7 @@ export default function HomePage() {
       });
     }
   }, [user, isUserLoading, auth]);
-  
+
   useEffect(() => {
     const storedPlayerName = localStorage.getItem('playerName');
     if (storedPlayerName) {
@@ -172,9 +172,9 @@ export default function HomePage() {
        setIsJoining(false);
     }
   };
-
+  
+  const isAuthBusy = isUserLoading && !user;
   const canPlayOnline = !!playerName.trim() && !isCreating && !isJoining && !!user;
-  const isAuthBusy = isUserLoading || (!user && !userError);
 
   const renderOnlineSection = () => {
     if (userError) {
