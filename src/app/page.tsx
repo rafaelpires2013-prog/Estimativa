@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -9,11 +10,11 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Icons } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
-import { useFirebase, useUser } from '@/firebase';
+import { useAuth, useFirebase, useUser } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
-import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, serverTimestamp, arrayUnion } from 'firebase/firestore';
 import { createDeck, shuffleDeck } from '@/lib/game';
-import { type GameState } from '@/lib/types';
+import { GameState, Player } from '@/lib/types';
 import { RulesModal } from '@/components/game/rules-modal';
 import { Loader2 } from 'lucide-react';
 
@@ -24,25 +25,21 @@ export default function HomePage() {
   const [isJoining, setIsJoining] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [showOnlineSection, setShowOnlineSection] = useState(false);
-  
+
   const router = useRouter();
   const { toast } = useToast();
   const { auth, firestore } = useFirebase();
   const { user, isUserLoading, userError } = useUser();
 
-  // Effect to automatically sign in the user anonymously if not already logged in
   useEffect(() => {
-    // We only attempt to sign in if the auth service is ready, there's no user, and it's not already loading
     if (auth && !user && !isUserLoading) {
       signInAnonymously(auth).catch((error) => {
-        // The useUser hook will catch this error and set userError,
-        // which will then be displayed in the UI.
-        console.error("Automatic anonymous sign-in failed:", error);
+        console.error("Anonymous sign-in failed:", error);
+        // The useUser hook will set the userError state, which is handled in the UI
       });
     }
-  }, [auth, user, isUserLoading]); // This effect runs whenever the auth state might have changed
-
-
+  }, [user, isUserLoading, auth]);
+  
   useEffect(() => {
     const storedPlayerName = localStorage.getItem('playerName');
     if (storedPlayerName) {
@@ -75,12 +72,11 @@ export default function HomePage() {
      if (!user) {
       toast({
         title: 'Aguardando autenticação',
-        description: 'Por favor, aguarde a conexão com o servidor de jogos.',
+        description: 'Por favor, aguarde um momento e tente novamente.',
         variant: 'destructive',
       });
       return;
     }
-
 
     setIsCreating(true);
     localStorage.setItem('playerName', playerName);
@@ -95,7 +91,7 @@ export default function HomePage() {
         deck: shuffleDeck(createDeck()),
         round: 0,
         currentTurnPlayerId: null,
-        roundStartPlayerId: '',
+        roundStartPlayerId: '', // Will be set when first player joins
         status: 'lobby',
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
         pastTricks: [],
@@ -114,7 +110,7 @@ export default function HomePage() {
       console.error("Error creating game:", error);
       toast({
         title: 'Erro ao Criar Jogo',
-        description: 'Não foi possível criar a sala. Tente novamente.',
+        description: 'Não foi possível criar la sala. Tente novamente.',
         variant: 'destructive',
       });
       setIsCreating(false);
@@ -139,9 +135,9 @@ export default function HomePage() {
       return;
     }
     if (!user) {
-       toast({
+      toast({
         title: 'Aguardando autenticação',
-        description: 'Por favor, aguarde a conexão com o servidor de jogos.',
+        description: 'Por favor, aguarde um momento e tente novamente.',
         variant: 'destructive',
       });
       return;
@@ -176,17 +172,17 @@ export default function HomePage() {
        setIsJoining(false);
     }
   };
-  
+
   const canPlayOnline = !!playerName.trim() && !isCreating && !isJoining && !!user;
   const isAuthBusy = isUserLoading || (!user && !userError);
 
   const renderOnlineSection = () => {
     if (userError) {
-       return (
-         <Button className="w-full" size="lg" onClick={() => signInAnonymously(auth!)} variant="destructive">
+      return (
+        <Button className="w-full" size="lg" onClick={() => signInAnonymously(auth!)} variant="destructive">
           Tentar Autenticação Novamente
         </Button>
-       )
+      );
     }
 
     if (isAuthBusy) {
@@ -195,15 +191,15 @@ export default function HomePage() {
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Autenticando...
         </Button>
-      )
+      );
     }
 
     return (
       <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={!playerName.trim()}>
         Jogar Online
       </Button>
-    )
-  }
+    );
+  };
 
 
   return (
