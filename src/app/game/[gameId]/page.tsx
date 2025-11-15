@@ -10,7 +10,6 @@ import { type GameState, type Card as CardType, type Player, Trick } from '@/lib
 import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH, SUIT_STRENGTH } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
 import { useFirebase, useUser, useMemoFirebase } from '@/firebase';
-import { validateMove } from '@/app/actions';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 import { GameBoard } from '@/components/game/game-board';
@@ -384,20 +383,6 @@ export default function GamePage() {
       return;
     }
     
-    const validationResult = await validateMove({
-      gameState: JSON.stringify({ ...gameState, players: gameState.players.map(p => ({...p, hand: `[${p.hand.length} cards]`}))}),
-      playerMove: `Jogador ${me.name} joga ${card.rank} de ${card.suit}`,
-    });
-
-    if (!validationResult.isValid) {
-      toast({
-        title: 'Jogada Inválida (IA)',
-        description: validationResult.reason || "A IA determinou que esta jogada é inválida.",
-        variant: 'destructive',
-      });
-      return;
-    }
-
     playCard(me.id, card);
   };
   

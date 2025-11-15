@@ -8,7 +8,6 @@ import { DndContext, type DragEndEvent } from '@dnd-kit/core';
 import { type GameState, type Card as CardType, type Player, Trick } from '@/lib/types';
 import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH, SUIT_STRENGTH } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
-import { validateMove } from '@/app/actions';
 
 import { GameBoard } from '@/components/game/game-board';
 import { BiddingModal } from '@/components/game/bidding-modal';
@@ -304,20 +303,6 @@ export default function OfflineGamePage() {
        toast({
         title: 'Jogada Inválida',
         description: "Você deve seguir o naipe se tiver uma carta correspondente.",
-        variant: 'destructive',
-      });
-      return;
-    }
-    
-    const validationResult = await validateMove({
-      gameState: JSON.stringify({ ...gameState, players: gameState.players.map(p => ({...p, hand: `[${p.hand.length} cards]`}))}),
-      playerMove: `Jogador ${me.name} joga ${card.rank} de ${card.suit}`,
-    });
-
-    if (!validationResult.isValid) {
-      toast({
-        title: 'Jogada Inválida (IA)',
-        description: validationResult.reason || "A IA determinou que esta jogada é inválida.",
         variant: 'destructive',
       });
       return;
