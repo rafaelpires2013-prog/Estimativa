@@ -9,13 +9,15 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Icons } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
-import { useFirebase, useUser } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { RulesModal } from '@/components/game/rules-modal';
 import { Loader2 } from 'lucide-react';
 import { createDeck, shuffleDeck } from '@/lib/game';
 import { GameState } from '@/lib/types';
+import { getFirestore } from 'firebase/firestore';
+
 
 export default function HomePage() {
   const [playerName, setPlayerName] = useState('');
@@ -27,12 +29,13 @@ export default function HomePage() {
 
   const router = useRouter();
   const { toast } = useToast();
-  const { auth, firestore } = useFirebase();
+  const auth = useAuth();
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    // Attempt anonymous sign-in if no user is logged in and auth is ready.
-    if (auth && !user && !isUserLoading) {
+    // Attempt anonymous sign-in if auth service is ready and there's no user.
+    // This is the corrected logic.
+    if (auth && !user) {
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
         toast({
@@ -42,7 +45,7 @@ export default function HomePage() {
         });
       });
     }
-  }, [user, isUserLoading, auth, toast]);
+  }, [user, auth, toast]);
 
   useEffect(() => {
     const storedPlayerName = localStorage.getItem('playerName');
@@ -88,6 +91,7 @@ export default function HomePage() {
     const newGameId = Math.random().toString(36).substring(2, 9);
     
     try {
+      const firestore = getFirestore(auth.app);
       const gameRef = doc(firestore, 'gameRooms', newGameId);
       
       const initialGameState: Partial<GameState> = {
@@ -144,6 +148,7 @@ export default function HomePage() {
     localStorage.setItem('playerName', playerName);
 
     try {
+      const firestore = getFirestore(auth.app);
       const gameRef = doc(firestore, 'gameRooms', gameId);
       const gameSnap = await getDoc(gameRef);
 
