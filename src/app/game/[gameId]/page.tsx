@@ -9,7 +9,8 @@ import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc
 import { type GameState, type Card as CardType, type Player, Trick } from '@/lib/types';
 import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH, SUIT_STRENGTH } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
-import { useFirebase, useUser, useMemoFirebase } from '@/firebase';
+import { useFirebase, useUser } from '@/firebase';
+import { useMemoFirebase } from '@/firebase/provider';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 import { GameBoard } from '@/components/game/game-board';
@@ -548,3 +549,5 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    
