@@ -49,28 +49,6 @@ export interface UserHookResult { // Renamed from UserAuthHookResult for consist
   userError: Error | null;
 }
 
-// We need a way to pass the auth token to server actions
-// A global fetch wrapper is a good way to do this.
-const originalFetch = global.fetch;
-global.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-  const auth = (React.useContext(FirebaseContext) as FirebaseContextState)?.auth;
-  const user = auth?.currentUser;
-
-  if (user) {
-    try {
-      const token = await getIdToken(user);
-      const headers = new Headers(init?.headers);
-      headers.set('Authorization', `Bearer ${token}`);
-      init = { ...init, headers };
-    } catch (error) {
-      console.error('Error getting ID token:', error);
-    }
-  }
-
-  return originalFetch(input, init);
-};
-
-
 // React Context
 export const FirebaseContext = createContext<FirebaseContextState | undefined>(undefined);
 
