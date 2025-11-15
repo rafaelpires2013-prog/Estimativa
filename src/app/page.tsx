@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Icons } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth, useFirebase, useUser } from '@/firebase';
+import { useFirebase, useUser } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { createDeck, shuffleDeck } from '@/lib/game';
@@ -61,12 +61,7 @@ export default function HomePage() {
   };
 
   const handleCreateGame = async () => {
-    if (!playerName.trim()) {
-      toast({
-        title: 'Nome do Jogador Necessário',
-        description: 'Por favor, insira seu nome para criar um jogo.',
-        variant: 'destructive',
-      });
+    if (!playerName.trim() || isCreating) {
       return;
     }
      if (!user) {
@@ -118,20 +113,7 @@ export default function HomePage() {
   };
 
   const handleJoinGame = async () => {
-    if (!playerName.trim()) {
-       toast({
-        title: 'Nome do Jogador Necessário',
-        description: 'Por favor, insira seu nome para entrar em um jogo.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    if (!gameId.trim()) {
-      toast({
-        title: 'Código do Jogo Necessário',
-        description: 'Por favor, insira o código do jogo para entrar.',
-        variant: 'destructive',
-      });
+    if (!playerName.trim() || !gameId.trim() || isJoining) {
       return;
     }
     if (!user) {
@@ -174,7 +156,6 @@ export default function HomePage() {
   };
   
   const isAuthBusy = isUserLoading && !user;
-  const canPlayOnline = !!playerName.trim() && !isCreating && !isJoining && !!user;
 
   const renderOnlineSection = () => {
     if (userError) {
@@ -246,7 +227,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={!canPlayOnline}>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={!playerName.trim() || isCreating}>
                 {isCreating ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
                 ) : 'Criar Novo Jogo Online'}
@@ -262,10 +243,10 @@ export default function HomePage() {
                   placeholder="Digite o código do jogo"
                   value={gameId}
                   onChange={(e) => setGameId(e.target.value)}
-                  disabled={isCreating || isJoining || !user}
+                  disabled={isCreating || isJoining}
                 />
               </div>
-              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!canPlayOnline || !gameId.trim()}>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!playerName.trim() || !gameId.trim() || isJoining}>
                  {isJoining ? (
                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
                  ) : 'Entrar no Jogo'}
