@@ -11,10 +11,11 @@ import { Icons } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { useFirebase, useUser } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { RulesModal } from '@/components/game/rules-modal';
-import { createOnlineGame } from './actions';
 import { Loader2 } from 'lucide-react';
+import { createDeck, shuffleDeck } from '@/lib/game';
+import { GameState } from '@/lib/types';
 
 export default function HomePage() {
   const [playerName, setPlayerName] = useState('');
@@ -30,6 +31,7 @@ export default function HomePage() {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
+    // Attempt anonymous sign-in if no user is logged in and auth is ready.
     if (auth && !user && !isUserLoading) {
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
@@ -71,18 +73,49 @@ export default function HomePage() {
       });
       return;
     }
+    if (!user) {
+      toast({
+        title: 'Aguardando autenticação',
+        description: 'Aguarde um momento e tente novamente.',
+        variant: 'destructive',
+      });
+      return;
+    }
     
     setIsCreating(true);
     localStorage.setItem('playerName', playerName);
 
-    const result = await createOnlineGame();
+    const newGameId = Math.random().toString(36).substring(2, 9);
+    
+    try {
+      const gameRef = doc(firestore, 'gameRooms', newGameId);
+      
+      const initialGameState: Partial<GameState> = {
+        id: newGameId,
+        players: [],
+        playerOrder: [],
+        deck: shuffleDeck(createDeck()),
+        round: 0,
+        currentTurnPlayerId: null,
+        roundStartPlayerId: '', // Will be set when first player joins
+        status: 'lobby',
+        currentTrick: { leadSuit: null, cards: [], winnerId: null },
+        pastTricks: [],
+        scores: {},
+        bids: {},
+        totalScores: {},
+        createdAt: serverTimestamp(),
+      };
+      
+      await setDoc(gameRef, initialGameState);
+      
+      router.push(`/game/${newGameId}`);
 
-    if (result.success && result.gameId) {
-      router.push(`/game/${result.gameId}`);
-    } else {
+    } catch (error) {
+      console.error("Error creating game:", error);
       toast({
         title: 'Erro ao Criar Jogo',
-        description: result.error || 'Não foi possível criar a sala. Tente novamente.',
+        description: 'Não foi possível criar a sala. Tente novamente.',
         variant: 'destructive',
       });
       setIsCreating(false);
@@ -137,12 +170,14 @@ export default function HomePage() {
     }
   };
   
-  const isAuthBusy = isUserLoading && !user;
+  const isAuthBusy = isUserLoading || !user;
 
   const renderOnlineSection = () => {
     return (
-      <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={!playerName.trim()}>
-        Jogar Online
+      <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={isAuthBusy || !playerName.trim()}>
+         {isAuthBusy ? (
+            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Autenticando...</>
+          ) : 'Jogar Online'}
       </Button>
     );
   };
@@ -181,15 +216,7 @@ export default function HomePage() {
           
           {!showOnlineSection ? (
              <div className="space-y-3 pt-2">
-                {isAuthBusy ? (
-                    <Button className="w-full" size="lg" disabled>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Autenticando...
-                    </Button>
-                  ) : (
-                    renderOnlineSection()
-                  )
-                }
+                {renderOnlineSection()}
                  <Button className="w-full" size="lg" variant="secondary" onClick={handleOfflineGame} disabled={!playerName.trim()}>
                   Treinar Sozinho
                 </Button>
@@ -199,7 +226,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={!playerName.trim() || isCreating || isJoining || isAuthBusy}>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={!playerName.trim() || isCreating || isJoining || !user}>
                 {isCreating ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
                 ) : 'Criar Novo Jogo Online'}
@@ -218,7 +245,7 @@ export default function HomePage() {
                   disabled={isCreating || isJoining}
                 />
               </div>
-              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!playerName.trim() || !gameId.trim() || isJoining || isCreating || isAuthBusy}>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!playerName.trim() || !gameId.trim() || isJoining || isCreating || !user}>
                  {isJoining ? (
                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
                  ) : 'Entrar no Jogo'}
