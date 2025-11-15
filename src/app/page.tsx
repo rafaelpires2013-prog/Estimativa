@@ -173,11 +173,17 @@ export default function HomePage() {
   const isAuthBusy = isUserLoading || !user;
 
   const renderOnlineSection = () => {
+    if (isAuthBusy) {
+        return (
+            <Button className="w-full" size="lg" disabled>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Autenticando...
+            </Button>
+        );
+    }
+
     return (
-      <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={isAuthBusy || !playerName.trim()}>
-         {isAuthBusy ? (
-            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Autenticando...</>
-          ) : 'Jogar Online'}
+      <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={!playerName.trim()}>
+         Jogar Online
       </Button>
     );
   };
@@ -226,7 +232,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
-              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={!playerName.trim() || isCreating || isJoining || !user}>
+              <Button className="w-full" size="lg" onClick={handleCreateGame} disabled={isCreating || isJoining}>
                 {isCreating ? (
                   <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Criando...</>
                 ) : 'Criar Novo Jogo Online'}
@@ -245,7 +251,7 @@ export default function HomePage() {
                   disabled={isCreating || isJoining}
                 />
               </div>
-              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!playerName.trim() || !gameId.trim() || isJoining || isCreating || !user}>
+              <Button className="w-full" variant="secondary" size="lg" onClick={handleJoinGame} disabled={!gameId.trim() || isJoining || isCreating}>
                  {isJoining ? (
                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Entrando...</>
                  ) : 'Entrar no Jogo'}
