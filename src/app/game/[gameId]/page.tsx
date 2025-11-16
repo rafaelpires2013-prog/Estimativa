@@ -4,7 +4,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
-import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc } from 'firebase/firestore';
+import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc, type FieldValue } from 'firebase/firestore';
 
 import { type GameState, type Card as CardType, type Player, Trick } from '@/lib/types';
 import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH, SUIT_STRENGTH } from '@/lib/game';
@@ -48,13 +48,13 @@ export default function GamePage() {
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const isMobile = useIsMobile();
   const router = useRouter();
-  const params = useParams();
   const { toast } = useToast();
-  const gameId = params.gameId as string;
+  const [initialLoadComplete, setInitialLoadComplete] = useState(false); // << Essencial
   const previousPlayerCount = useRef(0);
 
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
+  const gameId = useParams().gameId as string;
 
   const gameRef = useMemoFirebase(() => gameId ? doc(firestore, 'gameRooms', gameId) : null, [firestore, gameId]);
 
@@ -72,7 +72,7 @@ export default function GamePage() {
   }, [user, gameState?.players]);
 
 
-  // Effect for listening to game state changes
+  // Efeito para ouvir o estado do jogo em tempo real
   useEffect(() => {
     if (!gameId || !gameRef) return;
 
@@ -81,9 +81,17 @@ export default function GamePage() {
       if (docSnap.exists()) {
         const data = docSnap.data() as GameState;
         
-        // --- Player joined notification ---
+        // Proteção contra estado corrompido
+        if (data.players && !Array.isArray(data.players)) {
+             getDoc(gameRef).then(freshSnap => {
+                if(freshSnap.exists()) setGameState(freshSnap.data() as GameState);
+             });
+             return;
+        }
+
+        // Lógica para notificar entrada de novos jogadores
         if (data.status === 'lobby' && Array.isArray(data.players) && data.players.length > previousPlayerCount.current) {
-            if (previousPlayerCount.current > 0) { // Avoid toast for the very first player
+            if (initialLoadComplete) { 
                 const newPlayer = data.players[data.players.length - 1];
                 if (newPlayer && newPlayer.id !== user?.uid) {
                     toast({
@@ -96,10 +104,13 @@ export default function GamePage() {
         if (Array.isArray(data.players)) {
             previousPlayerCount.current = data.players.length;
         }
-        // --- End notification ---
 
         setGameState(data);
+        if (!initialLoadComplete) {
+            setInitialLoadComplete(true); // << Marca que o carregamento inicial terminou
+        }
       } else {
+        // Lógica para jogo não encontrado
         toast({
           title: 'Jogo não encontrado',
           description: 'Redirecionando para a página inicial...',
@@ -109,59 +120,53 @@ export default function GamePage() {
       }
       setIsLoading(false);
     }, (error) => {
+      // Lógica de erro de conexão
       console.error("Error listening to game state:", error);
       toast({
         title: 'Erro de Conexão',
         description: 'Não foi possível conectar à sala de jogo.',
         variant: 'destructive',
       });
-      setIsLoading(false);
       router.push('/');
     });
 
     return () => unsubscribe();
-  }, [gameId, gameRef, router, toast, user?.uid]);
+  }, [gameId, gameRef, router, toast, user?.uid, initialLoadComplete]);
 
-
-  // Effect for a new player to join the game
+  // Efeito para adicionar o jogador à sala (CRÍTICO!)
   useEffect(() => {
-    // Wait for all required data to be loaded
-    if (!gameRef || !user || !gameState || gameState.status !== 'lobby') {
-      return;
-    }
-
+    if (isUserLoading || !gameRef || !user || !gameState || !initialLoadComplete) return;
+  
     const playerExists = gameState.players?.some(p => p.id === user.uid);
-    
-    // If player does not exist in the list, add them
-    if (!playerExists) {
-        const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
-        const newPlayer: Player = {
-            id: user.uid,
-            name: playerName,
-            hand: [],
-            bid: null,
-            tricksWon: 0,
-            isDisconnected: false,
-            isHost: (gameState.players || []).length === 0, // First player is host
-            isMe: true,
-        };
+  
+    if (gameState.status === 'lobby' && !playerExists) {
+      const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
+      
+      const newPlayer: Omit<Player, 'isMe'> = {
+        id: user.uid,
+        name: playerName,
+        hand: [],
+        bid: null,
+        tricksWon: 0,
+        isDisconnected: false,
+        isHost: (gameState.players || []).length === 0,
+      };
 
-        const currentScores = gameState.scores || {};
-        const currentBids = gameState.bids || {};
-        const currentTotalScores = gameState.totalScores || {};
+      // Payload para atualizar o documento do jogo no Firestore
+      const updatePayload: { [key: string]: FieldValue | any } = {
+          players: arrayUnion(newPlayer),
+          playerOrder: arrayUnion(user.uid),
+          [`scores.${user.uid}`]: [],
+          [`bids.${user.uid}`]: [],
+          [`totalScores.${user.uid}`]: 0,
+      };
 
-        updateDoc(gameRef, {
-            players: arrayUnion(newPlayer),
-            playerOrder: arrayUnion(user.uid),
-            scores: { ...currentScores, [user.uid]: [] },
-            bids: { ...currentBids, [user.uid]: [] },
-            totalScores: { ...currentTotalScores, [user.uid]: 0 },
-        }).catch(error => {
-            console.error("Error adding player to game:", error);
-            toast({ title: "Erro", description: "Não foi possível entrar na sala.", variant: "destructive" });
-        });
+      updateDoc(gameRef, updatePayload).catch(error => {
+        console.error("Error adding player to game:", error);
+        toast({ title: "Erro", description: "Não foi possível entrar na sala.", variant: "destructive" });
+      });
     }
-  }, [gameRef, user, gameState, toast]);
+  }, [isUserLoading, user, gameState, gameRef, toast, initialLoadComplete]);
 
 
   useEffect(() => {

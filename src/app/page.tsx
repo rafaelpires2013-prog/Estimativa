@@ -34,18 +34,17 @@ export default function HomePage() {
 
   useEffect(() => {
     // Attempt anonymous sign-in if auth service is ready and there's no user.
-    // This is the corrected logic.
-    if (auth && !user) {
+    if (!user && !isUserLoading) {
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
         toast({
-          title: 'Falha na Autenticação',
-          description: 'Não foi possível conectar ao serviço de jogo.',
+          title: 'Authentication Failed',
+          description: 'Could not connect to the game service.',
           variant: 'destructive',
         });
       });
     }
-  }, [user, auth, toast]);
+  }, [user, isUserLoading, auth, toast]);
 
   useEffect(() => {
     const storedPlayerName = localStorage.getItem('playerName');
@@ -101,7 +100,7 @@ export default function HomePage() {
         deck: shuffleDeck(createDeck()),
         round: 0,
         currentTurnPlayerId: null,
-        roundStartPlayerId: '', // Will be set when first player joins
+        roundStartPlayerId: user.uid,
         status: 'lobby',
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
         pastTricks: [],
@@ -119,7 +118,7 @@ export default function HomePage() {
       console.error("Error creating game:", error);
       toast({
         title: 'Erro ao Criar Jogo',
-        description: 'Não foi possível criar a sala. Tente novamente.',
+        description: 'Não foi possível criar la sala. Tente novamente.',
         variant: 'destructive',
       });
       setIsCreating(false);
