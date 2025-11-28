@@ -20,23 +20,25 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
   
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg flex flex-col max-h-[80vh]">
+      <DialogContent className="sm:max-w-lg flex flex-col h-[80vh]">
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl">{title}</DialogTitle>
         </DialogHeader>
-        <ScrollArea className="flex-grow pr-6 min-h-0">
-          <div className="prose prose-sm max-w-none text-foreground">
-            {rulesSections.map((line, index) => {
-              if (line.trim().startsWith('-')) {
-                return <p key={index} className="ml-4">{line.trim()}</p>;
-              }
-              if (line.trim().startsWith('**') && line.trim().endsWith('**')) {
-                return <h3 key={index} className="font-bold mt-4">{line.trim().replace(/\*\*/g, '')}</h3>;
-              }
-              return <p key={index}>{line.trim()}</p>
-            })}
-          </div>
-        </ScrollArea>
+        <div className="flex-grow min-h-0">
+          <ScrollArea className="h-full pr-6">
+            <div className="prose prose-sm max-w-none text-foreground">
+              {rulesSections.map((line, index) => {
+                if (line.trim().startsWith('-') || line.trim().startsWith('Observação:')) {
+                  return <p key={index} className="ml-4">{line.trim()}</p>;
+                }
+                if (line.trim().startsWith('**') && line.trim().endsWith('**')) {
+                  return <h3 key={index} className="font-bold mt-4">{line.trim().replace(/\*\*/g, '')}</h3>;
+                }
+                return <p key={index}>{line.trim()}</p>
+              })}
+            </div>
+          </ScrollArea>
+        </div>
         <DialogFooter className="pt-4 border-t shrink-0">
           <Button type="button" onClick={onClose}>
             Entendi
