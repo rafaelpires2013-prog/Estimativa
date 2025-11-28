@@ -15,6 +15,7 @@ import { Loader2, Shield } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
 const ADMIN_UID = "superadmin"; // UID estático para o administrador
+const ADMIN_PASSWORD = "admin123"; // Senha padrão para acesso
 
 interface MatchHistoryPlayer {
   name: string;
@@ -52,7 +53,7 @@ export default function AdminPage() {
   }, [searchParams]);
 
   useEffect(() => {
-    if (isAdmin) {
+    if (isAdmin && firestore) {
       const fetchMatches = async () => {
         setIsLoading(true);
         try {
@@ -74,7 +75,7 @@ export default function AdminPage() {
   
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === process.env.NEXT_PUBLIC_ADMIN_PASSWORD) {
+    if (password === ADMIN_PASSWORD) {
         router.push(`/admin?uid=${ADMIN_UID}`);
     } else {
         alert("Senha incorreta.");
@@ -130,6 +131,11 @@ export default function AdminPage() {
         <div className="flex justify-center items-center h-64">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
+      ) : matches.length === 0 ? (
+         <div className="text-center py-16">
+            <p className="text-muted-foreground">Nenhuma partida online foi finalizada ainda.</p>
+            <p className="text-sm text-muted-foreground">Jogue uma partida online até o fim para ver o histórico aqui.</p>
+         </div>
       ) : (
         <Accordion type="single" collapsible className="w-full">
           {matches.map((match) => (
