@@ -232,7 +232,7 @@ export default function HomePage() {
         <CardHeader>
           <div className="flex justify-between items-center">
             <CardTitle className="font-headline text-3xl">Bem-vindo!</CardTitle>
-            <Badge variant="default">Em breve: Ranking</Badge>
+            <Badge variant="default" className="bg-green-600 hover:bg-green-700">Em breve: Ranking</Badge>
           </div>
           <CardDescription>Escolha um modo de jogo ou aprenda as regras.</CardDescription>
         </CardHeader>
@@ -300,4 +300,3 @@ export default function HomePage() {
     </main>
   );
 }
-    

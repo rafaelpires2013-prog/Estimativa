@@ -24,7 +24,7 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl">{title}</DialogTitle>
         </DialogHeader>
-        <ScrollArea className="flex-grow pr-6">
+        <ScrollArea className="flex-grow pr-6 min-h-0">
           <div className="prose prose-sm max-w-none text-foreground">
             {rulesSections.map((line, index) => {
               if (line.trim().startsWith('-')) {
@@ -37,7 +37,7 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
             })}
           </div>
         </ScrollArea>
-        <DialogFooter className="pt-4 border-t">
+        <DialogFooter className="pt-4 border-t shrink-0">
           <Button type="button" onClick={onClose}>
             Entendi
           </Button>
