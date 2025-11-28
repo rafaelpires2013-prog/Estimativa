@@ -1,8 +1,10 @@
+
 'use client';
 
 import { getGameRules } from '@/lib/game';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface RulesModalProps {
   isOpen: boolean;
@@ -18,22 +20,24 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
   
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg flex flex-col max-h-[80vh]">
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl">{title}</DialogTitle>
         </DialogHeader>
-        <div className="prose prose-sm max-w-none text-foreground">
-          {rulesSections.map((line, index) => {
-            if (line.trim().startsWith('-')) {
-              return <p key={index} className="ml-4">{line.trim()}</p>;
-            }
-            if (line.trim().startsWith('**') && line.trim().endsWith('**')) {
-              return <h3 key={index} className="font-bold mt-4">{line.trim().replace(/\*\*/g, '')}</h3>;
-            }
-            return <p key={index}>{line.trim()}</p>
-          })}
-        </div>
-        <DialogFooter>
+        <ScrollArea className="flex-grow pr-6">
+          <div className="prose prose-sm max-w-none text-foreground">
+            {rulesSections.map((line, index) => {
+              if (line.trim().startsWith('-')) {
+                return <p key={index} className="ml-4">{line.trim()}</p>;
+              }
+              if (line.trim().startsWith('**') && line.trim().endsWith('**')) {
+                return <h3 key={index} className="font-bold mt-4">{line.trim().replace(/\*\*/g, '')}</h3>;
+              }
+              return <p key={index}>{line.trim()}</p>
+            })}
+          </div>
+        </ScrollArea>
+        <DialogFooter className="pt-4 border-t">
           <Button type="button" onClick={onClose}>
             Entendi
           </Button>

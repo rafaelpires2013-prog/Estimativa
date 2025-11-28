@@ -18,6 +18,7 @@ import { Loader2 } from 'lucide-react';
 import { createDeck, shuffleDeck } from '@/lib/game';
 import { GameState } from '@/lib/types';
 import { getFirestore } from 'firebase/firestore';
+import { Badge } from '@/components/ui/badge';
 
 
 export default function HomePage() {
@@ -35,7 +36,9 @@ export default function HomePage() {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    if (auth && !user && !isUserLoading) {
+    // A condição foi simplificada para `!user` para garantir que a tentativa de login anônimo
+    // ocorra assim que o `auth` estiver pronto e se não houver um usuário, evitando loops.
+    if (auth && !user) {
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
         toast({
@@ -45,7 +48,7 @@ export default function HomePage() {
         });
       });
     }
-  }, [user, isUserLoading, auth, toast]);
+  }, [user, auth, toast]);
 
   useEffect(() => {
     const storedPlayerName = localStorage.getItem('playerName');
@@ -227,11 +230,11 @@ export default function HomePage() {
       </div>
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader>
-          <CardTitle className="font-headline text-3xl">Bem-vindo!</CardTitle>
+          <div className="flex justify-between items-center">
+            <CardTitle className="font-headline text-3xl">Bem-vindo!</CardTitle>
+            <Badge variant="default">Em breve: Ranking</Badge>
+          </div>
           <CardDescription>Escolha um modo de jogo ou aprenda as regras.</CardDescription>
-           <p className="text-sm font-semibold text-primary pt-2">
-            Em breve, ranking com premiação
-          </p>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
