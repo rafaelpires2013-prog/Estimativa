@@ -28,6 +28,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
   const playerIndex = gameState.playerOrder.findIndex(pId => pId === player.id);
   const playerColor = PLAYER_COLORS[playerIndex % PLAYER_COLORS.length];
   const isCurrentTurn = gameState.currentTurnPlayerId === player.id && gameState.status === 'playing';
+  const isRoundStarter = gameState.roundStartPlayerId === player.id && (gameState.status === 'bidding' || gameState.status === 'playing' || gameState.status === 'trick-end');
 
   return (
       <div className={cn(
@@ -42,9 +43,17 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
                 </div>
             </div>
         )}
+        {isRoundStarter && (
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+                <div className="bg-primary/80 text-primary-foreground px-2 py-0.5 rounded-full">
+                    <span className="text-xs font-bold">Iniciou</span>
+                </div>
+            </div>
+        )}
           <h3 className={cn(
             "font-bold text-center p-1 truncate text-white",
-            playerColor
+            playerColor,
+             isRoundStarter ? 'mt-3' : '' // Adiciona margem se a label "Iniciou" estiver presente
           )}>
             {player.name}
           </h3>

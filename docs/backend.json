@@ -237,6 +237,54 @@
         "cardRank",
         "playOrder"
       ]
+    },
+    "MatchHistory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MatchHistory",
+      "type": "object",
+      "description": "Represents a record of a completed game for administrative purposes.",
+      "properties": {
+        "gameRoomId": {
+          "type": "string",
+          "description": "The ID of the game room where the match took place."
+        },
+        "endTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp indicating when the match ended."
+        },
+        "players": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              }
+            },
+            "required": ["name", "score"]
+          },
+          "description": "List of players and their final scores."
+        },
+        "winnerName": {
+          "type": "string",
+          "description": "The name of the winning player."
+        },
+        "totalRounds": {
+          "type": "number",
+          "description": "The total number of rounds played in the match."
+        }
+      },
+      "required": [
+        "gameRoomId",
+        "endTime",
+        "players",
+        "winnerName",
+        "totalRounds"
+      ]
     }
   },
   "auth": {
@@ -401,6 +449,22 @@
               "description": "The unique identifier of the card play."
             }
           ]
+        }
+      },
+      {
+        "path": "/matchHistory/{matchId}",
+        "definition": {
+            "entityName": "MatchHistory",
+            "schema": {
+                "$ref": "#/backend/entities/MatchHistory"
+            },
+            "description": "Stores historical data of completed matches for administrative review.",
+            "params": [
+                {
+                    "name": "matchId",
+                    "description": "The unique identifier for the match history record."
+                }
+            ]
         }
       }
     ],

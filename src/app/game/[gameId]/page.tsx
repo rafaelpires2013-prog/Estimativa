@@ -4,18 +4,16 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
-import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc, type FieldValue } from 'firebase/firestore';
+import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc, type FieldValue, addDoc, collection } from 'firebase/firestore';
 
-import { type GameState, type Card as CardType, type Player, Trick } from '@/lib/types';
+import { type GameState, type Card as CardType, type Player, Trick, type MatchHistory } from '@/lib/types';
 import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH, SUIT_STRENGTH } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
-import { useFirebase, useUser } from '@/firebase';
-import { useMemoFirebase } from '@/firebase/provider';
+import { useFirebase, useUser, useMemoFirebase } from '@/firebase/provider';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 import { GameBoard } from '@/components/game/game-board';
 import { GameLobby } from '@/components/game/game-lobby';
-import { BiddingModal } from '@/components/game/bidding-modal';
 import { RoundSummary } from '@/components/game/round-summary';
 import { GameOver } from '@/components/game/game-over';
 import { Icons } from '@/components/icons';
@@ -499,11 +497,43 @@ const processTrickEnd = () => {
       }
     }
   };
+  
+  const saveMatchHistory = async () => {
+    if (!firestore || !gameState) return;
+
+    const sortedPlayers = [...gameState.players].sort((a, b) => gameState.totalScores[b.id] - gameState.totalScores[a.id]);
+    const winner = sortedPlayers[0];
+
+    const matchData: Omit<MatchHistory, 'id'> = {
+        gameRoomId: gameState.id,
+        endTime: serverTimestamp(),
+        players: gameState.players.map(p => ({
+            name: p.name,
+            score: gameState.totalScores[p.id] || 0,
+        })),
+        winnerName: winner.name,
+        totalRounds: gameState.round,
+    };
+
+    try {
+        await addDoc(collection(firestore, 'matchHistory'), matchData);
+    } catch (error) {
+        console.error("Error saving match history:", error);
+        toast({
+            title: 'Erro ao Salvar Histórico',
+            description: 'Não foi possível registrar os resultados da partida.',
+            variant: 'destructive',
+        });
+    }
+  };
 
   const nextRound = () => {
     if(!gameRef || !gameState) return;
     if (gameState.round >= 12) {
-        updateDoc(gameRef, { status: 'game-over' });
+        if(isHost) {
+          saveMatchHistory();
+          updateDoc(gameRef, { status: 'game-over' });
+        }
     } else {
         updateDoc(gameRef, { status: 'starting-round' });
     }

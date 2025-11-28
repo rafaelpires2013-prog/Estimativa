@@ -12,6 +12,7 @@
  * - `/users/{userId}/playerRounds/{playerRoundId}`: Stores player-specific round data, accessible only to the user.
  * - `/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId}`: Stores trick data for a round.
  * - `/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds/{roundId}/tricks/{trickId}/cardPlays/{cardPlayId}`: Stores card play data for a trick.
+ * - `/matchHistory/{matchId}`: Stores completed match data, readable by admin and writable by server-side logic (implicitly allowed for authenticated users here).
  *
  * @keySecurityDecisions
  * - Users can only access their own profile data and player rounds.
@@ -26,6 +27,12 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    
+    function isAdmin() {
+      // In a real app, this would check for a custom claim.
+      // For this prototype, we'll check against a specific UID.
+      return request.auth.uid == "superadmin";
+    }
 
     /**
      * @description Defines the rules for the /users/{userId} collection.
@@ -170,6 +177,22 @@ service cloud.firestore {
       allow create: if isSignedIn();
       allow update: if resource != null; // TODO: Add authorization logic if needed
       allow delete: if resource != null; // TODO: Add authorization logic if needed
+    }
+    
+     /**
+     * @description Defines rules for the matchHistory collection.
+     * @path /matchHistory/{matchId}
+     * @allow (read) Access is restricted to the admin user.
+     * @allow (create) Any authenticated user (implicitly the server/host logic) can create a history entry.
+     * @deny (update, delete) History is immutable.
+     */
+    match /matchHistory/{matchId} {
+       function isSignedIn() {
+        return request.auth != null;
+      }
+      allow read: if isAdmin();
+      allow create: if isSignedIn();
+      allow update, delete: if false;
     }
   }
 }

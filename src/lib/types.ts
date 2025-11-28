@@ -38,7 +38,7 @@ export interface GameState {
   deck: Card[]; 
   round: number;
   currentTurnPlayerId: string | null;
-  roundStartPlayerId: string;
+  roundStartPlayerId: string | null;
   status: GameStatus;
   currentTrick: Trick;
   pastTricks: Trick[];
@@ -46,4 +46,16 @@ export interface GameState {
   bids: Record<string, number[]>; 
   totalScores: Record<string, number>;
   createdAt: any; // Firestore ServerTimestamp
+}
+
+export interface MatchHistory {
+  id: string;
+  gameRoomId: string;
+  endTime: any; // Firestore ServerTimestamp
+  players: {
+    name: string;
+    score: number;
+  }[];
+  winnerName: string;
+  totalRounds: number;
 }

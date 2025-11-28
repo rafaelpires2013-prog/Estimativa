@@ -33,8 +33,7 @@ export default function HomePage() {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    // Attempt anonymous sign-in if auth service is ready and there's no user.
-    if (!user && !isUserLoading) {
+    if (auth && !user && !isUserLoading) {
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
         toast({
@@ -78,7 +77,7 @@ export default function HomePage() {
     if (!user) {
       toast({
         title: 'Aguardando autenticação',
-        description: 'Aguarde um momento e tente novamente.',
+        description: 'Por favor, aguarde um momento e tente novamente.',
         variant: 'destructive',
       });
       return;
@@ -100,7 +99,7 @@ export default function HomePage() {
         deck: shuffleDeck(createDeck()),
         round: 0,
         currentTurnPlayerId: null,
-        roundStartPlayerId: user.uid,
+        roundStartPlayerId: null, // Será definido quando o primeiro jogador entrar
         status: 'lobby',
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
         pastTricks: [],
@@ -267,9 +266,12 @@ export default function HomePage() {
           )}
 
         </CardContent>
-         <CardFooter>
-          <p className="text-xs text-muted-foreground text-center w-full">
+         <CardFooter className="flex flex-col gap-4">
+           <p className="text-xs text-muted-foreground text-center w-full">
             Baseado no clássico jogo de cartas Estimativa.
+          </p>
+           <p className="text-sm font-semibold text-primary text-center w-full">
+            Em breve, ranking com premiação
           </p>
         </CardFooter>
       </Card>
