@@ -99,9 +99,10 @@ export const getGameRules = (): string => {
       - O jogo usa dois baralhos de 52 cartas.
       - A ordem de força dos naipes é: Ouros (mais forte), Espadas, Copas, Paus (mais fraco).
       - A ordem de força das cartas é: Ás (mais forte), K, Q, J, 10, 9, 8, 7, 6, 5, 4, 3, 2 (mais fraco).
+      
       Observação: Na força das cartas, primeiro conta o naipe e depois o valor. Assim, por exemplo, 2 de Ouro é mais forte que Ás de Espadas.
 
-      Jogabilidade
+      **Jogabilidade**
       1. O jogo consiste em 12 rodadas. Na rodada 1, uma carta é distribuída para cada jogador; na rodada 2, duas cartas, e assim por diante.
       2. **Estimativas**: No início de cada rodada, os jogadores estimam quantos turnos (vazas) eles ganharão.
       3. **Jogando uma Vaza**: O primeiro jogador joga uma carta. Os outros devem seguir o naipe, se possível. Se não tiverem cartas do naipe, podem jogar qualquer carta.
