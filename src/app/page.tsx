@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ export default function HomePage() {
   const [isJoining, setIsJoining] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [showOnlineSection, setShowOnlineSection] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const router = useRouter();
   const { toast } = useToast();
@@ -50,7 +52,21 @@ export default function HomePage() {
     if (storedPlayerName) {
       setPlayerName(storedPlayerName);
     }
+    // Pre-load notification sound
+    audioRef.current = new Audio('https://cdn.pixabay.com/download/audio/2021/08/04/audio_bb630cc098.mp3');
+    audioRef.current.load();
   }, []);
+
+  const primeAudio = () => {
+    if (audioRef.current && audioRef.current.paused) {
+        audioRef.current.play().then(() => {
+            audioRef.current?.pause();
+            audioRef.current!.currentTime = 0;
+        }).catch(() => {
+            // User gesture still required
+        });
+    }
+  };
   
   const handleOfflineGame = () => {
     if (!playerName.trim()) {
@@ -85,6 +101,7 @@ export default function HomePage() {
     
     setIsCreating(true);
     localStorage.setItem('playerName', playerName);
+    primeAudio();
 
     const newGameId = Math.random().toString(36).substring(2, 9);
     
@@ -144,6 +161,7 @@ export default function HomePage() {
 
     setIsJoining(true);
     localStorage.setItem('playerName', playerName);
+    primeAudio();
 
     try {
       const firestore = getFirestore(auth.app);
@@ -185,7 +203,7 @@ export default function HomePage() {
     }
 
     return (
-      <Button className="w-full" size="lg" onClick={() => setShowOnlineSection(true)} disabled={!playerName.trim()}>
+      <Button className="w-full" size="lg" onClick={() => { setShowOnlineSection(true); primeAudio(); }} disabled={!playerName.trim()}>
          Jogar Online
       </Button>
     );
@@ -266,11 +284,11 @@ export default function HomePage() {
           )}
 
         </CardContent>
-         <CardFooter className="flex flex-col gap-4">
-           <p className="text-xs text-muted-foreground text-center w-full">
+         <CardFooter className="flex flex-col gap-2 pt-6">
+           <p className="text-xs text-muted-foreground">
             Baseado no clássico jogo de cartas Estimativa.
           </p>
-           <p className="text-sm font-semibold text-primary text-center w-full">
+           <p className="text-sm font-semibold text-primary">
             Em breve, ranking com premiação
           </p>
         </CardFooter>
@@ -279,3 +297,5 @@ export default function HomePage() {
     </main>
   );
 }
+
+    

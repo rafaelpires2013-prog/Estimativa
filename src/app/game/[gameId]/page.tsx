@@ -4,7 +4,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
-import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc, type FieldValue, addDoc, collection } from 'firebase/firestore';
+import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc, type FieldValue, addDoc, collection, arrayRemove } from 'firebase/firestore';
 
 import { type GameState, type Card as CardType, type Player, Trick, type MatchHistory } from '@/lib/types';
 import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH, SUIT_STRENGTH } from '@/lib/game';
@@ -18,6 +18,19 @@ import { RoundSummary } from '@/components/game/round-summary';
 import { GameOver } from '@/components/game/game-over';
 import { Icons } from '@/components/icons';
 import { OrientationLock } from '@/components/game/orientation-lock';
+import { Button } from '@/components/ui/button';
+import { LogOut } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+
 
 const BOT_THINK_TIME = 1500;
 const TRICK_END_PAUSE = 4000;
@@ -44,11 +57,14 @@ export default function GamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
   const isMobile = useIsMobile();
   const router = useRouter();
   const { toast } = useToast();
   const [initialLoadComplete, setInitialLoadComplete] = useState(false); // << Essencial
   const previousPlayerCount = useRef(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
 
   const { firestore } = useFirebase();
   const { user, isUserLoading } = useUser();
@@ -74,6 +90,12 @@ export default function GamePage() {
   useEffect(() => {
     if (!gameId || !gameRef) return;
 
+    // Load audio element on mount
+    if (!audioRef.current) {
+        audioRef.current = new Audio('https://cdn.pixabay.com/download/audio/2021/08/04/audio_bb630cc098.mp3');
+        audioRef.current.load();
+    }
+
     setIsLoading(true);
     const unsubscribe = onSnapshot(gameRef, (docSnap) => {
       if (docSnap.exists()) {
@@ -96,6 +118,9 @@ export default function GamePage() {
                         title: 'Novo Jogador!',
                         description: `${newPlayer.name} entrou na sala.`,
                     });
+                     if (audioRef.current) {
+                        audioRef.current.play().catch(e => console.log("Audio play failed, requires user interaction."));
+                    }
                 }
             }
         }
@@ -538,6 +563,53 @@ const processTrickEnd = () => {
         updateDoc(gameRef, { status: 'starting-round' });
     }
   }
+
+  const handleExitGame = async () => {
+    if (!gameRef || !user || !me) return;
+    setIsExitConfirmOpen(false); // Close dialog first
+
+    const botId = `bot_${user.uid.substring(0, 5)}`;
+    const botPlayer: Omit<Player, 'isMe'> = {
+        ...me,
+        id: botId,
+        name: `${me.name} (Bot)`,
+        isHost: false,
+    };
+
+    // Prepare batch update
+    const currentPlayers = gameState?.players || [];
+    const playerIndex = currentPlayers.findIndex(p => p.id === user.uid);
+    if (playerIndex === -1) return;
+
+    const newPlayers = [...currentPlayers];
+    newPlayers[playerIndex] = botPlayer;
+    
+    const currentPlayerOrder = gameState?.playerOrder || [];
+    const playerOrderIndex = currentPlayerOrder.indexOf(user.uid);
+    const newPlayerOrder = [...currentPlayerOrder];
+    if(playerOrderIndex > -1) {
+        newPlayerOrder[playerOrderIndex] = botId;
+    }
+
+    const updatePayload: { [key: string]: any } = {
+        players: newPlayers,
+        playerOrder: newPlayerOrder,
+    };
+
+    if (gameState?.currentTurnPlayerId === user.uid) {
+        updatePayload.currentTurnPlayerId = botId;
+    }
+
+    try {
+        await updateDoc(gameRef, updatePayload);
+        toast({ title: "Você saiu da partida.", description: "Um bot assumiu o seu lugar." });
+        router.push('/');
+    } catch (error) {
+        console.error("Error leaving game:", error);
+        toast({ title: 'Erro ao Sair', description: 'Não foi possível abandonar a partida.', variant: 'destructive' });
+    }
+};
+
   
   const getPlayerWithMeProp = (players: Player[]): (Player & {isMe: boolean})[] => {
     if (!user || !Array.isArray(players)) return (players || []).map(p => ({...p, isMe: false}));
@@ -571,12 +643,42 @@ const processTrickEnd = () => {
   }
   
   const clientGameState = { ...gameState, players: getPlayerWithMeProp(gameState.players), user };
+  const isInLobby = clientGameState.status === 'lobby';
   
   return (
       <DndContext onDragEnd={handleDragEnd}>
         <OrientationLock />
-        <div className="bg-green-800 min-h-screen overflow-hidden">
-          {clientGameState.status === 'lobby' && <GameLobby gameState={clientGameState} onStartGame={startGame} />}
+        <div className="bg-green-800 min-h-screen overflow-hidden relative">
+          
+           {!isInLobby && (
+                <>
+                    <Button
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-2 left-2 z-50 h-8 w-8"
+                        onClick={() => setIsExitConfirmOpen(true)}
+                    >
+                        <LogOut className="h-4 w-4" />
+                        <span className="sr-only">Sair da Partida</span>
+                    </Button>
+                    <AlertDialog open={isExitConfirmOpen} onOpenChange={setIsExitConfirmOpen}>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Sair da Partida?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Tem certeza de que deseja abandonar a partida? Um bot assumirá o seu lugar e você não poderá retornar.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleExitGame}>Sair</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </>
+            )}
+
+          {isInLobby && <GameLobby gameState={clientGameState} onStartGame={startGame} />}
           {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} selectedCardId={selectedCardId} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={() => { /* Implement play again for online */}} />}
@@ -584,5 +686,7 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    
 
     
