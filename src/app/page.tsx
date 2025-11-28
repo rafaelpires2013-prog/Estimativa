@@ -13,7 +13,6 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth, useUser } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { RulesModal } from '@/components/game/rules-modal';
 import { NewRulesModal } from '@/components/game/new-rules-modal'; // Importando o novo modal
 import { Loader2 } from 'lucide-react';
 import { createDeck, shuffleDeck } from '@/lib/game';
@@ -27,7 +26,6 @@ export default function HomePage() {
   const [gameId, setGameId] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
-  const [showRules, setShowRules] = useState(false);
   const [showNewRules, setShowNewRules] = useState(false); // Estado para o novo modal
   const [showOnlineSection, setShowOnlineSection] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -255,9 +253,6 @@ export default function HomePage() {
                  <Button className="w-full" size="lg" variant="secondary" onClick={handleOfflineGame} disabled={!playerName.trim()}>
                   Treinar Sozinho
                 </Button>
-                <Button className="w-full" size="lg" variant="outline" onClick={() => setShowRules(true)}>
-                  Regras do Jogo
-                </Button>
                  <Button className="w-full bg-yellow-200 text-yellow-800 hover:bg-yellow-300" size="lg" variant="outline" onClick={() => setShowNewRules(true)}>
                   Regras do Jogo
                 </Button>
@@ -301,7 +296,6 @@ export default function HomePage() {
           </p>
         </CardFooter>
       </Card>
-      <RulesModal isOpen={showRules} onClose={() => setShowRules(false)} />
       <NewRulesModal isOpen={showNewRules} onClose={() => setShowNewRules(false)} />
     </main>
   );
