@@ -32,7 +32,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
 
   return (
       <div className={cn(
-        "relative text-white bg-black/30 rounded-md p-1.5 text-xs w-32 shadow-lg backdrop-blur-sm tabela-turno overflow-hidden transition-all duration-300 transform scale-75",
+        "relative text-white bg-black/30 rounded-md p-1.5 text-xs w-32 shadow-lg backdrop-blur-sm tabela-turno overflow-visible transition-all duration-300 transform scale-75", // Alterado para overflow-visible
         isCurrentTurn && "ring-2 ring-yellow-400 ring-offset-2 ring-offset-green-800"
       )}>
         {isCurrentTurn && (
@@ -44,7 +44,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
             </div>
         )}
         {isRoundStarter && (
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+            <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-20"> 
                 <div className="bg-primary/80 text-primary-foreground px-2 py-0.5 rounded-full">
                     <span className="text-xs font-bold">Iniciou</span>
                 </div>

@@ -229,6 +229,9 @@ export default function HomePage() {
         <CardHeader>
           <CardTitle className="font-headline text-3xl">Bem-vindo!</CardTitle>
           <CardDescription>Escolha um modo de jogo ou aprenda as regras.</CardDescription>
+           <p className="text-sm font-semibold text-primary pt-2">
+            Em breve, ranking com premiação
+          </p>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
@@ -288,14 +291,10 @@ export default function HomePage() {
            <p className="text-xs text-muted-foreground">
             Baseado no clássico jogo de cartas Estimativa.
           </p>
-           <p className="text-sm font-semibold text-primary">
-            Em breve, ranking com premiação
-          </p>
         </CardFooter>
       </Card>
       <RulesModal isOpen={showRules} onClose={() => setShowRules(false)} />
     </main>
   );
 }
-
     
