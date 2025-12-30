@@ -95,7 +95,6 @@ body {
 }
 
 .card-container.playable:hover {
-  transform: translateY(-30px) scale(1.1) !important;
   z-index: 100 !important;
 }
 
