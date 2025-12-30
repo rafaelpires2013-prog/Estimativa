@@ -48,7 +48,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
               style={style}
               className={cn(
                 "card-container",
-                isPlayableCard && "playable"
+                isPlayableCard && isMyTurn && "playable"
               )}
               onClick={() => isPlayableCard && onCardClick(card)}
             >
