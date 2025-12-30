@@ -56,7 +56,6 @@ const getCurrentWinningCard = (trick: Trick): { playerId: string, card: CardType
 export default function GamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
   const isMobile = useIsMobile();
   const router = useRouter();
@@ -380,16 +379,7 @@ export default function GamePage() {
   };
 
   const handleCardClick = (card: CardType) => {
-    if (isMobile) {
-      if (selectedCardId === card.id) {
-        handlePlayCard(card);
-        setSelectedCardId(null);
-      } else {
-        setSelectedCardId(card.id);
-      }
-    } else {
-      handlePlayCard(card);
-    }
+    handlePlayCard(card);
   };
 
 
@@ -417,7 +407,6 @@ export default function GamePage() {
   
  const playCard = (playerId: string, card: CardType) => {
     if (!gameRef || !gameState || gameState.status !== 'playing') return;
-    setSelectedCardId(null);
 
     const playerIndex = gameState.players.findIndex(p => p.id === playerId);
     const player = gameState.players[playerIndex];
@@ -679,7 +668,7 @@ const processTrickEnd = () => {
             )}
 
           {isInLobby && <GameLobby gameState={clientGameState} onStartGame={startGame} />}
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} selectedCardId={selectedCardId} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={() => { /* Implement play again for online */}} />}
         </div>

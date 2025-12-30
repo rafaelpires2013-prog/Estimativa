@@ -12,7 +12,6 @@ interface GameBoardProps {
   gameState: GameState & { user?: { uid: string } };
   onCardClick: (card: Card) => void;
   onPlaceBid: (playerId: string, bid: number) => void;
-  selectedCardId?: string | null;
 }
 
 export type PlayerPosition = 'bottom' | 'left' | 'top' | 'right';
@@ -20,7 +19,7 @@ export type PlayerLayout = {
   [key in PlayerPosition]?: Player & { isMe?: boolean };
 };
 
-export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }: GameBoardProps) {
+export function GameBoard({ gameState, onCardClick, onPlaceBid }: GameBoardProps) {
   const me = useMemo(() => {
     if (!gameState.user || !gameState.players) return null;
     return gameState.players.find(p => p.id === gameState.user!.uid);
@@ -104,7 +103,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, selectedCardId }
       </div>
       
       <footer className="absolute bottom-0 left-0 right-0 h-[150px] sm:h-[200px] z-20">
-        <PlayerHand cards={me.hand} gameState={gameState} onCardClick={onCardClick} selectedCardId={selectedCardId} />
+        <PlayerHand cards={me.hand} gameState={gameState} onCardClick={onCardClick} />
       </footer>
     </div>
   );

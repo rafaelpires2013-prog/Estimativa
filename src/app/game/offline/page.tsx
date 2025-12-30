@@ -41,7 +41,6 @@ const getCurrentWinningCard = (trick: Trick): { playerId: string, card: CardType
 export default function OfflineGamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const isMobile = useIsMobile();
   const router = useRouter();
   const { toast } = useToast();
@@ -277,18 +276,7 @@ export default function OfflineGamePage() {
   };
 
   const handleCardClick = (card: CardType) => {
-    if (isMobile) {
-      if (selectedCardId === card.id) {
-        // Double click equivalent on mobile
-        handlePlayCard(card);
-        setSelectedCardId(null);
-      } else {
-        setSelectedCardId(card.id);
-      }
-    } else {
-      // Desktop behavior (double click)
-      handlePlayCard(card);
-    }
+    handlePlayCard(card);
   };
 
   const handlePlayCard = async (card: CardType) => {
@@ -312,7 +300,6 @@ export default function OfflineGamePage() {
   };
   
  const playCard = (playerId: string, card: CardType) => {
-    setSelectedCardId(null); // Deselect card after playing
     setGameState(prev => {
         if (!prev || prev.status !== 'playing') return prev;
 
@@ -505,7 +492,7 @@ const processTrickEnd = () => {
       <DndContext onDragEnd={handleDragEnd}>
         <OrientationLock />
         <div className="bg-green-800 min-h-screen">
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && meWithProps && <GameBoard gameState={clientGameState as GameState & { user: {uid: string} }} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} selectedCardId={selectedCardId} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && meWithProps && <GameBoard gameState={clientGameState as GameState & { user: {uid: string} }} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={playAgain} />}
         </div>
@@ -516,3 +503,4 @@ const processTrickEnd = () => {
     
 
     
+

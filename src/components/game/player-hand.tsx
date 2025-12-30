@@ -10,10 +10,9 @@ interface PlayerHandProps {
   cards: Card[];
   gameState: GameState;
   onCardClick: (card: Card) => void;
-  selectedCardId?: string | null;
 }
 
-export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: PlayerHandProps) {
+export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
   const me = gameState.players.find(p => p.isMe);
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
@@ -49,8 +48,7 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
               style={style}
               className={cn(
                 "card-container",
-                isPlayableCard && "playable",
-                card.id === selectedCardId && "selected"
+                isPlayableCard && "playable"
               )}
               onClick={() => isPlayableCard && onCardClick(card)}
             >
