@@ -17,6 +17,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
 
+  // Corrigido: Garante a ordenação correta por Naipe e por Valor (maior para o menor)
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
       (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
