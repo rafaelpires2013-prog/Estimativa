@@ -23,38 +23,31 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
     ), [cards]);
     
   const numCards = sortedCards.length;
+  
+  // Constantes de layout
+  const cardWidth = 64; // w-16
+  const cardPeek = 16; // Quanto de uma carta sobreposta fica visível
 
   return (
     <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
-      <div className="relative h-full w-[95vw] max-w-4xl">
+      <div 
+        className="relative h-full flex justify-center"
+        style={{ width: `${(numCards - 1) * (cardWidth - cardPeek) + cardWidth}px`, maxWidth: '95vw' }}
+      >
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           
-          const cardWidth = 64; // Corresponds to w-16 for sm screens
-          const handMaxWidth = typeof window !== 'undefined' ? window.innerWidth * 0.8 : 800;
-          
-          // Total width if no overlap
-          const fullWidth = numCards * cardWidth;
+          const maxHandWidth = typeof window !== 'undefined' ? window.innerWidth * 0.95 : 1000;
+          const totalCardsWidth = numCards * cardWidth;
+          const overlap = totalCardsWidth > maxHandWidth 
+            ? (totalCardsWidth - maxHandWidth) / (numCards - 1)
+            : -10; // Negative overlap for spacing
 
-          // Calculate overlap needed
-          let overlap;
-          if (fullWidth > handMaxWidth) {
-            overlap = (fullWidth - handMaxWidth) / (numCards - 1);
-          } else {
-            overlap = -10; // Negative overlap means spacing
-          }
-
-          // Ensure overlap is not more than the card width itself
-          overlap = Math.min(overlap, cardWidth - 10);
-          
-          const effectiveCardWidth = cardWidth - overlap;
-          const totalHandWidth = effectiveCardWidth * (numCards - 1) + cardWidth;
-          const startOffset = -totalHandWidth / 2;
-          
-          const xOffset = startOffset + index * effectiveCardWidth;
+          const xOffset = index * (cardWidth - overlap);
 
           const style = {
-            transform: `translateX(${xOffset}px)`,
+            position: 'absolute',
+            left: `${xOffset}px`,
             zIndex: index,
           };
 

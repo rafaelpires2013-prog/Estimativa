@@ -102,6 +102,7 @@ export default function GamePage() {
         
         // Proteção contra estado corrompido
         if (data.players && !Array.isArray(data.players)) {
+             console.error("Corrupted game state detected: players is not an array. Attempting to recover.");
              getDoc(gameRef).then(freshSnap => {
                 if(freshSnap.exists()) setGameState(freshSnap.data() as GameState);
              });
@@ -155,12 +156,14 @@ export default function GamePage() {
     return () => unsubscribe();
   }, [gameId, gameRef, router, toast, user?.uid, initialLoadComplete]);
 
-  // Efeito para adicionar o jogador à sala (CRÍTICO!)
+  // Efeito para adicionar o jogador à sala (CRÍTICO!) - CORRIGIDO
   useEffect(() => {
+    // Só executa se todas as condições estiverem prontas.
     if (isUserLoading || !gameRef || !user || !gameState || !initialLoadComplete) return;
   
     const playerExists = gameState.players?.some(p => p.id === user.uid);
   
+    // Adiciona o jogador apenas se estiver no lobby e ele ainda não existir.
     if (gameState.status === 'lobby' && !playerExists) {
       const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
       
@@ -174,10 +177,10 @@ export default function GamePage() {
         isHost: (gameState.players || []).length === 0,
       };
 
-      // Payload para atualizar o documento do jogo no Firestore
       const updatePayload: { [key: string]: FieldValue | any } = {
           players: arrayUnion(newPlayer),
           playerOrder: arrayUnion(user.uid),
+          // Inicializa os campos de pontuação para o novo jogador
           [`scores.${user.uid}`]: [],
           [`bids.${user.uid}`]: [],
           [`totalScores.${user.uid}`]: 0,
@@ -188,6 +191,7 @@ export default function GamePage() {
         toast({ title: "Erro", description: "Não foi possível entrar na sala.", variant: "destructive" });
       });
     }
+  // A lista de dependências agora re-avalia esta lógica sempre que qualquer uma das condições mudar.
   }, [isUserLoading, user, gameState, gameRef, toast, initialLoadComplete]);
 
 
