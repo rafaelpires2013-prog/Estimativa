@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Suspense } from 'react';
@@ -13,10 +12,12 @@ function AdminLoading() {
     )
 }
 
-export default function Page() {
+function AdminPageInternal() {
   return (
     <Suspense fallback={<AdminLoading />}>
       <AdminPanel />
     </Suspense>
   );
 }
+
+export default AdminPageInternal;

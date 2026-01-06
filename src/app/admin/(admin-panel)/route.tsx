@@ -35,7 +35,7 @@ interface MatchHistory {
   totalRounds: number;
 }
 
-export default function AdminPage() {
+export default function AdminPanel() {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [password, setPassword] = useState('');
   const [matches, setMatches] = useState<MatchHistory[]>([]);
