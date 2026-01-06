@@ -26,16 +26,24 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
   return (
     <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
-      <div className="relative h-full">
+      <div className="relative h-full w-[95vw] max-w-4xl">
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           
-          // Overlapping logic:
-          const cardWidth = 50; // Approximate card width in pixels for calculation
-          const overlap = numCards > 8 ? - (cardWidth * 0.6) : - (cardWidth * 0.4);
-          const totalWidth = numCards * cardWidth + (numCards - 1) * overlap;
-          const startOffset = -totalWidth / 2;
-          const xOffset = startOffset + index * (cardWidth + overlap) + cardWidth/2;
+          const cardWidth = 64; // Corresponds to w-16 in PlayingCard for sm screens
+          const maxHandWidth = 0.8 * window.innerWidth;
+          
+          let overlap = 35;
+          if (numCards > 1) {
+              const requiredWidth = numCards * cardWidth - (numCards - 1) * overlap;
+              if (requiredWidth > maxHandWidth) {
+                  overlap = (numCards * cardWidth - maxHandWidth) / (numCards - 1);
+              }
+          }
+
+          const totalWidth = numCards * cardWidth - (numCards - 1) * overlap;
+          const xOffset = (index * (cardWidth - overlap)) - (totalWidth / 2) + (cardWidth / 2);
+          
 
           const style = {
             transform: `translateX(${xOffset}px)`,
