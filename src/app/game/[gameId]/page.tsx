@@ -198,49 +198,100 @@ export default function GamePage() {
   useEffect(() => {
     if (!gameState || gameState.status !== 'bidding' || !isHost) return;
   
-    const botsNeedingToBid = gameState.players.filter(p => p.id.startsWith('bot') && p.bid === null);
+    const botsNeedingToBid = gameState.players.filter(p => p.id.startsWith('bot') && !(p.id in (gameState.biddingState || {})));
     if(botsNeedingToBid.length > 0) {
-      const currentPlayers = gameState.players;
-      const updatedPlayers = currentPlayers.map(p => {
-          if (p.id.startsWith('bot') && p.bid === null) {
-              const highCards = p.hand.filter(c => RANK_STRENGTH[c.rank] >= 11).length;
-              const mediumCards = p.hand.filter(c => RANK_STRENGTH[c.rank] >= 8 && RANK_STRENGTH[c.rank] < 11).length;
-              const maxBid = gameState.round;
+        const updatedBiddingState = { ...gameState.biddingState };
 
-              let botBid = Math.round(highCards * 0.8 + mediumCards * 0.3);
+        botsNeedingToBid.forEach(p => {
+            const highCards = p.hand.filter(c => RANK_STRENGTH[c.rank] >= 11).length;
+            const mediumCards = p.hand.filter(c => RANK_STRENGTH[c.rank] >= 8 && RANK_STRENGTH[c.rank] < 11).length;
+            const maxBid = gameState.round;
 
-              if (Math.random() > 0.8) {
-                botBid += Math.random() > 0.5 ? 1 : -1;
-              }
+            let botBid = Math.round(highCards * 0.8 + mediumCards * 0.3);
 
-              return {...p, bid: Math.max(0, Math.min(botBid, maxBid)) };
-          }
-          return p;
-      });
-      
-      setTimeout(() => updateDoc(gameRef!, { players: updatedPlayers }), BOT_THINK_TIME / 2);
+            if (Math.random() > 0.8) {
+              botBid += Math.random() > 0.5 ? 1 : -1;
+            }
+            
+            updatedBiddingState[p.id] = Math.max(0, Math.min(botBid, maxBid));
+        });
+
+      setTimeout(() => updateDoc(gameRef!, { biddingState: updatedBiddingState }), BOT_THINK_TIME / 2);
     }
 
   }, [gameState, gameRef, isHost]);
 
+  // Host logic to check for bidding completion or timeout
   useEffect(() => {
-    if (!gameState || gameState.status !== 'bidding' || !isHost) return;
-    
-    const allBidsIn = gameState.players.every(p => p.bid !== null);
-    if (allBidsIn) {
-        const newBids = { ...gameState.bids };
-        gameState.players.forEach(p => {
-          if (!newBids[p.id]) newBids[p.id] = [];
-          newBids[p.id][gameState.round - 1] = p.bid!;
+    if (!gameRef || !isHost || gameState?.status !== 'bidding') return;
+  
+    const { round, biddingStartTime, biddingState = {}, players } = gameState;
+  
+    // Function to finalize bids
+    const finalizeBidding = (finalBids: Record<string, number>) => {
+        const newPlayers = players.map(p => ({
+            ...p,
+            bid: finalBids[p.id] ?? null,
+        }));
+        
+        const newBidsHistory = { ...gameState.bids };
+        newPlayers.forEach(p => {
+          if (!newBidsHistory[p.id]) newBidsHistory[p.id] = [];
+          newBidsHistory[p.id][round - 1] = p.bid;
         });
 
-        updateDoc(gameRef!, {
-          bids: newBids,
+        updateDoc(gameRef, {
           status: 'playing',
+          players: newPlayers,
+          bids: newBidsHistory,
+          biddingState: {},
+          biddingStartTime: null,
           currentTurnPlayerId: gameState.roundStartPlayerId,
         });
+    };
+  
+    // 1. Check if all players have bid
+    const allPlayersHaveBid = players.length > 0 && players.every(p => p.id in biddingState);
+    if (allPlayersHaveBid) {
+        finalizeBidding(biddingState);
+        return;
     }
-  }, [gameState, gameRef, isHost, gameState?.players]);
+  
+    // 2. Check for timeout
+    if (!biddingStartTime?.seconds) return; // Wait for timestamp to be available
+  
+    const getBiddingTime = () => {
+        if (round <= 4) return 10;
+        if (round <= 8) return 15;
+        return 20;
+    };
+    const maxTime = getBiddingTime();
+    const startTime = biddingStartTime.seconds;
+  
+    const interval = setInterval(() => {
+        const now = Date.now() / 1000;
+        if (now - startTime > maxTime) {
+            clearInterval(interval);
+            const finalBids = { ...biddingState };
+
+            players.forEach(player => {
+                if (!(player.id in finalBids) && !player.id.startsWith('bot_')) {
+                    let autoBid = 0;
+                    if (round >= 3) autoBid = 1;
+                    if (round >= 5) autoBid = 2;
+                    if (round >= 7) autoBid = 3;
+                    if (round >= 9) autoBid = 4;
+                    finalBids[player.id] = autoBid;
+                }
+            });
+            finalizeBidding(finalBids);
+        }
+    }, 1000);
+  
+    return () => clearInterval(interval);
+  
+  }, [gameState, gameRef, isHost]);
+
 
   useEffect(() => {
      if (!gameState || gameState.status !== 'playing' || !isHost || !gameState.currentTurnPlayerId) return;
@@ -350,6 +401,8 @@ export default function GamePage() {
         currentTurnPlayerId: newRoundStartPlayerId,
         pastTricks: [],
         currentTrick: { leadSuit: null, cards: [], winnerId: null },
+        biddingState: {},
+        biddingStartTime: serverTimestamp(),
     });
 
 }, [gameState?.status, gameState?.round, gameRef, isHost, gameState?.playerOrder]);
@@ -364,18 +417,16 @@ export default function GamePage() {
 
 
   const handlePlaceBid = (playerId: string, bid: number) => {
-    if (!gameRef || !gameState) return;
+    if (!gameRef || !gameState || gameState.status !== 'bidding') return;
   
-    const currentPlayers = gameState.players;
-    const playerIndex = currentPlayers.findIndex(p => p.id === playerId);
-    if (playerIndex === -1) return;
-  
-    const newPlayers = [...currentPlayers];
     const validBid = Math.max(0, Math.min(bid, gameState.round));
-    newPlayers[playerIndex] = { ...newPlayers[playerIndex], bid: validBid };
+    const newBiddingState = {
+      ...gameState.biddingState,
+      [playerId]: validBid
+    };
   
     updateDoc(gameRef, {
-      players: newPlayers
+      biddingState: newBiddingState
     }).catch(error => {
       console.error("Error placing bid:", error);
       toast({ title: "Erro ao estimar", description: "Não foi possível registrar sua estimativa.", variant: "destructive" });
@@ -572,7 +623,10 @@ const processTrickEnd = () => {
     // Prepare batch update
     const currentPlayers = gameState?.players || [];
     const playerIndex = currentPlayers.findIndex(p => p.id === user.uid);
-    if (playerIndex === -1) return;
+    if (playerIndex === -1) { 
+        router.push('/');
+        return;
+    }
 
     const newPlayers = [...currentPlayers];
     newPlayers[playerIndex] = botPlayer;
@@ -630,6 +684,7 @@ const processTrickEnd = () => {
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <p className="text-lg font-semibold font-headline">Entrando na sala...</p>
+          <p className="text-sm text-muted-foreground">Se demorar muito, atualize a página.</p>
         </div>
       </div>
     );
@@ -672,7 +727,7 @@ const processTrickEnd = () => {
             )}
 
           {isInLobby && <GameLobby gameState={clientGameState} onStartGame={startGame} />}
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={() => { /* Implement play again for online */}} />}
         </div>

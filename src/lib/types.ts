@@ -43,9 +43,11 @@ export interface GameState {
   currentTrick: Trick;
   pastTricks: Trick[];
   scores: Record<string, number[]>;
-  bids: Record<string, number[]>; 
+  bids: Record<string, (number | null)[]>; 
   totalScores: Record<string, number>;
   createdAt: any; // Firestore ServerTimestamp
+  biddingState?: Record<string, number>; // Hidden bids during bidding phase
+  biddingStartTime?: any; // Firestore ServerTimestamp
 }
 
 export interface MatchHistory {

@@ -5,7 +5,7 @@ import { GameState, Player } from '@/lib/types';
 import { calculateScore } from '@/lib/game';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { Timer } from 'lucide-react';
+import { Timer, CheckCircle2 } from 'lucide-react';
 
 
 interface RoundScoreSummaryProps {
@@ -29,6 +29,22 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
   const playerColor = PLAYER_COLORS[playerIndex % PLAYER_COLORS.length];
   const isCurrentTurn = gameState.currentTurnPlayerId === player.id && gameState.status === 'playing';
   const isRoundStarter = gameState.roundStartPlayerId === player.id && (gameState.status === 'bidding' || gameState.status === 'playing' || gameState.status === 'trick-end');
+  const hasBid = gameState.biddingState && player.id in gameState.biddingState;
+
+  const renderBid = () => {
+    if (gameState.status === 'bidding') {
+        if (hasBid) {
+            return (
+                <div className="flex items-center justify-end gap-1 text-green-400">
+                    <CheckCircle2 className="h-3 w-3" />
+                    <span>Feita</span>
+                </div>
+            );
+        }
+        return '-';
+    }
+    return bid ?? '-';
+  }
 
   return (
       <div className={cn(
@@ -61,7 +77,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
               <TableBody>
                   <TableRow className="border-none">
                       <TableCell className="font-semibold p-1">Estimativa</TableCell>
-                      <TableCell className="text-right p-1">{bid ?? '-'}</TableCell>
+                      <TableCell className="text-right p-1">{renderBid()}</TableCell>
                   </TableRow>
                   <TableRow className="border-none">
                       <TableCell className="font-semibold p-1">Vazas Feitas</TableCell>
@@ -69,7 +85,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
                   </TableRow>
                    <TableRow className="border-none">
                       <TableCell className="font-semibold p-1">Pontos</TableCell>
-                      <TableCell className="text-right p-1">{bid !== null ? currentRoundScore : '-'}</TableCell>
+                      <TableCell className="text-right p-1">{bid !== null && gameState.status !== 'bidding' ? currentRoundScore : '-'}</TableCell>
                   </TableRow>
               </TableBody>
           </Table>
