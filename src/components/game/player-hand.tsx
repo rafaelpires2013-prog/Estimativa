@@ -30,20 +30,28 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           
-          const cardWidth = 64; // Corresponds to w-16 in PlayingCard for sm screens
-          const maxHandWidth = 0.8 * window.innerWidth;
+          const cardWidth = 64; // Corresponds to w-16 for sm screens
+          const handMaxWidth = typeof window !== 'undefined' ? window.innerWidth * 0.8 : 800;
           
-          let overlap = 35;
-          if (numCards > 1) {
-              const requiredWidth = numCards * cardWidth - (numCards - 1) * overlap;
-              if (requiredWidth > maxHandWidth) {
-                  overlap = (numCards * cardWidth - maxHandWidth) / (numCards - 1);
-              }
+          // Total width if no overlap
+          const fullWidth = numCards * cardWidth;
+
+          // Calculate overlap needed
+          let overlap;
+          if (fullWidth > handMaxWidth) {
+            overlap = (fullWidth - handMaxWidth) / (numCards - 1);
+          } else {
+            overlap = -10; // Negative overlap means spacing
           }
 
-          const totalWidth = numCards * cardWidth - (numCards - 1) * overlap;
-          const xOffset = (index * (cardWidth - overlap)) - (totalWidth / 2) + (cardWidth / 2);
+          // Ensure overlap is not more than the card width itself
+          overlap = Math.min(overlap, cardWidth - 10);
           
+          const effectiveCardWidth = cardWidth - overlap;
+          const totalHandWidth = effectiveCardWidth * (numCards - 1) + cardWidth;
+          const startOffset = -totalHandWidth / 2;
+          
+          const xOffset = startOffset + index * effectiveCardWidth;
 
           const style = {
             transform: `translateX(${xOffset}px)`,
