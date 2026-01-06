@@ -12,6 +12,7 @@ interface GameBoardProps {
   gameState: GameState & { user?: { uid: string } };
   onCardClick: (card: Card) => void;
   onPlaceBid: (playerId: string, bid: number) => void;
+  offlineTimeLeft?: number;
 }
 
 export type PlayerPosition = 'bottom' | 'left' | 'top' | 'right';
@@ -19,7 +20,7 @@ export type PlayerLayout = {
   [key in PlayerPosition]?: Player & { isMe?: boolean };
 };
 
-export function GameBoard({ gameState, onCardClick, onPlaceBid }: GameBoardProps) {
+export function GameBoard({ gameState, onCardClick, onPlaceBid, offlineTimeLeft }: GameBoardProps) {
   const me = useMemo(() => {
     if (!gameState.user || !gameState.players) return null;
     return gameState.players.find(p => p.id === gameState.user!.uid);
@@ -72,7 +73,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid }: GameBoardProps
         </h1>
       </header>
 
-      {gameState.status === 'bidding' && <BiddingModal gameState={gameState} onPlaceBid={onPlaceBid} />}
+      {gameState.status === 'bidding' && <BiddingModal gameState={gameState} onPlaceBid={onPlaceBid} offlineTimeLeft={offlineTimeLeft} />}
       
       <div className="absolute inset-0 flex items-center justify-center">
         <TableArea gameState={gameState} playerLayout={playerLayout} />

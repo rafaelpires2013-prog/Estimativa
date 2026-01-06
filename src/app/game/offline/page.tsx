@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { DndContext, type DragEndEvent } from '@dnd-kit/core';
 
@@ -41,6 +41,9 @@ const getCurrentWinningCard = (trick: Trick): { playerId: string, card: CardType
 export default function OfflineGamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [biddingTimeLeft, setBiddingTimeLeft] = useState<number | undefined>(undefined);
+  const biddingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  
   const isMobile = useIsMobile();
   const router = useRouter();
   const { toast } = useToast();
@@ -91,6 +94,40 @@ export default function OfflineGamePage() {
     setIsLoading(false);
   }, []);
 
+  // Offline bidding timer logic
+  useEffect(() => {
+    if (gameState?.status !== 'bidding') {
+        if (biddingIntervalRef.current) clearInterval(biddingIntervalRef.current);
+        setBiddingTimeLeft(undefined);
+        return;
+    }
+
+    const getBiddingTime = () => {
+        if (gameState.round <= 4) return 10;
+        if (gameState.round <= 8) return 15;
+        return 20;
+    };
+    const totalDuration = getBiddingTime();
+    setBiddingTimeLeft(totalDuration);
+
+    biddingIntervalRef.current = setInterval(() => {
+        setBiddingTimeLeft(prevTime => {
+            if (prevTime === undefined) return undefined;
+            const newTime = prevTime - 1;
+            if (newTime <= 0) {
+                if (biddingIntervalRef.current) clearInterval(biddingIntervalRef.current);
+                return 0;
+            }
+            return newTime;
+        });
+    }, 1000);
+
+    return () => {
+        if (biddingIntervalRef.current) clearInterval(biddingIntervalRef.current);
+    };
+
+  }, [gameState?.status, gameState?.round]);
+
   // Bot bidding logic
   useEffect(() => {
     if (gameState?.status !== 'bidding') return;
@@ -123,29 +160,50 @@ export default function OfflineGamePage() {
     }
   }, [gameState?.status, gameState?.players]);
 
-  // Check for bidding completion
+  // Check for bidding completion (all bids in or timer runs out)
   useEffect(() => {
     if (gameState?.status !== 'bidding') return;
     
     const allBidsIn = gameState.players.every(p => p.bid !== null);
-    if (allBidsIn) {
+    const timerFinished = biddingTimeLeft === 0;
+
+    if (allBidsIn || timerFinished) {
       setGameState(prev => {
         if (!prev) return null;
+
+        let newPlayers = [...prev.players];
+
+        // Apply auto-bid for human player if timer finished and they haven't bid
+        if (timerFinished) {
+            newPlayers = newPlayers.map(p => {
+                if (p.id === 'player1' && p.bid === null) {
+                    let autoBid = 0;
+                    if (prev.round >= 3) autoBid = 1;
+                    if (prev.round >= 5) autoBid = 2;
+                    if (prev.round >= 7) autoBid = 3;
+                    if (prev.round >= 9) autoBid = 4;
+                    return { ...p, bid: autoBid };
+                }
+                return p;
+            });
+        }
+
         const newBids = { ...prev.bids };
-        prev.players.forEach(p => {
+        newPlayers.forEach(p => {
           if (!newBids[p.id]) newBids[p.id] = [];
           newBids[p.id][prev.round - 1] = p.bid!;
         });
 
         return {
           ...prev,
+          players: newPlayers,
           bids: newBids,
           status: 'playing',
           currentTurnPlayerId: prev.roundStartPlayerId,
         };
       });
     }
-  }, [gameState?.status, gameState?.players]);
+  }, [gameState?.status, gameState?.players, biddingTimeLeft]);
 
 
   // Bot playing logic
@@ -492,7 +550,7 @@ const processTrickEnd = () => {
       <DndContext onDragEnd={handleDragEnd}>
         <OrientationLock />
         <div className="bg-green-800 min-h-screen">
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && meWithProps && <GameBoard gameState={clientGameState as GameState & { user: {uid: string} }} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && meWithProps && <GameBoard gameState={clientGameState as GameState & { user: {uid: string} }} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} offlineTimeLeft={biddingTimeLeft} />}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={playAgain} />}
         </div>

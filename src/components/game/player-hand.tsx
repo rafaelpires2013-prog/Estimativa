@@ -19,30 +19,36 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
-      (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
+      (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
     ), [cards]);
     
   const numCards = sortedCards.length;
   
   // Constantes de layout
   const cardWidth = 64; // w-16
-  const cardPeek = 16; // Quanto de uma carta sobreposta fica visível
+  const maxHandWidth = typeof window !== 'undefined' ? window.innerWidth * 0.8 : 800; // Use 80% of screen width
+
+  let overlap = 0;
+  if (numCards > 1) {
+    const totalCardsWidth = numCards * cardWidth;
+    if (totalCardsWidth > maxHandWidth) {
+      overlap = (totalCardsWidth - maxHandWidth) / (numCards - 1);
+    } else {
+      overlap = -15; // Negative overlap for spacing if they fit
+    }
+  }
+
+  const totalCalculatedWidth = numCards * cardWidth - (numCards - 1) * overlap;
 
   return (
     <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
       <div 
-        className="relative h-full flex justify-center"
-        style={{ width: `${(numCards - 1) * (cardWidth - cardPeek) + cardWidth}px`, maxWidth: '95vw' }}
+        className="relative h-full flex"
+        style={{ width: `${totalCalculatedWidth}px` }}
       >
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           
-          const maxHandWidth = typeof window !== 'undefined' ? window.innerWidth * 0.95 : 1000;
-          const totalCardsWidth = numCards * cardWidth;
-          const overlap = totalCardsWidth > maxHandWidth 
-            ? (totalCardsWidth - maxHandWidth) / (numCards - 1)
-            : -10; // Negative overlap for spacing
-
           const xOffset = index * (cardWidth - overlap);
 
           const style = {

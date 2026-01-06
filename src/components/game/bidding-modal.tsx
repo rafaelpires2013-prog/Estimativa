@@ -1,3 +1,5 @@
+
+'use client';
 import { useState, useEffect } from 'react';
 import { GameState } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -7,46 +9,59 @@ import { Progress } from '@/components/ui/progress';
 interface BiddingBarProps {
   gameState: GameState;
   onPlaceBid: (playerId: string, bid: number) => void;
+  offlineTimeLeft?: number;
 }
 
-export function BiddingModal({ gameState, onPlaceBid }: BiddingBarProps) {
+export function BiddingModal({ gameState, onPlaceBid, offlineTimeLeft }: BiddingBarProps) {
   const [selectedBid, setSelectedBid] = useState<number | null>(null);
   const me = gameState.players.find(p => p.isMe);
-  const hasAlreadyBid = me ? me.id in (gameState.biddingState || {}) : false;
-  
+  const isOnline = gameState.id !== 'offline-game';
+  const hasAlreadyBid = isOnline ? (me ? me.id in (gameState.biddingState || {}) : false) : me?.bid !== null;
+
   const [timeLeft, setTimeLeft] = useState(10);
   const [totalTime, setTotalTime] = useState(10);
 
   useEffect(() => {
-    if (gameState.status !== 'bidding' || !gameState.biddingStartTime?.seconds) {
-      return;
-    }
-
-    const getBiddingTime = () => {
-        if (gameState.round <= 4) return 10;
-        if (gameState.round <= 8) return 15;
-        return 20;
-    };
-
-    const totalDuration = getBiddingTime();
-    setTotalTime(totalDuration);
-
-    const interval = setInterval(() => {
-      const startTime = gameState.biddingStartTime.seconds;
-      const now = Date.now() / 1000;
-      const elapsed = now - startTime;
-      const remaining = Math.max(0, totalDuration - elapsed);
-      setTimeLeft(remaining);
-
-      if (remaining === 0) {
-        clearInterval(interval);
+    if (isOnline) {
+      if (gameState.status !== 'bidding' || !gameState.biddingStartTime?.seconds) {
+        return;
       }
-    }, 500);
 
-    return () => clearInterval(interval);
+      const getBiddingTime = () => {
+          if (gameState.round <= 4) return 10;
+          if (gameState.round <= 8) return 15;
+          return 20;
+      };
 
-  }, [gameState.status, gameState.biddingStartTime, gameState.round]);
+      const totalDuration = getBiddingTime();
+      setTotalTime(totalDuration);
 
+      const interval = setInterval(() => {
+        const startTime = gameState.biddingStartTime.seconds;
+        const now = Date.now() / 1000;
+        const elapsed = now - startTime;
+        const remaining = Math.max(0, totalDuration - elapsed);
+        setTimeLeft(remaining);
+
+        if (remaining === 0) {
+          clearInterval(interval);
+        }
+      }, 500);
+
+      return () => clearInterval(interval);
+    } else { // Offline logic
+        if (offlineTimeLeft !== undefined) {
+             const getBiddingTime = () => {
+                if (gameState.round <= 4) return 10;
+                if (gameState.round <= 8) return 15;
+                return 20;
+            };
+            const totalDuration = getBiddingTime();
+            setTotalTime(totalDuration);
+            setTimeLeft(offlineTimeLeft);
+        }
+    }
+  }, [gameState.status, gameState.biddingStartTime, gameState.round, isOnline, offlineTimeLeft]);
 
   const handleBidSubmit = () => {
     if (me && !hasAlreadyBid && selectedBid !== null) {
