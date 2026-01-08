@@ -13,15 +13,13 @@ interface PlayerHandProps {
 }
 
 export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
-    const me = useMemo(() => {
+  const me = useMemo(() => {
     if (!gameState.user || !gameState.players) return null;
     return gameState.players.find(p => p.id === gameState.user!.uid);
   }, [gameState.players, gameState.user]);
 
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
-
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
 
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
@@ -31,13 +29,9 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
   const numCards = sortedCards.length;
 
   const handleCardInteraction = (card: Card) => {
-    const isClickable = isCardPlayable(card, me?.hand || [], leadSuit);
-
-    if (isMyTurn && isClickable) {
+    const isClickable = isMyTurn && isCardPlayable(card, me?.hand || [], leadSuit);
+    if (isClickable) {
       onCardClick(card);
-      setSelectedCardId(null); 
-    } else if (isClickable) {
-      setSelectedCardId(card.id === selectedCardId ? null : card.id);
     }
   };
 
@@ -79,8 +73,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
               style={style}
               className={cn(
                 "card-container",
-                isCardActive && "playable",
-                card.id === selectedCardId && isCardActive && "selected"
+                isCardActive && "playable"
               )}
               onClick={() => handleCardInteraction(card)}
             >
