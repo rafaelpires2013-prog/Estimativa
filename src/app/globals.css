@@ -96,7 +96,8 @@ body {
 
 .card-container.playable:hover,
 .card-container.selected {
-  transform: translateY(-30px) scale(1.1) !important;
+  /* A linha abaixo foi removida para corrigir o bug de "hover preso" */
+  /* transform: translateY(-30px) scale(1.1) !important; */
   z-index: 100 !important;
 }
 
