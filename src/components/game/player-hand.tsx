@@ -1,4 +1,3 @@
-
 'use client';
 import { Card, GameState } from '@/lib/types';
 import { PlayingCard } from './playing-card';
@@ -10,51 +9,36 @@ interface PlayerHandProps {
   cards: Card[];
   gameState: GameState;
   onCardClick: (card: Card) => void;
+  selectedCardId?: string | null;
 }
 
-export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
+export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: PlayerHandProps) {
   const me = gameState.players.find(p => p.isMe);
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
 
-  // Corrigido: Garante a ordenação correta por Naipe e por Valor (maior para o menor)
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
       (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
     ), [cards]);
     
   const numCards = sortedCards.length;
-  
-  // Constantes de layout
-  const cardWidth = 64; // w-16
-  const maxHandWidth = typeof window !== 'undefined' ? window.innerWidth * 0.8 : 800; // Use 80% of screen width
-
-  let overlap = 0;
-  if (numCards > 1) {
-    const totalCardsWidth = numCards * cardWidth;
-    if (totalCardsWidth > maxHandWidth) {
-      overlap = (totalCardsWidth - maxHandWidth) / (numCards - 1);
-    } else {
-      overlap = -15; // Negative overlap for spacing if they fit
-    }
-  }
-
-  const totalCalculatedWidth = numCards * cardWidth - (numCards - 1) * overlap;
 
   return (
     <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
-      <div 
-        className="relative h-full flex"
-        style={{ width: `${totalCalculatedWidth}px` }}
-      >
+      <div className="relative h-full">
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           
-          const xOffset = index * (cardWidth - overlap);
+          // Overlapping logic:
+          const cardWidth = 50; // Approximate card width in pixels for calculation
+          const overlap = numCards > 8 ? - (cardWidth * 0.6) : - (cardWidth * 0.4);
+          const totalWidth = numCards * cardWidth + (numCards - 1) * overlap;
+          const startOffset = -totalWidth / 2;
+          const xOffset = startOffset + index * (cardWidth + overlap) + cardWidth/2;
 
           const style = {
-            position: 'absolute',
-            left: `${xOffset}px`,
+            transform: `translateX(${xOffset}px)`,
             zIndex: index,
           };
 
