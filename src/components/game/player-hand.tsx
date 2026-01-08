@@ -1,3 +1,4 @@
+
 'use client';
 import { Card, GameState } from '@/lib/types';
 import { PlayingCard } from './playing-card';
@@ -13,7 +14,6 @@ interface PlayerHandProps {
 }
 
 export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
-  // A lógica do jogador (`me`) é crucial e foi corrigida aqui.
   const me = useMemo(() => {
     if (!gameState.user || !gameState.players) return null;
     return gameState.players.find(p => p.id === gameState.user!.uid);
@@ -21,9 +21,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
 
-  // Ordenação corrigida para ser do mais forte para o mais fraco.
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
       (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
@@ -34,7 +32,6 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
   const handleCardInteraction = (card: Card) => {
     const isPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
     if (isMyTurn && isPlayable) {
-      setSelectedCardId(card.id);
       onCardClick(card);
     }
   };
@@ -43,8 +40,12 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
     <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
       <div className="relative h-full">
         {sortedCards.map((card, index) => {
-          const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
-          
+          const isDuringBidding = gameState.status === 'bidding';
+          // A carta é jogável se: for a vez do jogador E a carta seguir as regras.
+          const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
+          // A carta está visualmente ativa se: for a fase de estimativa OU for a vez do jogador e a carta for jogável.
+          const isCardActive = isDuringBidding || (isMyTurn && isTechnicallyPlayable);
+
           const cardWidth = 50;
           const overlap = numCards > 8 ? -(cardWidth * 0.6) : -(cardWidth * 0.4);
           const totalWidth = numCards * cardWidth + (numCards - 1) * overlap;
@@ -62,14 +63,14 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
               style={style}
               className={cn(
                 "card-container",
-                isMyTurn && isPlayableCard && "playable",
-                card.id === selectedCardId && "selected"
+                isCardActive && "playable", // Only allows hover effect if active
               )}
               onClick={() => handleCardInteraction(card)}
             >
               <PlayingCard 
                 card={card}
-                isPlayable={isMyTurn && isPlayableCard}
+                // A carta é considerada "jogável" para o componente filho se estiver ativa (para remover opacidade)
+                isPlayable={isCardActive}
                 isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
               />
             </div>
