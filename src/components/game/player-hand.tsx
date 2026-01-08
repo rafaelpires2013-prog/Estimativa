@@ -22,6 +22,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
+      // Invertido para mostrar do mais forte para o mais fraco
       (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
     ), [cards]);
     
@@ -41,7 +42,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           
-          // Overlapping logic from the working project
+          // Overlapping logic:
           const cardWidth = 50; // Approximate card width in pixels for calculation
           const overlap = numCards > 8 ? - (cardWidth * 0.6) : - (cardWidth * 0.4);
           const totalWidth = numCards * cardWidth + (numCards - 1) * overlap;
@@ -76,4 +77,3 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
     </div>
   );
 }
-
