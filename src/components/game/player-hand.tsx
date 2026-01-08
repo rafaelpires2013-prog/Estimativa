@@ -30,8 +30,9 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
   const numCards = sortedCards.length;
 
   const handleCardInteraction = (card: Card) => {
-    const isPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
-    if (isMyTurn && isPlayable) {
+    // A carta só é jogável se for a vez do jogador
+    const isClickable = isCardPlayable(card, me?.hand || [], leadSuit);
+    if (isMyTurn && isClickable) {
       onCardClick(card);
     }
   };
@@ -41,16 +42,21 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
       <div className="relative h-full">
         {sortedCards.map((card, index) => {
           const isDuringBidding = gameState.status === 'bidding';
-          // A carta é jogável se: for a vez do jogador E a carta seguir as regras.
+          // A carta é tecnicamente jogável se seguir as regras do jogo.
           const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
-          // A carta está visualmente ativa se: for a fase de estimativa OU for a vez do jogador e a carta for jogável.
+          // A carta está visualmente "ativa" (sem sombra) se estivermos na fase de estimativa, OU se for a vez do jogador e a carta for jogável.
           const isCardActive = isDuringBidding || (isMyTurn && isTechnicallyPlayable);
 
-          const cardWidth = 50;
-          const overlap = numCards > 8 ? -(cardWidth * 0.6) : -(cardWidth * 0.4);
-          const totalWidth = numCards * cardWidth + (numCards - 1) * overlap;
+          // Lógica de posicionamento para garantir que a mão caiba na tela
+          const containerWidth = typeof window !== 'undefined' ? window.innerWidth * 0.8 : 1000;
+          const cardWidth = 64; // sm:w-16
+          let overlap = (numCards * cardWidth - containerWidth) / (numCards - 1);
+          if (overlap < -cardWidth * 0.8) overlap = -cardWidth * 0.8;
+          if (overlap > -20) overlap = -20;
+          
+          const totalWidth = numCards * cardWidth - (numCards - 1) * overlap;
           const startOffset = -totalWidth / 2;
-          const xOffset = startOffset + index * (cardWidth + overlap) + cardWidth/2;
+          const xOffset = startOffset + index * (cardWidth - overlap) + cardWidth/2;
 
           const style = {
             transform: `translateX(${xOffset}px)`,
@@ -63,13 +69,13 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
               style={style}
               className={cn(
                 "card-container",
-                isCardActive && "playable", // Only allows hover effect if active
+                isCardActive && isMyTurn && "playable", // Efeito de hover só se a carta for ativa E for a vez do jogador
               )}
               onClick={() => handleCardInteraction(card)}
             >
               <PlayingCard 
                 card={card}
-                // A carta é considerada "jogável" para o componente filho se estiver ativa (para remover opacidade)
+                // A carta é considerada "jogável" para o componente filho (para remover opacidade) se estiver ativa
                 isPlayable={isCardActive}
                 isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
               />
@@ -80,3 +86,4 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
     </div>
   );
 }
+
