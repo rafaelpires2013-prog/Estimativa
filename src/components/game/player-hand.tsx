@@ -43,23 +43,13 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                     const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
                     const isCardActive = isMyTurn && isTechnicallyPlayable;
 
-                    // Lógica de sobreposição para criar o efeito de leque
-                    const cardWidth = 64; // w-16
-                    const maxHandWidthPercentage = 0.8; // Use 80% of screen width
-                    const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1024;
-                    const maxHandWidth = viewportWidth * maxHandWidthPercentage;
-
-                    const totalCardWidth = numCards * cardWidth;
-                    let overlap = -20; // Default negative overlap (spacing)
-
-                    if (totalCardWidth > maxHandWidth) {
-                        overlap = (totalCardWidth - maxHandWidth) / (numCards - 1);
-                    }
-                    
-                    const cardSpacing = cardWidth - overlap;
-                    const totalWidth = (numCards - 1) * cardSpacing + cardWidth;
+                    // Overlapping logic:
+                    const cardWidth = 50; // Approximate card width in pixels for calculation
+                    const overlap = numCards > 8 ? - (cardWidth * 0.6) : - (cardWidth * 0.4);
+                    const totalWidth = numCards * cardWidth + (numCards - 1) * overlap;
                     const startOffset = -totalWidth / 2;
-                    const xOffset = startOffset + index * cardSpacing;
+                    const xOffset = startOffset + index * (cardWidth + overlap) + cardWidth/2;
+                    
 
                     const style = {
                         transform: `translateX(${xOffset}px)`,
