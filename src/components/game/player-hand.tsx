@@ -2,17 +2,17 @@
 import { Card, GameState } from '@/lib/types';
 import { PlayingCard } from './playing-card';
 import { isCardPlayable, SUIT_STRENGTH, RANK_STRENGTH } from '@/lib/game';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 interface PlayerHandProps {
   cards: Card[];
   gameState: GameState;
   onCardClick: (card: Card) => void;
-  selectedCardId?: string | null;
 }
 
-export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: PlayerHandProps) {
+export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const me = gameState.players.find(p => p.isMe);
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
@@ -24,13 +24,20 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
     
   const numCards = sortedCards.length;
 
+  const handleCardInteraction = (card: Card) => {
+    if (isCardPlayable(card, me?.hand || [], leadSuit)) {
+      onCardClick(card);
+      setSelectedCardId(card.id);
+    }
+  };
+
   return (
     <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
       <div className="relative h-full">
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           
-          // Overlapping logic:
+          // Overlapping logic from the working project
           const cardWidth = 50; // Approximate card width in pixels for calculation
           const overlap = numCards > 8 ? - (cardWidth * 0.6) : - (cardWidth * 0.4);
           const totalWidth = numCards * cardWidth + (numCards - 1) * overlap;
@@ -48,9 +55,10 @@ export function PlayerHand({ cards, gameState, onCardClick, selectedCardId }: Pl
               style={style}
               className={cn(
                 "card-container",
-                isPlayableCard && isMyTurn && "playable"
+                isMyTurn && isPlayableCard && "playable",
+                card.id === selectedCardId && "selected"
               )}
-              onClick={() => isPlayableCard && onCardClick(card)}
+              onClick={() => handleCardInteraction(card)}
             >
               <PlayingCard 
                 card={card}
