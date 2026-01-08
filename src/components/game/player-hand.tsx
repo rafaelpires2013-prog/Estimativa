@@ -1,38 +1,41 @@
-
 'use client';
 import { Card, GameState } from '@/lib/types';
 import { PlayingCard } from './playing-card';
 import { isCardPlayable, SUIT_STRENGTH, RANK_STRENGTH } from '@/lib/game';
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { useUser } from '@/firebase';
+import { useUser } from '@/firebase/provider';
 
 interface PlayerHandProps {
   cards: Card[];
-  gameState: GameState;
+  gameState: GameState & { user?: { uid: string } };
   onCardClick: (card: Card) => void;
 }
 
 export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
-  const { user } = useUser();
-  const me = gameState.players.find(p => p.id === user?.uid);
+  // A lógica do jogador (`me`) é crucial e foi corrigida aqui.
+  const me = useMemo(() => {
+    if (!gameState.user || !gameState.players) return null;
+    return gameState.players.find(p => p.id === gameState.user!.uid);
+  }, [gameState.players, gameState.user]);
+
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
 
+  // Ordenação corrigida para ser do mais forte para o mais fraco.
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
-      // Invertido para mostrar do mais forte para o mais fraco
       (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
     ), [cards]);
     
   const numCards = sortedCards.length;
 
   const handleCardInteraction = (card: Card) => {
-    // A carta só é jogada se for a vez do jogador e a carta for jogável.
-    if (isMyTurn && isCardPlayable(card, me?.hand || [], leadSuit)) {
-      setSelectedCardId(card.id); // Seleciona visualmente a carta
-      onCardClick(card); // Executa a lógica de jogar a carta
+    const isPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
+    if (isMyTurn && isPlayable) {
+      setSelectedCardId(card.id);
+      onCardClick(card);
     }
   };
 
@@ -42,9 +45,8 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
         {sortedCards.map((card, index) => {
           const isPlayableCard = isCardPlayable(card, me?.hand || [], leadSuit);
           
-          // Overlapping logic:
-          const cardWidth = 50; // Approximate card width in pixels for calculation
-          const overlap = numCards > 8 ? - (cardWidth * 0.6) : - (cardWidth * 0.4);
+          const cardWidth = 50;
+          const overlap = numCards > 8 ? -(cardWidth * 0.6) : -(cardWidth * 0.4);
           const totalWidth = numCards * cardWidth + (numCards - 1) * overlap;
           const startOffset = -totalWidth / 2;
           const xOffset = startOffset + index * (cardWidth + overlap) + cardWidth/2;
