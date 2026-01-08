@@ -1,9 +1,11 @@
+
 'use client';
 import { Card, GameState } from '@/lib/types';
 import { PlayingCard } from './playing-card';
 import { isCardPlayable, SUIT_STRENGTH, RANK_STRENGTH } from '@/lib/game';
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useUser } from '@/firebase';
 
 interface PlayerHandProps {
   cards: Card[];
@@ -12,22 +14,24 @@ interface PlayerHandProps {
 }
 
 export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
-  const me = gameState.players.find(p => p.isMe);
+  const { user } = useUser();
+  const me = gameState.players.find(p => p.id === user?.uid);
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
 
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
-      (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
+      (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
     ), [cards]);
     
   const numCards = sortedCards.length;
 
   const handleCardInteraction = (card: Card) => {
-    if (isCardPlayable(card, me?.hand || [], leadSuit)) {
-      onCardClick(card);
-      setSelectedCardId(card.id);
+    // A carta só é jogada se for a vez do jogador e a carta for jogável.
+    if (isMyTurn && isCardPlayable(card, me?.hand || [], leadSuit)) {
+      setSelectedCardId(card.id); // Seleciona visualmente a carta
+      onCardClick(card); // Executa a lógica de jogar a carta
     }
   };
 
@@ -62,7 +66,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
             >
               <PlayingCard 
                 card={card}
-                isPlayable={isPlayableCard}
+                isPlayable={isMyTurn && isPlayableCard}
                 isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
               />
             </div>
@@ -72,3 +76,4 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
     </div>
   );
 }
+
