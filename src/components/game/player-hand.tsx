@@ -25,7 +25,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
-      (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank])
+      (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
     ), [cards]);
     
   const numCards = sortedCards.length;
@@ -35,11 +35,9 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
     if (isMyTurn && isClickable) {
       onCardClick(card);
-      // After playing, there's no selection
       setSelectedCardId(null); 
     } else if (isClickable) {
-      // If it's not my turn but the card is playable, allow selection
-      setSelectedCardId(card.id);
+      setSelectedCardId(card.id === selectedCardId ? null : card.id);
     }
   };
 
@@ -49,9 +47,9 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
         {sortedCards.map((card, index) => {
           const isDuringBidding = gameState.status === 'bidding';
           const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
-          const isCardActive = isDuringBidding || (isMyTurn && isTechnicallyPlayable);
+          const isCardActive = isMyTurn && isTechnicallyPlayable;
 
-          // Dynamic overlapping logic
+          // Overlapping logic
           const containerWidth = typeof window !== 'undefined' ? window.innerWidth * 0.8 : 800;
           const cardWidth = 64; // Corresponds to sm:w-16
           const maxHandWidth = containerWidth;
@@ -62,7 +60,6 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
           if (totalNaturalWidth > maxHandWidth) {
             overlap = (totalNaturalWidth - maxHandWidth) / (numCards - 1);
           } else {
-            // If they fit, add a minimum separation
             overlap = -20;
           }
 
@@ -82,8 +79,8 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
               style={style}
               className={cn(
                 "card-container",
-                isCardActive && isMyTurn && "playable",
-                card.id === selectedCardId && "selected"
+                isCardActive && "playable",
+                card.id === selectedCardId && isCardActive && "selected"
               )}
               onClick={() => handleCardInteraction(card)}
             >
@@ -91,6 +88,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                 card={card}
                 isPlayable={isCardActive}
                 isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
+                className={cn(isDuringBidding && 'opacity-100')}
               />
             </div>
           );
