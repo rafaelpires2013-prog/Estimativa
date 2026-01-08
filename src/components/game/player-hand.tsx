@@ -14,13 +14,15 @@ interface PlayerHandProps {
 }
 
 export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
-  const me = useMemo(() => {
+    const me = useMemo(() => {
     if (!gameState.user || !gameState.players) return null;
     return gameState.players.find(p => p.id === gameState.user!.uid);
   }, [gameState.players, gameState.user]);
 
   const isMyTurn = gameState.currentTurnPlayerId === me?.id;
   const leadSuit = gameState.currentTrick.leadSuit;
+
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
 
   const sortedCards = useMemo(() => 
     [...cards].sort((a, b) => 
@@ -30,10 +32,15 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
   const numCards = sortedCards.length;
 
   const handleCardInteraction = (card: Card) => {
-    // A carta só é jogável se for a vez do jogador
     const isClickable = isCardPlayable(card, me?.hand || [], leadSuit);
+
     if (isMyTurn && isClickable) {
       onCardClick(card);
+      // After playing, there's no selection
+      setSelectedCardId(null); 
+    } else if (isClickable) {
+      // If it's not my turn but the card is playable, allow selection
+      setSelectedCardId(card.id);
     }
   };
 
@@ -42,21 +49,28 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
       <div className="relative h-full">
         {sortedCards.map((card, index) => {
           const isDuringBidding = gameState.status === 'bidding';
-          // A carta é tecnicamente jogável se seguir as regras do jogo.
           const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
-          // A carta está visualmente "ativa" (sem sombra) se estivermos na fase de estimativa, OU se for a vez do jogador e a carta for jogável.
           const isCardActive = isDuringBidding || (isMyTurn && isTechnicallyPlayable);
 
-          // Lógica de posicionamento para garantir que a mão caiba na tela
-          const containerWidth = typeof window !== 'undefined' ? window.innerWidth * 0.8 : 1000;
-          const cardWidth = 64; // sm:w-16
-          let overlap = (numCards * cardWidth - containerWidth) / (numCards - 1);
-          if (overlap < -cardWidth * 0.8) overlap = -cardWidth * 0.8;
-          if (overlap > -20) overlap = -20;
+          // Dynamic overlapping logic
+          const containerWidth = typeof window !== 'undefined' ? window.innerWidth * 0.8 : 800;
+          const cardWidth = 64; // Corresponds to sm:w-16
+          const maxHandWidth = containerWidth;
           
-          const totalWidth = numCards * cardWidth - (numCards - 1) * overlap;
+          let overlap;
+          const totalNaturalWidth = numCards * cardWidth;
+
+          if (totalNaturalWidth > maxHandWidth) {
+            overlap = (totalNaturalWidth - maxHandWidth) / (numCards - 1);
+          } else {
+            // If they fit, add a minimum separation
+            overlap = -20;
+          }
+
+          const cardSpacing = cardWidth - overlap;
+          const totalWidth = cardSpacing * (numCards - 1) + cardWidth;
           const startOffset = -totalWidth / 2;
-          const xOffset = startOffset + index * (cardWidth - overlap) + cardWidth/2;
+          const xOffset = startOffset + index * cardSpacing;
 
           const style = {
             transform: `translateX(${xOffset}px)`,
@@ -69,13 +83,13 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
               style={style}
               className={cn(
                 "card-container",
-                isCardActive && isMyTurn && "playable", // Efeito de hover só se a carta for ativa E for a vez do jogador
+                isCardActive && isMyTurn && "playable",
+                card.id === selectedCardId && "selected"
               )}
               onClick={() => handleCardInteraction(card)}
             >
               <PlayingCard 
                 card={card}
-                // A carta é considerada "jogável" para o componente filho (para remover opacidade) se estiver ativa
                 isPlayable={isCardActive}
                 isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
               />
@@ -86,4 +100,3 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
     </div>
   );
 }
-
