@@ -44,15 +44,12 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
     return (
         <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
-            {/* O container agora se ajusta dinamicamente ao tamanho do leque de cartas */}
             <div className="relative h-full" style={{ width: `${Math.max(0, numCards -1) * (cardWidth + cardSpacing) + cardWidth}px`}}>
                 {sortedCards.map((card, index) => {
                     const isDuringBidding = gameState.status === 'bidding';
-                    // A carta é jogável se não estiver na fase de aposta, for o turno do jogador e a jogada for válida.
                     const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
                     const isCardActive = !isDuringBidding && isMyTurn && isTechnicallyPlayable;
                     
-                    // Lógica para o efeito de leque
                     const rotationIncrement = numCards > 1 ? maxRotation / (numCards - 1) : 0;
                     const rotation = -maxRotation / 2 + index * rotationIncrement;
                     
@@ -60,12 +57,9 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                     const yOffset = yOffsetBase + Math.abs(rotation) * 0.4;
 
                     const style = {
-                        // Posiciona cada carta
                         transform: `translateY(${yOffset}px) rotate(${rotation}deg)`,
                         transformOrigin: 'bottom center',
-                        // Garante a ordem de empilhamento correta
                         zIndex: index, 
-                        // Posicionamento absoluto dentro do container dinâmico
                         position: 'absolute',
                         left: `${xOffset}px`,
                         bottom: 0,
@@ -73,10 +67,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
                     return (
                         <div
-                            // CORREÇÃO: Usar a ID única e estável da carta como chave (key).
-                            // Isso evita que o React confunda os elementos ao reordenar a mão,
-                            // resolvendo o bug da "carta escondida".
-                            key={card.id} 
+                            key={card.id} // Chave React no elemento de nível superior do map.
                             style={style}
                             className={cn(
                                 "card-container",
@@ -87,8 +78,6 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                             <PlayingCard
                                 card={card}
                                 isPlayable={isCardActive}
-                                // CORREÇÃO: O sombreamento só ocorre se NÃO for o turno do jogador E a carta não for jogável.
-                                // Durante a aposta, as cartas nunca são sombreadas.
                                 isShaded={isDuringBidding ? false : (isMyTurn && !isTechnicallyPlayable)}
                                 isDraggingDisabled={!isCardActive}
                             />
