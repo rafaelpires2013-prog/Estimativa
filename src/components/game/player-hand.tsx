@@ -81,7 +81,6 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                                 card={card}
                                 isPlayable={isCardActive}
                                 isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
-                                className={cn(isDuringBidding && 'opacity-100')}
                             />
                         </div>
                     );
