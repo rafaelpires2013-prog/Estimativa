@@ -35,7 +35,6 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
         }
     };
     
-    // Configurações para o layout em leque
     const maxRotation = Math.min(numCards * 4, 45); 
     const cardWidth = 50; 
     const yOffsetBase = 10; 
@@ -60,14 +59,14 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                     const style = {
                         transform: `translateX(-50%) translateX(${xOffset}px) translateY(${yOffset}px) rotate(${rotation}deg)`,
                         transformOrigin: 'bottom center',
-                        zIndex: index, // Correct z-index calculation
+                        zIndex: index,
                         left: '50%', 
                         bottom: 0
                     };
 
                     return (
                         <div
-                            key={card.id}
+                            key={card.id} // Stable key
                             style={style}
                             className={cn(
                                 "card-container",
@@ -77,9 +76,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                         >
                             <PlayingCard
                                 card={card}
-                                // A carta é "jogável" se for o turno do jogador E for tecnicamente jogável
                                 isPlayable={isCardActive}
-                                // A opacidade é controlada aqui, não pelo isPlayable
                                 isShaded={isDuringBidding ? false : (isMyTurn && !isTechnicallyPlayable)}
                                 isDraggingDisabled={!isCardActive}
                             />

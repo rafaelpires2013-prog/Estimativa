@@ -92,12 +92,11 @@ body {
   bottom: 0;
   left: 50%;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: visible !important; /* CORRECTION: Prevents clipping */
+  touch-action: none; /* CORRECTION: Prevents mobile edge gestures */
 }
 
-.card-container.playable:hover,
-.card-container.selected {
-  /* A linha abaixo foi removida para corrigir o bug de "hover preso" */
-  /* transform: translateY(-30px) scale(1.1) !important; */
+.card-container.playable:hover {
   z-index: 100 !important;
 }
 
