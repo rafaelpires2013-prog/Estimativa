@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import { RoundScoreSummary } from './round-score-summary';
 import { BiddingModal } from './bidding-modal';
 import { cn } from '@/lib/utils';
+import { Icons } from '../icons';
 
 interface GameBoardProps {
   gameState: GameState & { user?: { uid: string } };
@@ -28,38 +29,49 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, offlineTimeLeft 
 
   const playerLayout: PlayerLayout = useMemo(() => {
     if (!me || !gameState.playerOrder?.length) return {};
-  
+
     const meWithIsMe = { ...me, isMe: true };
     const myIndex = gameState.playerOrder.indexOf(me.id);
+
     if (myIndex === -1) {
-      return { bottom: meWithIsMe };
+      // Fallback para quando o jogador ainda não está na ordem (acontece brevemente no lobby)
+      const layout: PlayerLayout = { bottom: meWithIsMe };
+      const otherPlayers = gameState.players.filter(p => p.id !== me.id);
+      if (otherPlayers.length > 0) layout.left = otherPlayers[0];
+      if (otherPlayers.length > 1) layout.top = otherPlayers[1];
+      if (otherPlayers.length > 2) layout.right = otherPlayers[2];
+      return layout;
     }
-  
+
     const totalPlayers = gameState.playerOrder.length;
     const layout: PlayerLayout = { bottom: meWithIsMe };
     const getPlayerById = (id: string) => gameState.players.find(p => p.id === id);
-  
-    const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-    layout.left = getPlayerById(leftPlayerId);
-  
+
+    // Posiciona os outros jogadores no sentido horário
+    if (totalPlayers > 1) {
+        const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+        layout.left = getPlayerById(leftPlayerId);
+    }
     if (totalPlayers > 2) {
-      const topPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
-      // In a 3-player game, the "top" and "right" players are the same person.
-      // So we assign the third player to 'right' to place them correctly.
+      const topOrRightPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
       if (totalPlayers === 3) {
-        layout.right = getPlayerById(topPlayerId);
+        layout.right = getPlayerById(topOrRightPlayerId);
       } else {
-        layout.top = getPlayerById(topPlayerId);
+        layout.top = getPlayerById(topOrRightPlayerId);
       }
     }
-  
     if (totalPlayers > 3) {
-      const rightPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
-      layout.right = getPlayerById(rightPlayerId);
+        const rightPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
+        layout.right = getPlayerById(rightPlayerId);
     }
     
     return layout;
   }, [gameState.playerOrder, gameState.players, me]);
+
+  const roundStartPlayer = useMemo(() => {
+    if (!gameState.roundStartPlayerId) return null;
+    return gameState.players.find(p => p.id === gameState.roundStartPlayerId);
+  }, [gameState.roundStartPlayerId, gameState.players]);
   
     if (!me) {
         return <div className="flex h-screen w-full items-center justify-center text-white font-headline text-xl">Aguardando para entrar no jogo...</div>;
@@ -67,10 +79,15 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, offlineTimeLeft 
   
   return (
     <div className="relative flex h-screen w-full flex-col bg-green-800 p-2 md:p-4 overflow-hidden">
-      <header className="absolute right-4 top-1 z-20">
+      <header className="absolute right-4 top-2 z-20 flex flex-col items-end">
         <h1 className="font-headline text-3xl font-bold text-white drop-shadow-lg">
             Rodada {gameState.round}
         </h1>
+        {roundStartPlayer && (
+          <div className="bg-primary/80 text-primary-foreground px-2 py-0.5 rounded-full text-xs font-bold mt-1">
+              {roundStartPlayer.name} iniciou
+          </div>
+        )}
       </header>
 
       {gameState.status === 'bidding' && <BiddingModal gameState={gameState} onPlaceBid={onPlaceBid} offlineTimeLeft={offlineTimeLeft} />}
@@ -87,25 +104,26 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, offlineTimeLeft 
           </div>
         )}
         {playerLayout.left && (
-          <div className={cn("absolute top-1/3 -translate-y-1/2", "left-0 -translate-x-8")}>
+          <div className={cn("absolute top-1/3 -translate-y-1/2", "left-0 -translate-x-1 sm:translate-x-0")}>
             <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
           </div>
         )}
          {playerLayout.right && (
-          <div className={cn("absolute top-1/3 -translate-y-1/2", "right-0 translate-x-8")}>
+          <div className={cn("absolute top-1/3 -translate-y-1/2", "right-0 translate-x-1 sm:translate-x-0")}>
             <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
-          </div>
-        )}
-        {playerLayout.bottom && (
-          <div className={cn("absolute bottom-20", "left-1")}>
-            <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
           </div>
         )}
       </div>
       
-      <footer className="absolute bottom-0 left-0 right-0 z-20">
-        <PlayerHand cards={me.hand} gameState={gameState} onCardClick={onCardClick} />
+      <footer className="absolute bottom-20 left-1 z-10">
+         {playerLayout.bottom && (
+            <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
+          )}
       </footer>
+      
+      <div className="absolute bottom-0 left-0 right-0 z-20">
+        <PlayerHand cards={me.hand} gameState={gameState} onCardClick={onCardClick} />
+      </div>
     </div>
   );
 }
