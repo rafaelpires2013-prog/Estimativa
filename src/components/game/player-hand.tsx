@@ -63,15 +63,10 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                     const style = {
                         transform: `translateX(${xOffset}px) translateY(-${yOffset}px) rotate(${rotation}deg)`,
                         transformOrigin: 'bottom center',
-                        zIndex: index, // Garante que as cartas da esquerda fiquem sobre as da direita
-                        position: 'absolute',
-                        bottom: 0,
-                        left: '50%',
+                        zIndex: index,
                     };
 
                     return (
-                        // A key foi movida para o elemento de nível superior para garantir que o React
-                        // identifique corretamente cada carta, resolvendo o bug da "carta escondida".
                         <div
                             key={card.id}
                             style={style}
