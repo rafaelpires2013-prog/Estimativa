@@ -23,7 +23,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
     const sortedCards = useMemo(() =>
         [...cards].sort((a, b) =>
-            (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
+            (SUIT_STRENGTH[a.suit] - SUIT_STRENGTH[b.suit]) || (RANK_STRENGTH[a.rank] - RANK_STRENGTH[b.rank])
         ), [cards]);
 
     const numCards = sortedCards.length;
@@ -35,21 +35,27 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
         }
     };
 
+    // Define base dimensions and overlap
+    const cardWidth = 50; // Approximate card width in pixels
+    const overlap = numCards > 8 ? - (cardWidth * 0.6) : - (cardWidth * 0.4);
+    
+    // Calculate the total width required for all cards
+    const totalHandWidth = numCards > 0 ? (cardWidth * numCards) + (overlap * (numCards - 1)) : 0;
+
+
     return (
         <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
-            <div className="relative h-full">
+            <div 
+              className="relative h-full"
+              style={{ width: `${totalHandWidth}px` }} // Dynamically set container width
+            >
                 {sortedCards.map((card, index) => {
                     const isDuringBidding = gameState.status === 'bidding';
                     const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
                     const isCardActive = isMyTurn && isTechnicallyPlayable;
 
-                    // Overlapping logic:
-                    const cardWidth = 50; // Approximate card width in pixels for calculation
-                    const overlap = numCards > 8 ? - (cardWidth * 0.6) : - (cardWidth * 0.4);
-                    const totalWidth = numCards * cardWidth + (numCards - 1) * overlap;
-                    const startOffset = -totalWidth / 2;
-                    const xOffset = startOffset + index * (cardWidth + overlap) + cardWidth/2;
-                    
+                    // Simplified positioning relative to the now-sized container
+                    const xOffset = index * (cardWidth + overlap);
 
                     const style = {
                         transform: `translateX(${xOffset}px)`,
