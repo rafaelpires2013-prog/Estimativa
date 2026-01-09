@@ -92,10 +92,16 @@ body {
   bottom: 0;
   left: 50%;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: visible !important; /* CORRECTION: Prevents clipping */
-  touch-action: none; /* CORRECTION: Prevents mobile edge gestures */
+  /* CORREÇÃO: Garante que as cartas não sejam cortadas por contêineres pais.
+     Isso resolve o problema da carta da extrema direita não ser clicável. */
+  overflow: visible !important;
+  /* CORREÇÃO: Desativa gestos de navegação do navegador em dispositivos móveis
+     que poderiam interferir com o toque na carta. */
+  touch-action: none;
 }
 
+/* CORREÇÃO: A elevação da carta foi removida para evitar o bug
+   da "carta selecionada" que ficava presa após uma jogada. */
 .card-container.playable:hover {
   z-index: 100 !important;
 }
@@ -109,4 +115,3 @@ body {
     transform: scale(0.7);
   }
 }
-    

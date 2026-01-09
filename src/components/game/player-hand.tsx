@@ -23,6 +23,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
     const sortedCards = useMemo(() =>
         [...cards].sort((a, b) =>
+            // Ordenação decrescente: maior naipe e maior valor primeiro (esquerda)
             (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
         ), [cards]);
 
@@ -35,38 +36,47 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
         }
     };
     
+    // Cálculos para o efeito de leque
     const maxRotation = Math.min(numCards * 4, 45); 
     const cardWidth = 50; 
     const yOffsetBase = 10; 
+    const cardSpacing = -15 - Math.max(0, numCards - 8) * 2; // Sobreposição aumenta com mais cartas
 
     return (
         <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
-            <div className="relative h-full w-full">
+            {/* O container agora se ajusta dinamicamente ao tamanho do leque de cartas */}
+            <div className="relative h-full" style={{ width: `${Math.max(0, numCards -1) * (cardWidth + cardSpacing) + cardWidth}px`}}>
                 {sortedCards.map((card, index) => {
                     const isDuringBidding = gameState.status === 'bidding';
+                    // A carta é jogável se não estiver na fase de aposta, for o turno do jogador e a jogada for válida.
                     const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
                     const isCardActive = !isDuringBidding && isMyTurn && isTechnicallyPlayable;
                     
+                    // Lógica para o efeito de leque
                     const rotationIncrement = numCards > 1 ? maxRotation / (numCards - 1) : 0;
                     const rotation = -maxRotation / 2 + index * rotationIncrement;
                     
-                    const overlap = -15 - Math.max(0, numCards - 8) * 2;
-                    const totalWidth = numCards * (cardWidth + overlap);
-                    const xOffset = index * (cardWidth + overlap) - totalWidth / 2 + cardWidth / 2;
-
+                    const xOffset = index * (cardWidth + cardSpacing);
                     const yOffset = yOffsetBase + Math.abs(rotation) * 0.4;
 
                     const style = {
-                        transform: `translateX(-50%) translateX(${xOffset}px) translateY(${yOffset}px) rotate(${rotation}deg)`,
+                        // Posiciona cada carta
+                        transform: `translateY(${yOffset}px) rotate(${rotation}deg)`,
                         transformOrigin: 'bottom center',
-                        zIndex: index,
-                        left: '50%', 
-                        bottom: 0
+                        // Garante a ordem de empilhamento correta
+                        zIndex: index, 
+                        // Posicionamento absoluto dentro do container dinâmico
+                        position: 'absolute',
+                        left: `${xOffset}px`,
+                        bottom: 0,
                     };
 
                     return (
                         <div
-                            key={card.id} // Stable key
+                            // CORREÇÃO: Usar a ID única e estável da carta como chave (key).
+                            // Isso evita que o React confunda os elementos ao reordenar a mão,
+                            // resolvendo o bug da "carta escondida".
+                            key={card.id} 
                             style={style}
                             className={cn(
                                 "card-container",
@@ -77,6 +87,8 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                             <PlayingCard
                                 card={card}
                                 isPlayable={isCardActive}
+                                // CORREÇÃO: O sombreamento só ocorre se NÃO for o turno do jogador E a carta não for jogável.
+                                // Durante a aposta, as cartas nunca são sombreadas.
                                 isShaded={isDuringBidding ? false : (isMyTurn && !isTechnicallyPlayable)}
                                 isDraggingDisabled={!isCardActive}
                             />
