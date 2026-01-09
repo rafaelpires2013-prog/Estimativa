@@ -103,7 +103,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, offlineTimeLeft 
         )}
       </div>
       
-      <footer className="absolute bottom-0 left-0 right-0 h-[150px] sm:h-[200px] z-20">
+      <footer className="absolute bottom-0 left-0 right-0 z-20">
         <PlayerHand cards={me.hand} gameState={gameState} onCardClick={onCardClick} />
       </footer>
     </div>
