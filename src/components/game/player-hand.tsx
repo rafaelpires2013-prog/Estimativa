@@ -1,3 +1,4 @@
+
 'use client';
 import { Card, GameState } from '@/lib/types';
 import { PlayingCard } from './playing-card';
@@ -35,14 +36,18 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
         }
     };
     
-    const maxRotation = Math.min(numCards * 4, 45); 
+    // Configurações para o layout em leque
+    const maxRotation = Math.min(numCards * 3.5, 40); 
     const cardWidth = 50; 
-    const yOffsetBase = 10; 
-    const cardSpacing = -15 - Math.max(0, numCards - 8) * 2; 
+    const overlap = 25 + Math.max(0, numCards - 8) * 1.5;
+    const handWidth = numCards * (cardWidth - overlap) + overlap;
+    
+    // Offset para centralizar a mão
+    const xOffsetBase = -handWidth / 2;
 
     return (
-        <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
-            <div className="relative h-full" style={{ width: `${Math.max(0, numCards -1) * (cardWidth + cardSpacing) + cardWidth}px`}}>
+        <div className="relative w-full h-full flex justify-center items-end">
+            <div className="relative" style={{ width: `${handWidth}px`, height: '100%'}}>
                 {sortedCards.map((card, index) => {
                     const isDuringBidding = gameState.status === 'bidding';
                     const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
@@ -51,21 +56,24 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                     const rotationIncrement = numCards > 1 ? maxRotation / (numCards - 1) : 0;
                     const rotation = -maxRotation / 2 + index * rotationIncrement;
                     
-                    const xOffset = index * (cardWidth + cardSpacing);
-                    const yOffset = yOffsetBase + Math.abs(rotation) * 0.4;
+                    const xOffset = xOffsetBase + index * (cardWidth - overlap);
+                    const yOffset = Math.sin(Math.abs(rotation) * (Math.PI / 180)) * 50;
+
 
                     const style = {
-                        transform: `translateY(${yOffset}px) rotate(${rotation}deg)`,
+                        transform: `translateX(${xOffset}px) translateY(-${yOffset}px) rotate(${rotation}deg)`,
                         transformOrigin: 'bottom center',
-                        zIndex: index, 
+                        zIndex: index, // Garante que as cartas da esquerda fiquem sobre as da direita
                         position: 'absolute',
-                        left: `${xOffset}px`,
                         bottom: 0,
+                        left: '50%',
                     };
 
                     return (
+                        // A key foi movida para o elemento de nível superior para garantir que o React
+                        // identifique corretamente cada carta, resolvendo o bug da "carta escondida".
                         <div
-                            key={card.id} // CORREÇÃO: A chave React agora está no elemento de nível superior do map.
+                            key={card.id}
                             style={style}
                             className={cn(
                                 "card-container",

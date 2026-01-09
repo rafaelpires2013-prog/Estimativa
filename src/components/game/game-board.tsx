@@ -27,37 +27,45 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, offlineTimeLeft 
   }, [gameState.players, gameState.user]);
 
   const playerLayout: PlayerLayout = useMemo(() => {
-    if (!me || !gameState.playerOrder.length) return {};
-    
+    if (!me || !gameState.playerOrder?.length) return {};
+  
     const meWithIsMe = { ...me, isMe: true };
-    const layout: PlayerLayout = { bottom: meWithIsMe };
     const myIndex = gameState.playerOrder.indexOf(me.id);
+    if (myIndex === -1) {
+      // Se 'me' não está na ordem dos jogadores, apenas me renderiza na parte inferior.
+      return { bottom: meWithIsMe };
+    }
+  
     const totalPlayers = gameState.playerOrder.length;
-    
+    const layout: PlayerLayout = { bottom: meWithIsMe };
     const getPlayerById = (id: string) => gameState.players.find(p => p.id === id);
+  
+    // Esta é a correção crucial: A lógica de posicionamento deve ser baseada
+    // na ordem relativa dos jogadores, não em como eles são renderizados na tela.
+    // A ordem de renderização (sentido horário) é: Esquerda -> Topo -> Direita.
     
-    if (myIndex === -1) return { bottom: meWithIsMe };
-
-    // Layout para sentido HORÁRIO
-    if (totalPlayers === 2) {
-      const topPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-      layout.top = getPlayerById(topPlayerId);
-    }
-    if (totalPlayers === 3) {
-      const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-      layout.left = getPlayerById(leftPlayerId);
-      const rightPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
-      layout.right = getPlayerById(rightPlayerId);
-    }
-    if (totalPlayers >= 4) {
-      const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
-      layout.left = getPlayerById(leftPlayerId);
+    // Jogador à esquerda: O próximo na ordem de jogo depois de mim.
+    const leftPlayerId = gameState.playerOrder[(myIndex + 1) % totalPlayers];
+    layout.left = getPlayerById(leftPlayerId);
+  
+    // Jogador no topo: O segundo depois de mim.
+    if (totalPlayers > 2) {
       const topPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
       layout.top = getPlayerById(topPlayerId);
+    }
+  
+    // Jogador à direita: O terceiro depois de mim (ou o anterior, dependendo do total de jogadores).
+    if (totalPlayers > 3) {
       const rightPlayerId = gameState.playerOrder[(myIndex + 3) % totalPlayers];
       layout.right = getPlayerById(rightPlayerId);
+    } else if (totalPlayers === 3) {
+      // Em um jogo de 3, a ordem é Você -> Esquerda -> Direita.
+      // O jogador à direita é o segundo depois de você.
+      const rightPlayerId = gameState.playerOrder[(myIndex + 2) % totalPlayers];
+      // O jogador do topo é o mesmo que o da direita neste layout.
+      layout.top = getPlayerById(rightPlayerId);
     }
-
+    
     return layout;
   }, [gameState.playerOrder, gameState.players, me]);
   
@@ -103,7 +111,7 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, offlineTimeLeft 
         )}
       </div>
       
-      <footer className="absolute bottom-0 left-0 right-0 z-20">
+      <footer className="absolute bottom-0 left-0 right-0 z-20 h-[150px] sm:h-[200px]">
         <PlayerHand cards={me.hand} gameState={gameState} onCardClick={onCardClick} />
       </footer>
     </div>
