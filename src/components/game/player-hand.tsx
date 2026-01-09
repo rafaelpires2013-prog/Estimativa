@@ -36,20 +36,18 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
     };
     
     // Configurações para o layout em leque
-    const maxRotation = Math.min(numCards * 4, 45); // Ângulo máximo de rotação para o leque
-    const cardWidth = 50; // Largura da carta em pixels
-    const yOffsetBase = 10; // Deslocamento vertical base
+    const maxRotation = Math.min(numCards * 4, 45); 
+    const cardWidth = 50; 
+    const yOffsetBase = 10; 
 
     return (
         <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
-             {/* Este container agora é apenas um ponto de referência para o posicionamento absoluto */}
             <div className="relative h-full w-full">
                 {sortedCards.map((card, index) => {
                     const isDuringBidding = gameState.status === 'bidding';
                     const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
-                    const isCardActive = isMyTurn && isTechnicallyPlayable;
+                    const isCardActive = !isDuringBidding && isMyTurn && isTechnicallyPlayable;
                     
-                    // Lógica para criar o layout de leque
                     const rotationIncrement = numCards > 1 ? maxRotation / (numCards - 1) : 0;
                     const rotation = -maxRotation / 2 + index * rotationIncrement;
                     
@@ -62,8 +60,8 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                     const style = {
                         transform: `translateX(-50%) translateX(${xOffset}px) translateY(${yOffset}px) rotate(${rotation}deg)`,
                         transformOrigin: 'bottom center',
-                        zIndex: index,
-                        left: '50%', // Centraliza a origem da transformação
+                        zIndex: index, // Correct z-index calculation
+                        left: '50%', 
                         bottom: 0
                     };
 
@@ -79,8 +77,11 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                         >
                             <PlayingCard
                                 card={card}
+                                // A carta é "jogável" se for o turno do jogador E for tecnicamente jogável
                                 isPlayable={isCardActive}
-                                isDraggingDisabled={!isMyTurn || gameState.status !== 'playing'}
+                                // A opacidade é controlada aqui, não pelo isPlayable
+                                isShaded={isDuringBidding ? false : (isMyTurn && !isTechnicallyPlayable)}
+                                isDraggingDisabled={!isCardActive}
                             />
                         </div>
                     );

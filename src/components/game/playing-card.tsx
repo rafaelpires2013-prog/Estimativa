@@ -12,9 +12,10 @@ interface PlayingCardProps {
   isDraggingDisabled?: boolean;
   style?: React.CSSProperties;
   className?: string;
+  isShaded?: boolean;
 }
 
-export function PlayingCard({ card, isPlayable = true, isDraggingDisabled = false, style, className }: PlayingCardProps) {
+export function PlayingCard({ card, isPlayable = true, isDraggingDisabled = false, style, className, isShaded = false }: PlayingCardProps) {
   const isMobile = useIsMobile();
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
     id: `card-${card.id}`,
@@ -47,7 +48,8 @@ export function PlayingCard({ card, isPlayable = true, isDraggingDisabled = fals
       className={cn(
         'relative h-[72px] w-12 sm:h-24 sm:w-16 cursor-pointer rounded-md border bg-card p-1 shadow-md will-change-transform',
         isRed ? 'text-destructive' : 'text-foreground',
-        !isPlayable && 'opacity-50 cursor-not-allowed',
+        isShaded && 'opacity-50 cursor-not-allowed',
+        !isPlayable && 'cursor-not-allowed',
         transform && 'z-50 rotate-0 !scale-110 shadow-2xl',
         isMobile && 'active:scale-105',
         className
