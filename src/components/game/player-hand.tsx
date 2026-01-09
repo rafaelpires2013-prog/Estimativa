@@ -23,7 +23,6 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
     const sortedCards = useMemo(() =>
         [...cards].sort((a, b) =>
-            // Ordenação decrescente: maior naipe e maior valor primeiro (esquerda)
             (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
         ), [cards]);
 
@@ -36,11 +35,10 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
         }
     };
     
-    // Cálculos para o efeito de leque
     const maxRotation = Math.min(numCards * 4, 45); 
     const cardWidth = 50; 
     const yOffsetBase = 10; 
-    const cardSpacing = -15 - Math.max(0, numCards - 8) * 2; // Sobreposição aumenta com mais cartas
+    const cardSpacing = -15 - Math.max(0, numCards - 8) * 2; 
 
     return (
         <div className="relative w-full h-[150px] sm:h-[200px] flex justify-center items-end">
@@ -67,7 +65,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
 
                     return (
                         <div
-                            key={card.id} // Chave React no elemento de nível superior do map.
+                            key={card.id} // CORREÇÃO: A chave React agora está no elemento de nível superior do map.
                             style={style}
                             className={cn(
                                 "card-container",
