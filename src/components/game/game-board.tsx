@@ -101,23 +101,23 @@ export function GameBoard({ gameState, onPlayCard, onPlaceBid, offlineTimeLeft, 
       <div className="absolute inset-0 pointer-events-none">
         {/* Player Summaries */}
         {playerLayout.top && (
-          <div className="absolute top-4 left-1/2 -translate-x-1/2">
+          <div className="absolute top-2 left-1/2 -translate-x-1/2">
             <RoundScoreSummary player={playerLayout.top} gameState={gameState} />
           </div>
         )}
         {playerLayout.left && (
-           <div className="absolute top-8 left-4">
+           <div className="absolute top-4 left-2">
             <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
           </div>
         )}
          {playerLayout.right && (
-          <div className="absolute top-1/2 right-4 -translate-y-1/2">
+          <div className="absolute top-1/2 right-2 -translate-y-1/2">
             <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
           </div>
         )}
       </div>
       
-      <footer className="absolute bottom-24 left-4 z-10">
+      <footer className="absolute bottom-20 left-2 z-10">
          {playerLayout.bottom && (
             <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
           )}
