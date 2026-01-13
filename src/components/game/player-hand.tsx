@@ -1,23 +1,25 @@
 
 'use client';
 import { Card, GameState } from '@/lib/types';
-import { PlayingCard } from './playing-card';
+import { DraggableCard } from './draggable-card';
 import { isCardPlayable, SUIT_STRENGTH, RANK_STRENGTH } from '@/lib/game';
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
-import { useUser } from '@/firebase/provider';
+import type { User } from 'firebase/auth';
 
 interface PlayerHandProps {
   cards: Card[];
-  gameState: GameState & { user?: { uid: string } };
-  onCardClick: (card: Card) => void;
+  gameState: GameState;
+  onPlayCard: (card: Card) => void;
+  activeId: string | null;
+  currentUser: User | { uid: string } | null;
 }
 
-export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
+export function PlayerHand({ cards, gameState, onPlayCard, activeId, currentUser }: PlayerHandProps) {
     const me = useMemo(() => {
-        if (!gameState.user || !gameState.players) return null;
-        return gameState.players.find(p => p.id === gameState.user!.uid);
-    }, [gameState.players, gameState.user]);
+        if (!currentUser || !gameState.players) return null;
+        return gameState.players.find(p => p.id === currentUser.uid);
+    }, [gameState.players, currentUser]);
 
     const isMyTurn = gameState.currentTurnPlayerId === me?.id;
     const leadSuit = gameState.currentTrick.leadSuit;
@@ -26,13 +28,16 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
         [...cards].sort((a, b) =>
             (SUIT_STRENGTH[b.suit] - SUIT_STRENGTH[a.suit]) || (RANK_STRENGTH[b.rank] - RANK_STRENGTH[a.rank])
         ), [cards]);
+        
+    const trickCardIds = useMemo(() => new Set(gameState.currentTrick.cards.map(tc => tc.card.id)), [gameState.currentTrick.cards]);
+    const displayCards = useMemo(() => sortedCards.filter(card => !trickCardIds.has(card.id)), [sortedCards, trickCardIds]);
 
-    const numCards = sortedCards.length;
+    const numCards = displayCards.length;
 
     const handleCardInteraction = (card: Card) => {
         const isClickable = isMyTurn && isCardPlayable(card, me?.hand || [], leadSuit);
         if (isClickable) {
-            onCardClick(card);
+            onPlayCard(card);
         }
     };
     
@@ -48,7 +53,7 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
     return (
         <div className="relative w-full h-full flex justify-center items-end">
             <div className="relative" style={{ width: `${handWidth}px`, height: '100%'}}>
-                {sortedCards.map((card, index) => {
+                {displayCards.map((card, index) => {
                     const isDuringBidding = gameState.status === 'bidding';
                     const isTechnicallyPlayable = isCardPlayable(card, me?.hand || [], leadSuit);
                     const isCardActive = !isDuringBidding && isMyTurn && isTechnicallyPlayable;
@@ -76,11 +81,12 @@ export function PlayerHand({ cards, gameState, onCardClick }: PlayerHandProps) {
                             )}
                             onClick={() => handleCardInteraction(card)}
                         >
-                            <PlayingCard
+                            <DraggableCard
                                 card={card}
                                 isPlayable={isCardActive}
                                 isShaded={isDuringBidding ? false : (isMyTurn && !isTechnicallyPlayable)}
                                 isDraggingDisabled={!isCardActive}
+                                isActive={activeId === `card-${card.id}`}
                             />
                         </div>
                     );

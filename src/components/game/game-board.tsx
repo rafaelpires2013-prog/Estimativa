@@ -8,12 +8,15 @@ import { RoundScoreSummary } from './round-score-summary';
 import { BiddingModal } from './bidding-modal';
 import { cn } from '@/lib/utils';
 import { Icons } from '../icons';
+import type { User } from 'firebase/auth';
 
 interface GameBoardProps {
-  gameState: GameState & { user?: { uid: string } };
-  onCardClick: (card: Card) => void;
+  gameState: GameState;
+  onPlayCard: (card: Card) => void;
   onPlaceBid: (playerId: string, bid: number) => void;
   offlineTimeLeft?: number;
+  activeId: string | null;
+  currentUser: User | { uid: string } | null;
 }
 
 export type PlayerPosition = 'bottom' | 'left' | 'top' | 'right';
@@ -21,11 +24,11 @@ export type PlayerLayout = {
   [key in PlayerPosition]?: Player & { isMe?: boolean };
 };
 
-export function GameBoard({ gameState, onCardClick, onPlaceBid, offlineTimeLeft }: GameBoardProps) {
+export function GameBoard({ gameState, onPlayCard, onPlaceBid, offlineTimeLeft, activeId, currentUser }: GameBoardProps) {
   const me = useMemo(() => {
-    if (!gameState.user || !gameState.players) return null;
-    return gameState.players.find(p => p.id === gameState.user!.uid);
-  }, [gameState.players, gameState.user]);
+    if (!currentUser || !gameState.players) return null;
+    return gameState.players.find(p => p.id === currentUser.uid);
+  }, [gameState.players, currentUser]);
 
   const playerLayout: PlayerLayout = useMemo(() => {
     if (!me || !gameState.playerOrder?.length) return {};
@@ -122,7 +125,13 @@ export function GameBoard({ gameState, onCardClick, onPlaceBid, offlineTimeLeft 
       </footer>
       
       <div className="absolute bottom-0 left-0 right-0 z-20">
-        <PlayerHand cards={me.hand} gameState={gameState} onCardClick={onCardClick} />
+        <PlayerHand 
+          cards={me.hand} 
+          gameState={gameState} 
+          onPlayCard={onPlayCard}
+          activeId={activeId}
+          currentUser={currentUser}
+        />
       </div>
     </div>
   );

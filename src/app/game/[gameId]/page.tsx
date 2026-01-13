@@ -3,7 +3,7 @@
 
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
-import { DndContext, type DragEndEvent } from '@dnd-kit/core';
+import { DndContext, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
 import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc, type FieldValue, addDoc, collection, arrayRemove } from 'firebase/firestore';
 
 import { type GameState, type Card as CardType, type Player, Trick, type MatchHistory } from '@/lib/types';
@@ -57,6 +57,7 @@ export default function GamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const isMobile = useIsMobile();
   const router = useRouter();
   const { toast } = useToast();
@@ -433,12 +434,7 @@ export default function GamePage() {
     });
   };
 
-  const handleCardClick = (card: CardType) => {
-    handlePlayCard(card);
-  };
-
-
-  const handlePlayCard = async (card: CardType) => {
+  const handlePlayCard = (card: CardType) => {
     if (!gameState || gameState.status !== 'playing') return;
     const me = gameState.players.find(p => p.id === user?.uid);
     if(!me) return;
@@ -558,7 +554,12 @@ const processTrickEnd = () => {
 };
 
 
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(event.active.id as string);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
+    setActiveId(null);
     if (event.over && event.over.id === 'table-area') {
       const card = event.active.data.current?.card as CardType;
       if (card) {
@@ -690,11 +691,11 @@ const processTrickEnd = () => {
     );
   }
   
-  const clientGameState = { ...gameState, players: getPlayerWithMeProp(gameState.players), user };
+  const clientGameState = { ...gameState, players: getPlayerWithMeProp(gameState.players) };
   const isInLobby = clientGameState.status === 'lobby';
   
   return (
-      <DndContext onDragEnd={handleDragEnd}>
+      <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <OrientationLock />
         <div className="bg-green-800 min-h-screen overflow-hidden relative">
           
@@ -727,7 +728,15 @@ const processTrickEnd = () => {
             )}
 
           {isInLobby && <GameLobby gameState={clientGameState} onStartGame={startGame} />}
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'trick-end') && <GameBoard gameState={clientGameState} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'trick-end') && (
+            <GameBoard 
+              gameState={clientGameState} 
+              onPlayCard={handlePlayCard} 
+              onPlaceBid={handlePlaceBid} 
+              activeId={activeId}
+              currentUser={user}
+            />
+          )}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={() => { /* Implement play again for online */}} />}
         </div>

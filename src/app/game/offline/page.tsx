@@ -3,19 +3,17 @@
 
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { DndContext, type DragEndEvent } from '@dnd-kit/core';
+import { DndContext, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
 
 import { type GameState, type Card as CardType, type Player, Trick } from '@/lib/types';
 import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH, SUIT_STRENGTH } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
 
 import { GameBoard } from '@/components/game/game-board';
-import { BiddingModal } from '@/components/game/bidding-modal';
 import { RoundSummary } from '@/components/game/round-summary';
 import { GameOver } from '@/components/game/game-over';
 import { Icons } from '@/components/icons';
 import { OrientationLock } from '@/components/game/orientation-lock';
-import { useIsMobile } from '@/hooks/use-mobile';
 
 
 const BOT_THINK_TIME = 1500;
@@ -42,9 +40,9 @@ export default function OfflineGamePage() {
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [biddingTimeLeft, setBiddingTimeLeft] = useState<number | undefined>(undefined);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const biddingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   
-  const isMobile = useIsMobile();
   const router = useRouter();
   const { toast } = useToast();
   
@@ -54,6 +52,10 @@ export default function OfflineGamePage() {
     if (!player) return null;
     return { ...player, isMe: true };
   }, [gameState]);
+
+  // Mock user for offline mode
+  const offlineUser = useMemo(() => ({ uid: 'player1' }), []);
+
 
   // Initial game setup effect
   useEffect(() => {
@@ -333,10 +335,6 @@ export default function OfflineGamePage() {
     });
   };
 
-  const handleCardClick = (card: CardType) => {
-    handlePlayCard(card);
-  };
-
   const handlePlayCard = async (card: CardType) => {
     if (!gameState || gameState.status !== 'playing' || !me) return;
     
@@ -460,7 +458,12 @@ const processTrickEnd = () => {
 };
 
 
+  const handleDragStart = (event: DragStartEvent) => {
+    setActiveId(event.active.id as string);
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
+    setActiveId(null);
     if (event.over && event.over.id === 'table-area') {
       const card = event.active.data.current?.card as CardType;
       if (card) {
@@ -542,15 +545,22 @@ const processTrickEnd = () => {
   
   // Add `isMe` property to players for client-side rendering
   const playersWithMe = getPlayerWithMeProp(gameState.players);
-  const clientGameState = { ...gameState, players: playersWithMe, user: { uid: 'player1' } };
-  
-  const meWithProps = clientGameState.players.find(p => p.isMe);
+  const clientGameState = { ...gameState, players: playersWithMe };
 
   return (
-      <DndContext onDragEnd={handleDragEnd}>
+      <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <OrientationLock />
         <div className="bg-green-800 min-h-screen">
-          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && meWithProps && <GameBoard gameState={clientGameState as GameState & { user: {uid: string} }} onCardClick={handleCardClick} onPlaceBid={handlePlaceBid} offlineTimeLeft={biddingTimeLeft} />}
+          {(clientGameState.status === 'playing' || clientGameState.status === 'bidding' || clientGameState.status === 'starting-round' || clientGameState.status === 'round-end' || clientGameState.status === 'trick-end') && me && (
+            <GameBoard 
+              gameState={clientGameState} 
+              onPlayCard={handlePlayCard} 
+              onPlaceBid={handlePlaceBid} 
+              offlineTimeLeft={biddingTimeLeft}
+              activeId={activeId}
+              currentUser={offlineUser}
+            />
+          )}
           {clientGameState.status === 'round-end' && <RoundSummary gameState={clientGameState} onNextRound={nextRound} />}
           {clientGameState.status === 'game-over' && <GameOver gameState={clientGameState} onPlayAgain={playAgain} />}
         </div>
