@@ -106,7 +106,7 @@ export function GameBoard({ gameState, onPlayCard, onPlaceBid, offlineTimeLeft, 
           </div>
         )}
         {playerLayout.left && (
-           <div className="absolute top-4 left-2">
+           <div className="absolute top-2 left-2">
             <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
           </div>
         )}
@@ -117,7 +117,7 @@ export function GameBoard({ gameState, onPlayCard, onPlaceBid, offlineTimeLeft, 
         )}
       </div>
       
-      <footer className="absolute bottom-20 left-2 z-10">
+      <footer className="absolute bottom-2 left-2 z-10">
          {playerLayout.bottom && (
             <RoundScoreSummary player={playerLayout.bottom} gameState={gameState} />
           )}
