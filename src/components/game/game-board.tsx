@@ -107,12 +107,12 @@ export function GameBoard({ gameState, onPlayCard, onPlaceBid, offlineTimeLeft, 
           </div>
         )}
         {playerLayout.left && (
-          <div className={cn("absolute top-1/2 -translate-y-1/2", "left-2")}>
+          <div className="absolute top-1/2 left-2 -translate-y-1/2">
             <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
           </div>
         )}
          {playerLayout.right && (
-          <div className={cn("absolute top-1/2 -translate-y-1/2", "right-2")}>
+          <div className="absolute top-1/2 right-2 -translate-y-1/2">
             <RoundScoreSummary player={playerLayout.right} gameState={gameState} />
           </div>
         )}
