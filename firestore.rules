@@ -192,7 +192,8 @@ service cloud.firestore {
        function isSignedIn() {
         return request.auth != null;
       }
-      allow get, list: if isAdmin();
+      allow get: if isAdmin();
+      allow list: if isAdmin();
       allow create: if isSignedIn();
       allow update, delete: if false;
     }
