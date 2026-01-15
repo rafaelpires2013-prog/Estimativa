@@ -33,7 +33,7 @@ import {
 
 
 const BOT_THINK_TIME = 1500;
-const TRICK_END_PAUSE = 3000;
+const TRICK_END_PAUSE = 2000;
 
 // Helper function to determine the current winning card on the table
 const getCurrentWinningCard = (trick: Trick): { playerId: string, card: CardType } | null => {
@@ -114,7 +114,7 @@ export default function GamePage() {
         if (initialLoadComplete && data.status === 'lobby' && Array.isArray(data.players)) {
             if (data.players.length > previousPlayerCount.current) {
                 const newPlayer = data.players[data.players.length - 1];
-                if (newPlayer && newPlayer.id !== user?.uid) {
+                if (newPlayer) { // No need to check for user?.uid, play for everyone
                     toast({
                         title: 'Novo Jogador!',
                         description: `${newPlayer.name} entrou na sala.`,
@@ -158,7 +158,7 @@ export default function GamePage() {
     });
 
     return () => unsubscribe();
-  }, [gameId, gameRef, router, toast, user?.uid, initialLoadComplete]);
+  }, [gameId, gameRef, router, toast, initialLoadComplete]);
 
   // Efeito para adicionar o jogador à sala (CRÍTICO!) - CORRIGIDO
   useEffect(() => {
@@ -746,5 +746,7 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    
 
     

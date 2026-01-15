@@ -17,7 +17,7 @@ import { OrientationLock } from '@/components/game/orientation-lock';
 
 
 const BOT_THINK_TIME = 1500;
-const TRICK_END_PAUSE = 4000;
+const TRICK_END_PAUSE = 2000;
 
 // Helper function to determine the current winning card on the table
 const getCurrentWinningCard = (trick: Trick): { playerId: string, card: CardType } | null => {
@@ -567,3 +567,5 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    
