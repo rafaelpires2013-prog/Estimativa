@@ -14,6 +14,8 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Loader2, Shield } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const ADMIN_UID = "superadmin"; // UID estático para o administrador
 const ADMIN_PASSWORD = "admin123"; // Senha padrão para acesso
@@ -55,19 +57,23 @@ function AdminPanel() {
 
   useEffect(() => {
     if (isAdmin && firestore) {
-      const fetchMatches = async () => {
+      const fetchMatches = () => {
         setIsLoading(true);
-        try {
-          const matchesCollection = collection(firestore, 'matchHistory');
-          const q = query(matchesCollection, orderBy('endTime', 'desc'));
-          const querySnapshot = await getDocs(q);
+        const matchesCollection = collection(firestore, 'matchHistory');
+        const q = query(matchesCollection, orderBy('endTime', 'desc'));
+        
+        getDocs(q).then(querySnapshot => {
           const matchesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MatchHistory));
           setMatches(matchesData);
-        } catch (error) {
-          console.error("Error fetching match history:", error);
-        } finally {
           setIsLoading(false);
-        }
+        }).catch(error => {
+            const contextualError = new FirestorePermissionError({
+              operation: 'list',
+              path: 'matchHistory',
+            });
+            errorEmitter.emit('permission-error', contextualError);
+            setIsLoading(false);
+        });
       };
 
       fetchMatches();
