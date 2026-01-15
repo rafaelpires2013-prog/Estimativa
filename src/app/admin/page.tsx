@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getFirestore, collection, getDocs, orderBy, query } from 'firebase/firestore';
 import { useFirebase, useUser, useAuth } from '@/firebase';
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -19,9 +19,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useToast } from '@/hooks/use-toast';
 
-const ADMIN_UID = "ZAFyP5o20rXb34R4z4aWqR2dKy92";
-const ADMIN_EMAIL = "admin@estimator.com";
-const ADMIN_PASSWORD = "admin123456";
+const ADMIN_UID = "8yYHgUXtuHXw8xzlrwPiYJEnNYt2";
 
 interface MatchHistoryPlayer {
   name: string;
@@ -41,11 +39,8 @@ interface MatchHistory {
 }
 
 function AdminPanel() {
-  const [password, setPassword] = useState('');
-  const [email, setEmail] = useState(ADMIN_EMAIL);
   const [matches, setMatches] = useState<MatchHistory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [loginError, setLoginError] = useState<string | null>(null);
   
   const { firestore } = useFirebase();
   const auth = useAuth();
@@ -86,33 +81,18 @@ function AdminPanel() {
     }
   }, [isAdmin, firestore, isUserLoading]);
   
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError(null);
-    setIsLoading(true);
-    try {
-        await signInWithEmailAndPassword(auth, ADMIN_EMAIL, password);
-        // onAuthStateChanged will handle the rest
-    } catch (error) {
-        setLoginError("Senha incorreta ou erro de autenticação.");
-        console.error("Admin login failed:", error);
-    } finally {
-        setIsLoading(false);
-    }
-  }
-
   const handleLogout = async () => {
     try {
       await signOut(auth);
-      // onAuthStateChanged will trigger a re-render
-      toast({ title: 'Logout efetuado com sucesso.' });
+      router.push('/');
+      toast({ title: 'Sessão de administrador encerrada.' });
     } catch (error) {
       toast({ title: 'Erro ao sair', variant: 'destructive' });
     }
   };
 
 
-  if (isUserLoading || isLoading && !user) {
+  if (isUserLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -126,32 +106,14 @@ function AdminPanel() {
         <Card className="w-full max-w-sm">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 font-headline text-2xl">
-                    <Shield className="h-6 w-6"/> Acesso Restrito
+                    <Shield className="h-6 w-6"/> Acesso Negado
                 </CardTitle>
-                <CardDescription>Esta página é exclusiva para administradores.</CardDescription>
+                <CardDescription>Esta é uma área restrita para administradores.</CardDescription>
             </CardHeader>
             <CardContent>
-                <form onSubmit={handleLogin} className="space-y-4">
-                    <Input
-                        type="email"
-                        value={ADMIN_EMAIL}
-                        readOnly
-                        className="bg-muted"
-                    />
-                    <Input 
-                        type="password"
-                        placeholder="Digite a senha de administrador"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                    />
-                     {loginError && <p className="text-sm text-destructive">{loginError}</p>}
-                    <Button type="submit" className="w-full" disabled={isLoading}>
-                         {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Entrar'}
-                    </Button>
-                     <Button type="button" variant="outline" className="w-full mt-2" onClick={() => router.push('/')}>
-                        Voltar para o início
-                    </Button>
-                </form>
+                 <Button type="button" variant="outline" className="w-full mt-2" onClick={() => router.push('/')}>
+                    Voltar para o início
+                </Button>
             </CardContent>
         </Card>
       </div>

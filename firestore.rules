@@ -32,7 +32,7 @@ service cloud.firestore {
     function isAdmin() {
       // In a real app, this would check for a custom claim.
       // For this prototype, we'll check against a specific UID.
-      return request.auth.uid == "ZAFyP5o20rXb34R4z4aWqR2dKy92";
+      return request.auth.uid == "8yYHgUXtuHXw8xzlrwPiYJEnNYt2";
     }
 
     /**
