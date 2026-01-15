@@ -96,6 +96,7 @@ export function getTrickWinner(trickCards: TrickCard[]): string {
 export const getGameRules = (): string => {
   return `
       Regras do Jogo de Estimativa
+      - O jogo é para 3 ou 4 jogadores.
       - O jogo usa dois baralhos de 52 cartas.
       - A ordem de força dos naipes é: Ouros (mais forte), Espadas, Copas, Paus (mais fraco).
       - A ordem de força das cartas é: Ás (mais forte), K, Q, J, 10, 9, 8, 7, 6, 5, 4, 3, 2 (mais fraco).
@@ -112,5 +113,15 @@ export const getGameRules = (): string => {
       5. **Pontuação**:
           - Se um jogador acerta sua estimativa (ganha o número exato de vazas que estimou), ele marca 10 pontos + o número de sua estimativa.
           - Se um jogador erra sua estimativa, sua pontuação é a diferença entre as vazas ganhas e a estimativa (vazas ganhas - estimativa), podendo ser negativo.
+
+      **Tempo de Estimativa e Apostas Automáticas**
+      - **Rodadas 1-4**: 10 segundos para estimar.
+        - Se não estimar nas rodadas 1-2, a aposta será 0.
+        - Se não estimar nas rodadas 3-4, a aposta será 1.
+      - **Rodadas 5-8**: 15 segundos para estimar.
+        - Se não estimar nas rodadas 5-6, a aposta será 2.
+        - Se não estimar nas rodadas 7-8, a aposta será 3.
+      - **Rodadas 9-12**: 20 segundos para estimar.
+        - Se não estimar, a aposta será 4.
   `;
 };

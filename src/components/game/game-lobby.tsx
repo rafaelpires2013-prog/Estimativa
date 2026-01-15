@@ -1,3 +1,4 @@
+
 'use client';
 import { GameState } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -48,7 +49,7 @@ export function GameLobby({ gameState, onStartGame }: GameLobbyProps) {
       <Card className="w-full max-w-2xl text-center shadow-xl">
         <CardHeader>
           <CardTitle className="font-headline text-4xl">Sala de Jogo</CardTitle>
-          <CardDescription>Compartilhe o código ou o link para seus amigos entrarem. Mínimo de 3 jogadores.</CardDescription>
+          <CardDescription>Compartilhe o código ou o link para seus amigos entrarem. O jogo é para 3 ou 4 jogadores.</CardDescription>
           <div className="pt-4 space-y-4">
             <div className='space-y-1'>
                 <Label htmlFor="game-code">Código do Jogo</Label>
@@ -68,9 +69,9 @@ export function GameLobby({ gameState, onStartGame }: GameLobbyProps) {
         </CardHeader>
         <CardContent>
           <h3 className="text-lg font-bold mb-4 flex items-center justify-center gap-2">
-            <Users className="h-5 w-5" /> Jogadores ({gameState.players.length}/6)
+            <Users className="h-5 w-5" /> Jogadores ({gameState.players.length}/4)
           </h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {gameState.players.map(player => (
               <div key={player.id} className="relative">
                 {player.isHost && (

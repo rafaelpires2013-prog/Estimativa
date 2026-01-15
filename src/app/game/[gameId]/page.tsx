@@ -114,7 +114,7 @@ export default function GamePage() {
         if (initialLoadComplete && data.status === 'lobby' && Array.isArray(data.players)) {
             if (data.players.length > previousPlayerCount.current) {
                 const newPlayer = data.players[data.players.length - 1];
-                if (newPlayer) { // No need to check for user?.uid, play for everyone
+                if (newPlayer && newPlayer.id !== user?.uid) { // Play for everyone except the new player
                     toast({
                         title: 'Novo Jogador!',
                         description: `${newPlayer.name} entrou na sala.`,
@@ -158,17 +158,17 @@ export default function GamePage() {
     });
 
     return () => unsubscribe();
-  }, [gameId, gameRef, router, toast, initialLoadComplete]);
+  }, [gameId, gameRef, router, toast, initialLoadComplete, user?.uid]);
 
   // Efeito para adicionar o jogador à sala (CRÍTICO!) - CORRIGIDO
   useEffect(() => {
     // Só executa se todas as condições estiverem prontas.
-    if (isUserLoading || !gameRef || !user || !gameState || !initialLoadComplete) return;
+    if (isUserLoading || !gameRef || !user || !gameState || !initialLoadComplete || gameState.status !== 'lobby') return;
   
     const playerExists = gameState.players?.some(p => p.id === user.uid);
   
-    // Adiciona o jogador apenas se estiver no lobby e ele ainda não existir.
-    if (gameState.status === 'lobby' && !playerExists) {
+    // Adiciona o jogador apenas se ele ainda não existir e a sala não estiver cheia
+    if (!playerExists && (gameState.players || []).length < 4) {
       const playerName = localStorage.getItem('playerName') || 'Jogador Anônimo';
       
       const newPlayer: Omit<Player, 'isMe'> = {
@@ -194,9 +194,12 @@ export default function GamePage() {
         console.error("Error adding player to game:", error);
         toast({ title: "Erro", description: "Não foi possível entrar na sala.", variant: "destructive" });
       });
+    } else if ((gameState.players || []).length >= 4 && !playerExists) {
+        toast({ title: "Sala Cheia", description: "Esta sala já atingiu o número máximo de 4 jogadores.", variant: "destructive" });
+        router.push('/');
     }
   // A lista de dependências agora re-avalia esta lógica sempre que qualquer uma das condições mudar.
-  }, [isUserLoading, user, gameState, gameRef, toast, initialLoadComplete]);
+  }, [isUserLoading, user, gameState, gameRef, toast, initialLoadComplete, router]);
 
 
   useEffect(() => {
@@ -281,10 +284,11 @@ export default function GamePage() {
             players.forEach(player => {
                 if (!(player.id in finalBids) && !player.id.startsWith('bot_')) {
                     let autoBid = 0;
-                    if (round >= 3) autoBid = 1;
-                    if (round >= 5) autoBid = 2;
-                    if (round >= 7) autoBid = 3;
-                    if (round >= 9) autoBid = 4;
+                    if (round <= 2) autoBid = 0;
+                    else if (round <= 4) autoBid = 1;
+                    else if (round <= 6) autoBid = 2;
+                    else if (round <= 8) autoBid = 3;
+                    else autoBid = 4;
                     finalBids[player.id] = autoBid;
                 }
             });

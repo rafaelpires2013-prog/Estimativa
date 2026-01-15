@@ -180,10 +180,11 @@ export default function OfflineGamePage() {
             newPlayers = newPlayers.map(p => {
                 if (p.id === 'player1' && p.bid === null) {
                     let autoBid = 0;
-                    if (prev.round >= 3) autoBid = 1;
-                    if (prev.round >= 5) autoBid = 2;
-                    if (prev.round >= 7) autoBid = 3;
-                    if (prev.round >= 9) autoBid = 4;
+                    if (prev.round <= 2) autoBid = 0;
+                    else if (prev.round <= 4) autoBid = 1;
+                    else if (prev.round <= 6) autoBid = 2;
+                    else if (prev.round <= 8) autoBid = 3;
+                    else autoBid = 4;
                     return { ...p, bid: autoBid };
                 }
                 return p;
