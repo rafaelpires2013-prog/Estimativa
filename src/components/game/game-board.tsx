@@ -1,5 +1,5 @@
 'use client';
-import { GameState, Player, Card } from '@/lib/types';
+import { GameState, Player, Card, Emote } from '@/lib/types';
 import { PlayerHand } from './player-hand';
 import { TableArea } from './table-area';
 import { useMemo } from 'react';
@@ -8,11 +8,13 @@ import { BiddingModal } from './bidding-modal';
 import { cn } from '@/lib/utils';
 import { Icons } from '../icons';
 import type { User } from 'firebase/auth';
+import { EmotePicker } from './emote-picker';
 
 interface GameBoardProps {
   gameState: GameState;
   onPlayCard: (card: Card) => void;
   onPlaceBid: (playerId: string, bid: number) => void;
+  onSendEmote: (emote: Emote) => void;
   offlineTimeLeft?: number;
   activeId: string | null;
   currentUser: User | { uid: string } | null;
@@ -23,7 +25,7 @@ export type PlayerLayout = {
   [key in PlayerPosition]?: Player & { isMe?: boolean };
 };
 
-export function GameBoard({ gameState, onPlayCard, onPlaceBid, offlineTimeLeft, activeId, currentUser }: GameBoardProps) {
+export function GameBoard({ gameState, onPlayCard, onPlaceBid, onSendEmote, offlineTimeLeft, activeId, currentUser }: GameBoardProps) {
   const me = useMemo(() => {
     if (!currentUser || !gameState.players) return null;
     return gameState.players.find(p => p.id === currentUser.uid);
@@ -81,6 +83,9 @@ export function GameBoard({ gameState, onPlayCard, onPlaceBid, offlineTimeLeft, 
   
   return (
     <div className="relative flex h-screen w-full flex-col bg-green-800 p-2 md:p-4 overflow-hidden">
+       <div className="absolute left-2 top-2 z-50">
+         <EmotePicker onSendEmote={onSendEmote} />
+       </div>
       <header className="absolute right-4 top-2 z-20 flex flex-col items-end">
         <h1 className="font-headline text-3xl font-bold text-white drop-shadow-lg">
             Rodada {gameState.round}
@@ -106,7 +111,7 @@ export function GameBoard({ gameState, onPlayCard, onPlaceBid, offlineTimeLeft, 
           </div>
         )}
         {playerLayout.left && (
-           <div className="absolute top-2 left-2">
+           <div className="absolute top-12 left-2">
             <RoundScoreSummary player={playerLayout.left} gameState={gameState} />
           </div>
         )}

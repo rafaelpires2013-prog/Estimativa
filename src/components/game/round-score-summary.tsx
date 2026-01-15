@@ -1,11 +1,12 @@
 
 'use client';
 
-import { GameState, Player } from '@/lib/types';
+import { GameState, Player, PlayerEmote } from '@/lib/types';
 import { calculateScore } from '@/lib/game';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { Timer, CheckCircle2 } from 'lucide-react';
+import { Timer, CheckCircle2, Laugh, MessageCircleQuestion, Smile, Hand } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 
 interface RoundScoreSummaryProps {
@@ -22,6 +23,45 @@ const PLAYER_COLORS = [
   'bg-pink-500',
 ];
 
+const EmoteDisplay = ({ playerEmote }: { playerEmote: PlayerEmote | undefined }) => {
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        if (playerEmote) {
+            // Check if the emote is recent (within 1.5 seconds)
+            if (Date.now() - playerEmote.timestamp < 1500) {
+                setIsVisible(true);
+                const timer = setTimeout(() => {
+                    setIsVisible(false);
+                }, 1500); // Emote visible for 1.5 seconds
+
+                return () => clearTimeout(timer);
+            } else {
+                setIsVisible(false);
+            }
+        }
+    }, [playerEmote]);
+
+
+    if (!isVisible || !playerEmote) {
+        return null;
+    }
+
+    const emoteMap = {
+        laugh: '😂',
+        cry: '😭',
+        thinking: '🤔',
+        wink: '😉',
+    };
+
+    return (
+        <div className="absolute -right-4 -top-4 text-2xl animate-in fade-in zoom-in">
+            {emoteMap[playerEmote.emote]}
+        </div>
+    );
+};
+
+
 export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps) {
   const { bid, tricksWon } = player;
   const currentRoundScore = bid !== null ? calculateScore(bid, tricksWon) : 0;
@@ -30,6 +70,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
   const isCurrentTurn = gameState.currentTurnPlayerId === player.id && gameState.status === 'playing';
   const isRoundStarter = gameState.roundStartPlayerId === player.id && (gameState.status === 'bidding' || gameState.status === 'playing' || gameState.status === 'trick-end');
   const hasBid = gameState.biddingState && player.id in gameState.biddingState;
+  const playerEmote = gameState.playerEmotes?.[player.id];
 
   const renderBid = () => {
     if (gameState.status === 'bidding') {
@@ -51,6 +92,7 @@ export function RoundScoreSummary({ player, gameState }: RoundScoreSummaryProps)
         "relative text-white bg-black/30 rounded-md p-1.5 text-xs w-32 shadow-lg backdrop-blur-sm tabela-turno overflow-visible transition-all duration-300 transform scale-75", // Alterado para overflow-visible
         isCurrentTurn && "ring-2 ring-yellow-400 ring-offset-2 ring-offset-green-800"
       )}>
+        <EmoteDisplay playerEmote={playerEmote} />
         {isCurrentTurn && (
              <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
                 <div className="flex items-center gap-1.5 bg-yellow-400/20 text-yellow-100 px-2 py-0.5 rounded-full border border-yellow-500/50">

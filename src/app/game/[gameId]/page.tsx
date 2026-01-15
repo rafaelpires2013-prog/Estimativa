@@ -6,7 +6,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { DndContext, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
 import { doc, updateDoc, arrayUnion, onSnapshot, serverTimestamp, setDoc, getDoc, type FieldValue, addDoc, collection, arrayRemove } from 'firebase/firestore';
 
-import { type GameState, type Card as CardType, type Player, Trick, type MatchHistory } from '@/lib/types';
+import { type GameState, type Card as CardType, type Player, Trick, type MatchHistory, type Emote } from '@/lib/types';
 import { createDeck, shuffleDeck, dealCards, isCardPlayable, calculateScore, getTrickWinner, RANK_STRENGTH, SUIT_STRENGTH } from '@/lib/game';
 import { useToast } from '@/hooks/use-toast';
 import { useFirebase, useUser, useMemoFirebase } from '@/firebase/provider';
@@ -616,6 +616,17 @@ const processTrickEnd = () => {
     }
   }
 
+  const handleSendEmote = (emote: Emote) => {
+    if (!gameRef || !user) return;
+    const key = `playerEmotes.${user.uid}`;
+    updateDoc(gameRef, {
+        [key]: {
+            emote,
+            timestamp: Date.now(),
+        }
+    });
+  };
+
   const handleExitGame = async () => {
     if (!gameRef || !user || !me) return;
     setIsExitConfirmOpen(false); // Close dialog first
@@ -739,7 +750,8 @@ const processTrickEnd = () => {
             <GameBoard 
               gameState={clientGameState} 
               onPlayCard={handlePlayCard} 
-              onPlaceBid={handlePlaceBid} 
+              onPlaceBid={handlePlaceBid}
+              onSendEmote={handleSendEmote}
               activeId={activeId}
               currentUser={user}
             />
@@ -754,3 +766,4 @@ const processTrickEnd = () => {
     
 
     
+

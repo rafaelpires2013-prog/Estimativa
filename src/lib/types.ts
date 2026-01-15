@@ -31,6 +31,13 @@ export interface Trick {
   winnerId: string | null;
 }
 
+export type Emote = 'laugh' | 'cry' | 'thinking' | 'wink';
+
+export interface PlayerEmote {
+  emote: Emote;
+  timestamp: number;
+}
+
 export interface GameState {
   id: string;
   players: Player[];
@@ -48,6 +55,7 @@ export interface GameState {
   createdAt: any; // Firestore ServerTimestamp
   biddingState?: Record<string, number>; // Hidden bids during bidding phase
   biddingStartTime?: any; // Firestore ServerTimestamp
+  playerEmotes?: Record<string, PlayerEmote>; // Emotes being displayed by players
 }
 
 export interface MatchHistory {
