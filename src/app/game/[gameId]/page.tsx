@@ -33,7 +33,7 @@ import {
 
 
 const BOT_THINK_TIME = 1500;
-const TRICK_END_PAUSE = 4000;
+const TRICK_END_PAUSE = 3000;
 
 // Helper function to determine the current winning card on the table
 const getCurrentWinningCard = (trick: Trick): { playerId: string, card: CardType } | null => {
@@ -111,8 +111,8 @@ export default function GamePage() {
         }
 
         // Lógica para notificar entrada de novos jogadores
-        if (data.status === 'lobby' && Array.isArray(data.players) && data.players.length > previousPlayerCount.current) {
-            if (initialLoadComplete) { 
+        if (initialLoadComplete && data.status === 'lobby' && Array.isArray(data.players)) {
+            if (data.players.length > previousPlayerCount.current) {
                 const newPlayer = data.players[data.players.length - 1];
                 if (newPlayer && newPlayer.id !== user?.uid) {
                     toast({
@@ -125,14 +125,17 @@ export default function GamePage() {
                 }
             }
         }
+
+        setGameState(data);
+
         if (Array.isArray(data.players)) {
             previousPlayerCount.current = data.players.length;
         }
-
-        setGameState(data);
+        
         if (!initialLoadComplete) {
-            setInitialLoadComplete(true); // << Marca que o carregamento inicial terminou
+            setInitialLoadComplete(true);
         }
+
       } else {
         // Lógica para jogo não encontrado
         toast({
