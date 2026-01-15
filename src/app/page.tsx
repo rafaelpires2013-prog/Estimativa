@@ -295,11 +295,13 @@ export default function HomePage() {
            <p className="text-xs text-muted-foreground">
             Baseado no clássico jogo de cartas Estimativa.
           </p>
-           <Link href="/admin" className="text-xs text-muted-foreground hover:text-primary transition-colors">
-              Acesso do Administrador
-            </Link>
         </CardFooter>
       </Card>
+      <div className="mt-4">
+          <Link href="/admin" className="text-xs text-muted-foreground hover:text-primary transition-colors">
+              Acesso do Administrador
+          </Link>
+      </div>
       <NewRulesModal isOpen={showNewRules} onClose={() => setShowNewRules(false)} />
     </main>
   );
