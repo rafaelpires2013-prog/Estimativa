@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -294,11 +295,12 @@ export default function HomePage() {
            <p className="text-xs text-muted-foreground">
             Baseado no clássico jogo de cartas Estimativa.
           </p>
+           <Link href="/admin" className="text-xs text-muted-foreground hover:text-primary transition-colors">
+              Acesso do Administrador
+            </Link>
         </CardFooter>
       </Card>
       <NewRulesModal isOpen={showNewRules} onClose={() => setShowNewRules(false)} />
     </main>
   );
 }
-
-    
