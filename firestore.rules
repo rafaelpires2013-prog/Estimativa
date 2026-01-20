@@ -183,8 +183,7 @@ service cloud.firestore {
      /**
      * @description Defines rules for the matchHistory collection.
      * @path /matchHistory/{matchId}
-     * @allow (read) Access is restricted to the admin user.
-     * @allow (list) Access to list the collection is restricted to the admin user.
+     * @allow (read) Access to read/list is restricted to the admin user.
      * @allow (create) Any authenticated user (implicitly the server/host logic) can create a history entry.
      * @deny (update, delete) History is immutable.
      */
@@ -192,8 +191,7 @@ service cloud.firestore {
        function isSignedIn() {
         return request.auth != null;
       }
-      allow get: if isAdmin();
-      allow list: if isAdmin();
+      allow read: if isAdmin();
       allow create: if isSignedIn();
       allow update, delete: if false;
     }
