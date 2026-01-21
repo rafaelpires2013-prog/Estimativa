@@ -37,12 +37,9 @@ interface MatchHistory {
   totalRounds: number;
 }
 
-type AuthStatus = 'loading' | 'admin' | 'denied';
-
 function AdminPanel() {
   const [matches, setMatches] = useState<MatchHistory[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
-  const [authStatus, setAuthStatus] = useState<AuthStatus>('loading');
   
   const { firestore } = useFirebase();
   const auth = useAuth();
@@ -51,20 +48,7 @@ function AdminPanel() {
   const router = useRouter();
 
   useEffect(() => {
-    if (isUserLoading) {
-      setAuthStatus('loading');
-      return;
-    }
-
-    if (user?.uid === ADMIN_UID) {
-      setAuthStatus('admin');
-    } else {
-      setAuthStatus('denied');
-    }
-  }, [user, isUserLoading]);
-
-  useEffect(() => {
-    if (authStatus === 'admin' && firestore) {
+    if (user?.uid === ADMIN_UID && firestore) {
       const fetchMatches = () => {
         setIsLoadingData(true);
         const matchesCollection = collection(firestore, 'matchHistory');
@@ -86,7 +70,7 @@ function AdminPanel() {
 
       fetchMatches();
     }
-  }, [authStatus, firestore]);
+  }, [user, firestore]);
   
   const handleLogout = async () => {
     try {
@@ -99,7 +83,7 @@ function AdminPanel() {
   };
 
 
-  if (authStatus === 'loading') {
+  if (isUserLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -108,7 +92,7 @@ function AdminPanel() {
     );
   }
 
-  if (authStatus === 'denied') {
+  if (user?.uid !== ADMIN_UID) {
      return (
       <div className="flex h-screen w-full items-center justify-center bg-background p-4">
         <Card className="w-full max-w-sm">
