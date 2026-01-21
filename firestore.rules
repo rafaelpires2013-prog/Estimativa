@@ -180,23 +180,19 @@ service cloud.firestore {
       allow delete: if resource != null; // TODO: Add authorization logic if needed
     }
     
-     /**
-     * @description Defines rules for the matchHistory collection. `list` is on the collection path, `get` is on the document path.
-     * @path /matchHistory
+    /**
+     * @description Defines rules for the matchHistory collection.
+     * `list` and `get` are restricted to admins.
+     * `create` is allowed for any signed-in user (server-side logic).
+     * @path /matchHistory/{matchId}
      */
-    match /matchHistory {
-      // Allows an admin to list all documents in the collection.
-      allow list: if isAdmin();
-    }
-    
     match /matchHistory/{matchId} {
-       function isSignedIn() {
-        return request.auth != null;
-      }
-      // Allows an admin to get a single document.
-      allow get: if isAdmin();
-      // Allows any signed-in user (server logic) to create a history entry.
-      allow create: if isSignedIn();
+      // Allow an admin to list all documents in the collection or get a single one.
+      allow list, get: if isAdmin();
+      
+      // Allow any signed-in user (server logic) to create a history entry.
+      allow create: if request.auth != null;
+      
       // History is immutable.
       allow update, delete: if false;
     }
