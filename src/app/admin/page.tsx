@@ -37,9 +37,12 @@ interface MatchHistory {
   totalRounds: number;
 }
 
+type AuthStatus = 'loading' | 'admin' | 'denied';
+
 function AdminPanel() {
   const [matches, setMatches] = useState<MatchHistory[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingData, setIsLoadingData] = useState(true);
+  const [authStatus, setAuthStatus] = useState<AuthStatus>('loading');
   
   const { firestore } = useFirebase();
   const auth = useAuth();
@@ -47,38 +50,43 @@ function AdminPanel() {
   const { toast } = useToast();
   const router = useRouter();
 
-  const isAdmin = user?.uid === ADMIN_UID;
-
   useEffect(() => {
     if (isUserLoading) {
-      setIsLoading(true);
+      setAuthStatus('loading');
       return;
     }
-    if (isAdmin && firestore) {
+
+    if (user?.uid === ADMIN_UID) {
+      setAuthStatus('admin');
+    } else {
+      setAuthStatus('denied');
+    }
+  }, [user, isUserLoading]);
+
+  useEffect(() => {
+    if (authStatus === 'admin' && firestore) {
       const fetchMatches = () => {
-        setIsLoading(true);
+        setIsLoadingData(true);
         const matchesCollection = collection(firestore, 'matchHistory');
         const q = query(matchesCollection, orderBy('endTime', 'desc'));
         
         getDocs(q).then(querySnapshot => {
           const matchesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MatchHistory));
           setMatches(matchesData);
-          setIsLoading(false);
+          setIsLoadingData(false);
         }).catch(error => {
             const contextualError = new FirestorePermissionError({
               operation: 'list',
               path: 'matchHistory',
             });
             errorEmitter.emit('permission-error', contextualError);
-            setIsLoading(false);
+            setIsLoadingData(false);
         });
       };
 
       fetchMatches();
-    } else {
-        setIsLoading(false);
     }
-  }, [isAdmin, firestore, isUserLoading]);
+  }, [authStatus, firestore]);
   
   const handleLogout = async () => {
     try {
@@ -91,15 +99,16 @@ function AdminPanel() {
   };
 
 
-  if (isUserLoading) {
+  if (authStatus === 'loading') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-2">Verificando acesso...</span>
       </div>
     );
   }
 
-  if (!isAdmin) {
+  if (authStatus === 'denied') {
      return (
       <div className="flex h-screen w-full items-center justify-center bg-background p-4">
         <Card className="w-full max-w-sm">
@@ -131,7 +140,7 @@ function AdminPanel() {
         </div>
       </div>
 
-      {isLoading ? (
+      {isLoadingData ? (
         <div className="flex justify-center items-center h-64">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
