@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
@@ -95,7 +94,7 @@ function AdminPanel() {
   if (user?.uid !== ADMIN_UID) {
      return (
       <div className="flex h-screen w-full items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-sm">
+        <Card className="w-full max-w-md">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 font-headline text-2xl">
                     <Shield className="h-6 w-6"/> Acesso Negado
@@ -103,7 +102,12 @@ function AdminPanel() {
                 <CardDescription>Esta é uma área restrita para administradores.</CardDescription>
             </CardHeader>
             <CardContent>
-                 <Button type="button" variant="outline" className="w-full mt-2" onClick={() => router.push('/')}>
+                 <div className="mt-4 text-xs text-muted-foreground bg-muted p-2 rounded-md">
+                    <p className="font-bold">Informação de depuração:</p>
+                    <p>Seu ID de usuário: <code className="font-mono">{user?.uid || 'Nenhum usuário detectado'}</code></p>
+                    <p>ID do Admin esperado: <code className="font-mono">{ADMIN_UID}</code></p>
+                 </div>
+                 <Button type="button" variant="outline" className="w-full mt-4" onClick={() => router.push('/')}>
                     Voltar para o início
                 </Button>
             </CardContent>
