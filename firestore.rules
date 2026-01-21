@@ -30,9 +30,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     
     function isAdmin() {
-      // In a real app, this would check for a custom claim.
-      // For this prototype, we'll check against a specific UID.
-      return request.auth.uid == "8yYHgUXtuHXw8xzlrwPiYJEnNYt2";
+      // Check against the correct admin UID.
+      return request.auth.uid == "h2P5j2IqdRMwZ3kwkckPaL6BhZ23";
     }
 
     /**

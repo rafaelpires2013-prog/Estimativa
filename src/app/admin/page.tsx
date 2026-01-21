@@ -17,7 +17,7 @@ import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useToast } from '@/hooks/use-toast';
 
-const ADMIN_UID = "8yYHgUXtuHXw8xzlrwPiYJEnNYt2";
+const ADMIN_UID = "h2P5j2IqdRMwZ3kwkckPaL6BhZ23";
 
 interface MatchHistoryPlayer {
   name: string;
@@ -102,11 +102,6 @@ function AdminPanel() {
                 <CardDescription>Esta é uma área restrita para administradores.</CardDescription>
             </CardHeader>
             <CardContent>
-                 <div className="mt-4 text-xs text-muted-foreground bg-muted p-2 rounded-md">
-                    <p className="font-bold">Informação de depuração:</p>
-                    <p>Seu ID de usuário: <code className="font-mono">{user?.uid || 'Nenhum usuário detectado'}</code></p>
-                    <p>ID do Admin esperado: <code className="font-mono">{ADMIN_UID}</code></p>
-                 </div>
                  <Button type="button" variant="outline" className="w-full mt-4" onClick={() => router.push('/')}>
                     Voltar para o início
                 </Button>
