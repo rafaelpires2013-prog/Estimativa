@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getFirestore, collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { getFirestore, collection, getDocs, query } from 'firebase/firestore';
 import { useFirebase, useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
@@ -51,10 +51,14 @@ function AdminPanel() {
       const fetchMatches = () => {
         setIsLoadingData(true);
         const matchesCollection = collection(firestore, 'matchHistory');
-        const q = query(matchesCollection, orderBy('endTime', 'desc'));
+        // The query is simplified by removing orderBy to avoid potential indexing issues
+        // that can sometimes manifest as permission errors.
+        const q = query(matchesCollection);
         
         getDocs(q).then(querySnapshot => {
           const matchesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MatchHistory));
+          // Sorting is now done on the client side.
+          matchesData.sort((a, b) => b.endTime.seconds - a.endTime.seconds);
           setMatches(matchesData);
           setIsLoadingData(false);
         }).catch(error => {
