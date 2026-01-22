@@ -53,33 +53,23 @@ function AdminPanel() {
       const fetchMatches = async () => {
         setIsLoadingData(true);
         try {
-          // 1. Fetch a lista pública de IDs de partidas
-          const indexSnapshot = await getDocs(collection(firestore, 'publicMatchIndex'));
-          const matchIds = indexSnapshot.docs.map(doc => doc.id);
-
-          if (matchIds.length === 0) {
-            setMatches([]);
-            setIsLoadingData(false);
-            return;
-          }
-
-          // 2. Buscar cada documento de partida individualmente usando os IDs
-          const matchPromises = matchIds.map(id => getDoc(doc(firestore, 'matchHistory', id)));
-          const matchDocs = await Promise.all(matchPromises);
-
-          const matchesData = matchDocs
-            .filter(docSnap => docSnap.exists())
+          // Fetch the match data directly from the public index collection
+          const querySnapshot = await getDocs(collection(firestore, 'publicMatchIndex'));
+          
+          const matchesData = querySnapshot.docs
             .map(docSnap => ({ id: docSnap.id, ...docSnap.data() } as MatchHistory));
           
-          // 3. Ordenar no cliente
+          // Sort on the client
           matchesData.sort((a, b) => (b.endTime?.seconds || 0) - (a.endTime?.seconds || 0));
           
           setMatches(matchesData);
         } catch (error: any) {
             if (error.code === 'permission-denied') {
+              // This error should not happen anymore with the new architecture,
+              // but we'll keep the handler for robustness.
               const contextualError = new FirestorePermissionError({
-                operation: 'get', // A operação que falharia agora seria GET
-                path: 'matchHistory/{matchId}', // Caminho mais específico
+                operation: 'list',
+                path: 'publicMatchIndex',
               });
               errorEmitter.emit('permission-error', contextualError);
             } else {

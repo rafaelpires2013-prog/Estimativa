@@ -452,13 +452,13 @@
         }
       },
       {
-        "path": "/matchHistory/{matchId}",
+        "path": "/publicMatchIndex/{matchId}",
         "definition": {
             "entityName": "MatchHistory",
             "schema": {
                 "$ref": "#/backend/entities/MatchHistory"
             },
-            "description": "Stores historical data of completed matches for administrative review.",
+            "description": "Stores historical data of completed matches. This collection is publicly readable to allow the admin panel to fetch data, but only authenticated users can write to it.",
             "params": [
                 {
                     "name": "matchId",
