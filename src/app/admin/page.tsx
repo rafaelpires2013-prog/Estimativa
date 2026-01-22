@@ -58,7 +58,6 @@ function AdminPanel() {
           setMatches(matchesData);
           setIsLoadingData(false);
         }).catch(error => {
-            console.error("Original Firestore Error:", error);
             if (error.code === 'permission-denied') {
               const contextualError = new FirestorePermissionError({
                 operation: 'list',
