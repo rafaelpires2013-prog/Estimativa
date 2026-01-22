@@ -30,7 +30,7 @@ interface MatchHistory {
   endTime: {
     seconds: number;
     nanoseconds: number;
-  };
+  } | null;
   players: MatchHistoryPlayer[];
   winnerName: string;
   totalRounds: number;
@@ -51,14 +51,12 @@ function AdminPanel() {
       const fetchMatches = () => {
         setIsLoadingData(true);
         const matchesCollection = collection(firestore, 'matchHistory');
-        // The query is simplified by removing orderBy to avoid potential indexing issues
-        // that can sometimes manifest as permission errors.
         const q = query(matchesCollection);
         
         getDocs(q).then(querySnapshot => {
           const matchesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MatchHistory));
-          // Sorting is now done on the client side.
-          matchesData.sort((a, b) => b.endTime.seconds - a.endTime.seconds);
+          // Sorting is now done on the client side, safely handling nulls.
+          matchesData.sort((a, b) => (b.endTime?.seconds || 0) - (a.endTime?.seconds || 0));
           setMatches(matchesData);
           setIsLoadingData(false);
         }).catch(error => {
@@ -154,7 +152,7 @@ function AdminPanel() {
                   <div className="text-left">
                     <p className="font-semibold">Sala: {match.gameRoomId}</p>
                     <p className="text-sm text-muted-foreground">
-                      {format(new Date(match.endTime.seconds * 1000), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                      {match.endTime ? format(new Date(match.endTime.seconds * 1000), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }) : "Data indisponível"}
                     </p>
                   </div>
                   <Badge>Vencedor: {match.winnerName}</Badge>
