@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getFirestore, collection, getDocs } from 'firebase/firestore';
+import { getFirestore, collection, getDoc, doc } from 'firebase/firestore';
 import { useFirebase, useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ import { Loader2, Shield, LogOut } from 'lucide-react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useToast } from '@/hooks/use-toast';
+import { getDocs } from 'firebase/firestore';
 
 const ADMIN_UID = "h2P5j2IqdRMwZ3kwkckPaL6BhZ23";
 
@@ -49,27 +50,36 @@ function AdminPanel() {
   useEffect(() => {
     if (user?.uid === ADMIN_UID && firestore) {
       
-      const fetchMatches = () => {
+      const fetchMatches = async () => {
         setIsLoadingData(true);
-        const matchesCollection = collection(firestore, 'matchHistory');
+        try {
+          // 1. Fetch a lista pública de IDs de partidas
+          const indexSnapshot = await getDocs(collection(firestore, 'publicMatchIndex'));
+          const matchIds = indexSnapshot.docs.map(doc => doc.id);
 
-        getDocs(matchesCollection)
-          .then(querySnapshot => {
-            const matchesData = querySnapshot.docs
-              .filter(docSnap => docSnap.exists())
-              .map(docSnap => ({ id: docSnap.id, ...docSnap.data() } as MatchHistory));
-            
-            // Sort on the client to avoid needing a composite index in Firestore
-            matchesData.sort((a, b) => (b.endTime?.seconds || 0) - (a.endTime?.seconds || 0));
-            
-            setMatches(matchesData);
+          if (matchIds.length === 0) {
+            setMatches([]);
             setIsLoadingData(false);
-          })
-          .catch((error: any) => {
+            return;
+          }
+
+          // 2. Buscar cada documento de partida individualmente usando os IDs
+          const matchPromises = matchIds.map(id => getDoc(doc(firestore, 'matchHistory', id)));
+          const matchDocs = await Promise.all(matchPromises);
+
+          const matchesData = matchDocs
+            .filter(docSnap => docSnap.exists())
+            .map(docSnap => ({ id: docSnap.id, ...docSnap.data() } as MatchHistory));
+          
+          // 3. Ordenar no cliente
+          matchesData.sort((a, b) => (b.endTime?.seconds || 0) - (a.endTime?.seconds || 0));
+          
+          setMatches(matchesData);
+        } catch (error: any) {
             if (error.code === 'permission-denied') {
               const contextualError = new FirestorePermissionError({
-                operation: 'list',
-                path: 'matchHistory',
+                operation: 'get', // A operação que falharia agora seria GET
+                path: 'matchHistory/{matchId}', // Caminho mais específico
               });
               errorEmitter.emit('permission-error', contextualError);
             } else {
@@ -80,8 +90,9 @@ function AdminPanel() {
                     duration: 10000,
                 });
             }
+        } finally {
             setIsLoadingData(false);
-          });
+        }
       };
 
       fetchMatches();
