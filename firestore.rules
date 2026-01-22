@@ -176,12 +176,12 @@ service cloud.firestore {
     
     /**
      * @description Defines rules for the matchHistory collection.
-     * - Read access is now public to bypass persistent permission issues.
-     * - Any authenticated user can create new match history records.
-     * - No one can update or delete records.
+     * Read access is public to bypass persistent permission issues.
+     * Any authenticated user can create new match history records.
+     * No one can update or delete records.
      */
     match /matchHistory/{matchId} {
-      allow read: if true;
+      allow get, list: if true;
       allow create: if request.auth != null;
       allow update, delete: if false;
     }
