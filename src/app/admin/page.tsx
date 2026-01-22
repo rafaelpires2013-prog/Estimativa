@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getFirestore, collection, getDocs, query } from 'firebase/firestore';
+import { getFirestore, collection, getDocs, doc, getDoc } from 'firebase/firestore';
 import { useFirebase, useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
@@ -48,22 +48,39 @@ function AdminPanel() {
 
   useEffect(() => {
     if (user?.uid === ADMIN_UID && firestore) {
-      const fetchMatches = () => {
+      const fetchMatches = async () => {
         setIsLoadingData(true);
-        const matchesCollection = collection(firestore, 'matchHistory');
-        const q = query(matchesCollection);
-        
-        getDocs(q).then(querySnapshot => {
-          const matchesData = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as MatchHistory));
-          // Sorting is now done on the client side, safely handling nulls.
+        try {
+          // Step 1: Fetch all match IDs from the public index
+          const indexSnapshot = await getDocs(collection(firestore, 'publicMatchIndex'));
+          const matchIds = indexSnapshot.docs.map(doc => doc.id);
+
+          if (matchIds.length === 0) {
+              setMatches([]);
+              setIsLoadingData(false);
+              return;
+          }
+
+          // Step 2: Fetch each match document individually using the IDs
+          const matchPromises = matchIds.map(id => getDoc(doc(firestore, 'matchHistory', id)));
+          const matchDocs = await Promise.all(matchPromises);
+
+          const matchesData = matchDocs
+            .filter(docSnap => docSnap.exists())
+            .map(docSnap => ({ id: docSnap.id, ...docSnap.data() } as MatchHistory));
+
+          // Step 3: Sort the results on the client
           matchesData.sort((a, b) => (b.endTime?.seconds || 0) - (a.endTime?.seconds || 0));
+          
           setMatches(matchesData);
-          setIsLoadingData(false);
-        }).catch(error => {
+
+        } catch (error: any) {
+            console.error("Error fetching match history:", error);
+            // A permission error could still happen on the individual 'get' calls.
             if (error.code === 'permission-denied') {
               const contextualError = new FirestorePermissionError({
-                operation: 'list',
-                path: 'matchHistory',
+                operation: 'get', // The failing operation would now be 'get'
+                path: 'matchHistory/[some_match_id]', // Path is now less predictable
               });
               errorEmitter.emit('permission-error', contextualError);
             } else {
@@ -74,8 +91,9 @@ function AdminPanel() {
                     duration: 10000,
                 });
             }
+        } finally {
             setIsLoadingData(false);
-        });
+        }
       };
 
       fetchMatches();

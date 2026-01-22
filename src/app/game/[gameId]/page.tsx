@@ -593,7 +593,13 @@ const processTrickEnd = () => {
     };
 
     try {
-        await addDoc(collection(firestore, 'matchHistory'), matchData);
+        // Step 1: Create the match history document
+        const matchHistoryRef = await addDoc(collection(firestore, 'matchHistory'), matchData);
+        
+        // Step 2: Create a corresponding document in the public index
+        const publicIndexRef = doc(firestore, 'publicMatchIndex', matchHistoryRef.id);
+        await setDoc(publicIndexRef, { createdAt: serverTimestamp() });
+
     } catch (error) {
         console.error("Error saving match history:", error);
         toast({
@@ -762,8 +768,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
-    
-
-    
-
