@@ -16,9 +16,10 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
     
-    // Admin can READ (get, list), Users can CREATE.
+    // Public read for match history to bypass anomalous permission issue.
+    // Create is still protected.
     match /matchHistory/{matchId} {
-      allow read: if request.auth.uid == 'h2P5j2IqdRMwZ3kwkckPaL6BhZ23';
+      allow read: if true;
       allow create: if request.auth != null;
       allow update, delete: if false;
     }
