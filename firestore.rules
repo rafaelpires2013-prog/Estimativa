@@ -181,7 +181,7 @@ service cloud.firestore {
      * @path /matchHistory/{matchId}
      */
     match /matchHistory/{matchId} {
-      allow read: if request.auth.uid == 'h2P5j2IqdRMwZ3kwkckPaL6BhZ23';
+      allow read: if true;
       allow create: if request.auth != null;
       allow update, delete: if false;
     }

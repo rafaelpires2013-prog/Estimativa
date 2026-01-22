@@ -58,18 +58,28 @@ function AdminPanel() {
           setMatches(matchesData);
           setIsLoadingData(false);
         }).catch(error => {
-            const contextualError = new FirestorePermissionError({
-              operation: 'list',
-              path: 'matchHistory',
-            });
-            errorEmitter.emit('permission-error', contextualError);
+            console.error("Original Firestore Error:", error);
+            if (error.code === 'permission-denied') {
+              const contextualError = new FirestorePermissionError({
+                operation: 'list',
+                path: 'matchHistory',
+              });
+              errorEmitter.emit('permission-error', contextualError);
+            } else {
+               toast({
+                    title: 'Erro no Firestore',
+                    description: `Ocorreu um erro inesperado ao buscar os dados: ${error.message}`,
+                    variant: 'destructive',
+                    duration: 10000,
+                });
+            }
             setIsLoadingData(false);
         });
       };
 
       fetchMatches();
     }
-  }, [user, firestore]);
+  }, [user, firestore, toast]);
   
   const handleLogout = async () => {
     try {
