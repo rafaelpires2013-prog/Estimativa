@@ -17,9 +17,9 @@ service cloud.firestore {
     }
     
     // The publicMatchIndex stores full match history data.
-    // It is publicly readable for the admin panel, but only writeable by authenticated users at the end of a game.
+    // It is readable by any authenticated user for the admin panel, but only writeable by authenticated users at the end of a game.
     match /publicMatchIndex/{matchId} {
-        allow read: if true;
+        allow read: if request.auth != null;
         allow create: if request.auth != null;
         allow update, delete: if false;
     }
