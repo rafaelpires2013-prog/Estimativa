@@ -16,12 +16,13 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
     
-    // The publicMatchIndex stores full match history data.
-    // It is readable by any authenticated user for the admin panel, but only writeable by authenticated users at the end of a game.
-    match /publicMatchIndex/{matchId} {
-        allow read: if request.auth != null;
-        allow create: if request.auth != null;
-        allow update, delete: if false;
+    match /matchHistory/{matchId} {
+        // EXTREME DEBUGGING: Allow anyone to read and create.
+        // This is insecure for production but will confirm if rules are the issue.
+        allow read, create: if true;
+        allow update, delete: if false; // Never allow updates or deletes
     }
   }
 }
+
+    

@@ -593,8 +593,7 @@ const processTrickEnd = () => {
     };
 
     try {
-        // Save the full match data to the publicly readable index.
-        await addDoc(collection(firestore, 'publicMatchIndex'), matchData);
+        await addDoc(collection(firestore, 'matchHistory'), matchData);
 
     } catch (error) {
         console.error("Error saving match history:", error);
@@ -764,3 +763,5 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
+
+    

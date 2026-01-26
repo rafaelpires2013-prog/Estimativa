@@ -53,23 +53,19 @@ function AdminPanel() {
       const fetchMatches = async () => {
         setIsLoadingData(true);
         try {
-          // Fetch the match data directly from the public index collection
-          const querySnapshot = await getDocs(collection(firestore, 'publicMatchIndex'));
+          const querySnapshot = await getDocs(collection(firestore, 'matchHistory'));
           
           const matchesData = querySnapshot.docs
             .map(docSnap => ({ id: docSnap.id, ...docSnap.data() } as MatchHistory));
           
-          // Sort on the client
           matchesData.sort((a, b) => (b.endTime?.seconds || 0) - (a.endTime?.seconds || 0));
           
           setMatches(matchesData);
         } catch (error: any) {
             if (error.code === 'permission-denied') {
-              // This error should not happen anymore with the new architecture,
-              // but we'll keep the handler for robustness.
               const contextualError = new FirestorePermissionError({
                 operation: 'list',
-                path: 'publicMatchIndex',
+                path: 'matchHistory',
               });
               errorEmitter.emit('permission-error', contextualError);
             } else {
@@ -199,3 +195,5 @@ export default function AdminPage() {
         </Suspense>
     );
 }
+
+    
