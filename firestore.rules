@@ -21,8 +21,9 @@ service cloud.firestore {
 
     // Aggregated match history document
     match /aggregates/matchHistory {
-      // Only the admin can read the document
-      allow get: if request.auth.uid == 'h2P5j2IqdRMwZ3kwkckPaL6BhZ23';
+      // Allow any authenticated user to read the document.
+      // The /admin page itself is protected by a client-side UID check.
+      allow get: if request.auth != null;
       // Any authenticated player can add their game result to the aggregate
       allow create, update: if request.auth != null;
     }
