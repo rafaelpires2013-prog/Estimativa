@@ -581,6 +581,9 @@ const processTrickEnd = () => {
     const sortedPlayers = [...gameState.players].sort((a, b) => gameState.totalScores[b.id] - gameState.totalScores[a.id]);
     const winner = sortedPlayers[0];
 
+    // Generate a unique ID for this match
+    const matchId = `${gameState.id}-${Date.now()}`;
+
     const matchData: Omit<MatchHistory, 'id'> = {
         gameRoomId: gameState.id,
         endTime: serverTimestamp(),
@@ -591,9 +594,16 @@ const processTrickEnd = () => {
         winnerName: winner.name,
         totalRounds: gameState.round,
     };
+    
+    // Reference the single document that aggregates all matches
+    const historyRef = doc(firestore, 'aggregates', 'matchHistory');
 
     try {
-        await addDoc(collection(firestore, 'gameRooms', '--SYSTEM--', 'matchHistory'), matchData);
+        // Atomically add the new match data to a map within the aggregate document.
+        // The key is the new matchId, ensuring no overwrites.
+        await setDoc(historyRef, {
+            [matchId]: matchData
+        }, { merge: true }); // merge: true creates the doc if it doesn't exist and merges the new match in
 
     } catch (error) {
         console.error("Error saving match history:", error);

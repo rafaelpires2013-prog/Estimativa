@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getFirestore, collection, getDoc, doc } from 'firebase/firestore';
+import { getFirestore, getDoc, doc } from 'firebase/firestore';
 import { useFirebase, useUser, useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
@@ -16,10 +16,8 @@ import { Loader2, Shield, LogOut } from 'lucide-react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useToast } from '@/hooks/use-toast';
-import { getDocs } from 'firebase/firestore';
 
 const ADMIN_UID = "h2P5j2IqdRMwZ3kwkckPaL6BhZ23";
-const MATCH_HISTORY_PATH = "gameRooms/--SYSTEM--/matchHistory";
 
 interface MatchHistoryPlayer {
   name: string;
@@ -53,20 +51,33 @@ function AdminPanel() {
       
       const fetchMatches = async () => {
         setIsLoadingData(true);
+        const historyRef = doc(firestore, 'aggregates', 'matchHistory');
+
         try {
-          const querySnapshot = await getDocs(collection(firestore, MATCH_HISTORY_PATH));
+          const docSnap = await getDoc(historyRef);
           
-          const matchesData = querySnapshot.docs
-            .map(docSnap => ({ id: docSnap.id, ...docSnap.data() } as MatchHistory));
-          
-          matchesData.sort((a, b) => (b.endTime?.seconds || 0) - (a.endTime?.seconds || 0));
-          
-          setMatches(matchesData);
+          if (docSnap.exists()) {
+            // The document contains a map of matches. Convert it to an array.
+            const historyData = docSnap.data();
+            const matchesData = Object.entries(historyData).map(([id, match]) => ({
+              id,
+              ...(match as Omit<MatchHistory, 'id'>),
+            })) as MatchHistory[];
+            
+            // Sort matches by end time, most recent first. Handle cases where endTime might be null.
+            matchesData.sort((a, b) => (b.endTime?.seconds || 0) - (a.endTime?.seconds || 0));
+            setMatches(matchesData);
+
+          } else {
+            // Document doesn't exist yet, meaning no matches have been played
+            setMatches([]);
+          }
+
         } catch (error: any) {
             if (error.code === 'permission-denied') {
               const contextualError = new FirestorePermissionError({
-                operation: 'list',
-                path: MATCH_HISTORY_PATH,
+                operation: 'get',
+                path: 'aggregates/matchHistory',
               });
               errorEmitter.emit('permission-error', contextualError);
             } else {

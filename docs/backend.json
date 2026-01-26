@@ -450,22 +450,6 @@
             }
           ]
         }
-      },
-      {
-        "path": "/matchHistory/{matchId}",
-        "definition": {
-            "entityName": "MatchHistory",
-            "schema": {
-                "$ref": "#/backend/entities/MatchHistory"
-            },
-            "description": "Stores historical data of completed matches for admin review.",
-            "params": [
-                {
-                    "name": "matchId",
-                    "description": "The unique identifier for the match history record."
-                }
-            ]
-        }
       }
     ],
     "reasoning": "The Firestore structure is designed to support a real-time card game called Estimativa. The structure prioritizes authorization independence and efficient querying for game-related data.  \n\n**Authorization Independence:**  Access control is enforced without relying on hierarchical `get()` calls.  For instance, `PlayerRound` documents include the `userId` which eliminates the need to traverse the user or round documents to validate permissions, supporting atomic operations.\n\n**Structural Segregation:**  Each collection stores data with a homogeneous security posture. GameRooms are separated from GameSessions, Rounds, Tricks and CardPlays. This allows for different access control rules to be applied to each collection.\n\n**Access Modeling:** Path-based ownership is used for user-specific data, such as associating a User to a PlayerRound document. Collaborative data is handled by the implicit room membership inherent in the structure.\n\n**QAPs Support:**\n*   The structure supports secure `list` operations.  For example, listing all `Rounds` within a `GameSession` is efficient due to the dedicated subcollection `/gameRooms/{gameRoomId}/gameSessions/{gameSessionId}/rounds`.  Rules can easily limit access to rounds within a specific session without needing to filter based on data content.\n*   The path-based ownership model (`/users/{userId}/playerRounds/{playerRoundId}`) ensures that listing player rounds is secure and efficient, allowing rules to easily enforce that only the user can access their rounds."
