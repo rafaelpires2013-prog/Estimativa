@@ -19,6 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { getDocs } from 'firebase/firestore';
 
 const ADMIN_UID = "h2P5j2IqdRMwZ3kwkckPaL6BhZ23";
+const MATCH_HISTORY_PATH = "gameRooms/--SYSTEM--/matchHistory";
 
 interface MatchHistoryPlayer {
   name: string;
@@ -53,7 +54,7 @@ function AdminPanel() {
       const fetchMatches = async () => {
         setIsLoadingData(true);
         try {
-          const querySnapshot = await getDocs(collection(firestore, 'matchHistory'));
+          const querySnapshot = await getDocs(collection(firestore, MATCH_HISTORY_PATH));
           
           const matchesData = querySnapshot.docs
             .map(docSnap => ({ id: docSnap.id, ...docSnap.data() } as MatchHistory));
@@ -65,7 +66,7 @@ function AdminPanel() {
             if (error.code === 'permission-denied') {
               const contextualError = new FirestorePermissionError({
                 operation: 'list',
-                path: 'matchHistory',
+                path: MATCH_HISTORY_PATH,
               });
               errorEmitter.emit('permission-error', contextualError);
             } else {
@@ -195,5 +196,3 @@ export default function AdminPage() {
         </Suspense>
     );
 }
-
-    

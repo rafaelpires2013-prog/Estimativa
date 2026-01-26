@@ -593,7 +593,7 @@ const processTrickEnd = () => {
     };
 
     try {
-        await addDoc(collection(firestore, 'matchHistory'), matchData);
+        await addDoc(collection(firestore, 'gameRooms', '--SYSTEM--', 'matchHistory'), matchData);
 
     } catch (error) {
         console.error("Error saving match history:", error);
@@ -763,5 +763,3 @@ const processTrickEnd = () => {
       </DndContext>
   );
 }
-
-    
